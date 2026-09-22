@@ -1,0 +1,323 @@
+{
+  "baseline_scenario_already_violated_share": {
+    "blocker": "",
+    "inputs": {
+      "baseline": {
+        "ev_pen": 20.0,
+        "hp_pen": 20.0
+      }
+    },
+    "name": "baseline_scenario_already_violated_share",
+    "provenance": "modeled",
+    "scope": "This is the denominator for every conditional number in chapters 4 and 5: on these feeders there is no remaining capacity to allocate.",
+    "track": "4.1",
+    "units": "share of feeders",
+    "value": 0.6933333333333334,
+    "what": "Share of the population already over a steady-state limit at the baseline co-occurrence scenario itself, before any further load is added."
+  },
+  "binding_constraint_by_load_type": {
+    "blocker": "",
+    "inputs": {},
+    "name": "binding_constraint_by_load_type",
+    "provenance": "modeled",
+    "scope": "",
+    "track": "4.1",
+    "units": "share of feeders",
+    "value": {
+      "ev": {
+        "voltage": 0.16,
+        "xfmr_thermal": 0.84
+      },
+      "hp": {
+        "line_thermal": 0.02,
+        "voltage": 0.29,
+        "xfmr_thermal": 0.69
+      }
+    },
+    "what": "The two distributed load types do not stress the same element: this is the comparison the shared saturation metric exists to make."
+  },
+  "capacity_shrinkage_from_co_occurrence": {
+    "blocker": "",
+    "inputs": {
+      "background_rule": "half of the other load's standalone saturation"
+    },
+    "name": "capacity_shrinkage_from_co_occurrence",
+    "provenance": "modeled",
+    "scope": "Feeders where either load is censored at 100% or saturates at 0% are excluded because the ratio is undefined there.",
+    "track": "4.1",
+    "units": "fraction",
+    "value": {
+      "ev_median_shrink": 0.0,
+      "ev_shrink_p90": 0.7096903096903097,
+      "hp_median_shrink": 0.038461538461538436,
+      "hp_shrink_p90": 0.7082828282828283,
+      "n_feeders_with_both_finite": 205
+    },
+    "what": "Fraction of a load type's standalone hosting capacity that disappears once the other load type is present at half of its own standalone capacity."
+  },
+  "dc_capacity_before_and_after_electrification": {
+    "blocker": "",
+    "inputs": {
+      "baseline": {
+        "ev_pen": 20.0,
+        "hp_pen": 20.0
+      },
+      "n_feeders": 300
+    },
+    "name": "dc_capacity_before_and_after_electrification",
+    "provenance": "modeled",
+    "scope": "The point load is firm and sited at the reference node (60% down the trunk); siting it at the substation end would raise all three numbers.",
+    "track": "4.2",
+    "units": "MW",
+    "value": {
+      "already_violated_at_baseline_share": 0.6933333333333334,
+      "clean_median_mw": 3.134765625,
+      "median_mw_lost": 1.79443359375,
+      "median_retained_among_feasible_feeders": 0.7717297349212447,
+      "median_retained_fraction": 0.0,
+      "with_ev_and_hp_median_mw": 0.0
+    },
+    "what": "Point-load hosting capacity on a feeder with today's load, and on the same feeder once EV and heat pump adoption reach the baseline scenario."
+  },
+  "dc_capacity_zeroed_share": {
+    "blocker": "",
+    "inputs": {},
+    "name": "dc_capacity_zeroed_share",
+    "provenance": "modeled",
+    "scope": "",
+    "track": "4.2",
+    "units": "share of feeders",
+    "value": 0.7066666666666667,
+    "what": "Share of feeders left with under 0.25 MW of point-load headroom once residential electrification reaches the baseline scenario."
+  },
+  "ev_self_benefit_from_management": {
+    "blocker": "",
+    "inputs": {},
+    "name": "ev_self_benefit_from_management",
+    "provenance": "modeled",
+    "scope": "",
+    "track": "4.3",
+    "units": "percentage points of EV penetration",
+    "value": {
+      "alpha": 0.05,
+      "ci_high": 10.64453125,
+      "ci_low": 4.8828125,
+      "mde_dz": 0.16552268361614336,
+      "mde_units": 3.675493827705532,
+      "mean_diff": 14.580729166666666,
+      "median_diff": 7.71484375,
+      "median_nonzero": 13.0859375,
+      "n": 300,
+      "n_nonzero": 249,
+      "p_value": 2.174532748374174e-27,
+      "power": 0.8,
+      "sd_diff": 22.205378425528757,
+      "share_negative": 0.13,
+      "share_positive": 0.7,
+      "statistic": 3228.0
+    },
+    "what": "The comparison H1 has to be separated from: how much managing EV charging raises EV hosting capacity itself. Spillover is only interesting relative to this."
+  },
+  "ev_winter_energy_uplift_measured": {
+    "blocker": "",
+    "inputs": {
+      "acn_monthly": "mean session kWh, Dec-Feb vs Jun-Aug"
+    },
+    "name": "ev_winter_energy_uplift_measured",
+    "provenance": "modeled",
+    "scope": "",
+    "track": "4.4",
+    "units": "ratio",
+    "value": 1.0044775541467317,
+    "what": "Winter-day EV charging energy divided by summer-day energy on the same feeder. The seasonal ratio itself is measured from ACN-Data month-to-month session energy; what is modeled here is how it lands on a feeder."
+  },
+  "h1_spillover_to_heat_pump_capacity": {
+    "blocker": "",
+    "inputs": {
+      "ev_penetration_pct": 20.0,
+      "mde_as_share_of_median_capacity": 2.4217109373038714,
+      "median_unmanaged_hp_capacity_pct": 1.46484375,
+      "n_feeders": 300
+    },
+    "name": "h1_spillover_to_heat_pump_capacity",
+    "provenance": "modeled",
+    "scope": "Pre-registered two-sided Wilcoxon signed-rank, alpha 0.05, 80% power. mde_units is the minimum detectable median shift in penetration points given the observed spread; read a null against it.",
+    "track": "4.3",
+    "units": "percentage points of heat pump penetration",
+    "value": {
+      "alpha": 0.05,
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "mde_dz": 0.16552268361614336,
+      "mde_units": 3.547428130816218,
+      "mean_diff": 5.04296875,
+      "median_diff": 0.0,
+      "median_nonzero": 3.3203125,
+      "n": 300,
+      "n_nonzero": 138,
+      "p_value": 9.52378395744865e-09,
+      "power": 0.8,
+      "sd_diff": 21.431673613043323,
+      "share_negative": 0.10333333333333333,
+      "share_positive": 0.3566666666666667,
+      "statistic": 2095.5
+    },
+    "what": "H1 test: paired change in heat pump hosting capacity on the same feeder when EV charging at the same penetration is valley-filled instead of unmanaged. Positive median means managing EVs frees capacity for heat pumps."
+  },
+  "h1_spillover_to_point_load_headroom": {
+    "blocker": "",
+    "inputs": {
+      "ev_penetration_pct": 20.0
+    },
+    "name": "h1_spillover_to_point_load_headroom",
+    "provenance": "modeled",
+    "scope": "",
+    "track": "4.3",
+    "units": "kW",
+    "value": {
+      "alpha": 0.05,
+      "ci_high": 402.83203125,
+      "ci_low": 219.7265625,
+      "mde_dz": 0.16552268361614336,
+      "mde_units": 318.06525147753655,
+      "mean_diff": 747.0703125,
+      "median_diff": 331.4208984375,
+      "median_nonzero": 552.978515625,
+      "n": 300,
+      "n_nonzero": 212,
+      "p_value": 6.380498822357907e-28,
+      "power": 0.8,
+      "sd_diff": 1921.5810457444502,
+      "share_negative": 0.02666666666666667,
+      "share_positive": 0.68,
+      "statistic": 1494.0
+    },
+    "what": "Same test on firm point-load headroom instead of heat pump penetration."
+  },
+  "h1_spillover_under_adversarial_mix": {
+    "blocker": "",
+    "inputs": {
+      "budget_share": 0.25,
+      "n_feeders": 300
+    },
+    "name": "h1_spillover_under_adversarial_mix",
+    "provenance": "modeled",
+    "scope": "Same estimator and alpha as 4.3; the only change is the background load the test runs against.",
+    "track": "4.7",
+    "units": "percentage points of heat pump penetration",
+    "value": {
+      "alpha": 0.05,
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "mde_dz": 0.16552268361614336,
+      "mde_units": 3.6751385914652883,
+      "mean_diff": 6.110026041666667,
+      "median_diff": 0.0,
+      "median_nonzero": 13.0859375,
+      "n": 300,
+      "n_nonzero": 54,
+      "p_value": 4.021029808926767e-08,
+      "power": 0.8,
+      "sd_diff": 22.20323227714303,
+      "share_negative": 0.016666666666666666,
+      "share_positive": 0.16333333333333333,
+      "statistic": 106.0
+    },
+    "what": "H1 re-tested at each feeder's own worst-case load mix from 4.5 instead of the realistic baseline. A spillover that holds at baseline and fails here is a scoped result, not a failed study."
+  },
+  "saturation_alone_vs_stacked": {
+    "blocker": "",
+    "inputs": {
+      "background_rule": "half of the other load's own standalone saturation on the same feeder",
+      "n_feeders": 300
+    },
+    "name": "saturation_alone_vs_stacked",
+    "provenance": "modeled",
+    "scope": "Two-load result; this is a replication of Edmunds 2021 / Damianakis 2023 on a US synthetic population, not a new finding.",
+    "track": "4.1",
+    "units": "% penetration",
+    "value": {
+      "ev_alone_median": 22.4609375,
+      "ev_given_half_hp_median": 16.9921875,
+      "hp_alone_median": 21.77734375,
+      "hp_given_half_ev_median": 12.890625,
+      "joint_trajectory_median": 8.203125,
+      "no_interaction_joint_median": 11.03515625,
+      "share_joint_below_no_interaction": 0.32666666666666666
+    },
+    "what": "Median saturation penetration for each load type alone, for each in the presence of the other at the baseline scenario, and along a joint trajectory where both grow together."
+  },
+  "stacking_cross_validation_max_abs_diff": {
+    "blocker": "",
+    "inputs": {
+      "n_feeders_checked": 25,
+      "scenario": "20% EV, 20% HP, 0.5 MW point load"
+    },
+    "name": "stacking_cross_validation_max_abs_diff",
+    "provenance": "modeled",
+    "scope": "Checks the implementation, not the model: both use the same physics and the same assumptions, so agreement rules out coding error only.",
+    "track": "4.6",
+    "units": "utilization units",
+    "value": 9.306888593130225e-10,
+    "what": "Largest absolute disagreement in any constraint utilization between the vectorized evaluator used by every chapter and an independently written per-hour recomputation of the same stacked scenario. The first version of this check reported a relative difference and blew up on feeders whose voltage utilization is negative (service voltage above 1.0 pu); the independent script had also clamped it at zero. Both were fixed."
+  },
+  "which_load_saturates_first": {
+    "blocker": "",
+    "inputs": {},
+    "name": "which_load_saturates_first",
+    "provenance": "modeled",
+    "scope": "",
+    "track": "4.1",
+    "units": "share of feeders",
+    "value": {
+      "ev": 0.4333,
+      "hp": 0.5667
+    },
+    "what": "Which load type saturates the feeder first when adopted alone."
+  },
+  "winter_coincidence_of_ev_and_hp": {
+    "blocker": "",
+    "inputs": {
+      "baseline": {
+        "ev_pen": 20.0,
+        "hp_pen": 20.0
+      }
+    },
+    "name": "winter_coincidence_of_ev_and_hp",
+    "provenance": "modeled",
+    "scope": "Winter design day, baseline penetrations, unmanaged charging.",
+    "track": "4.4",
+    "units": "factor / hour / share",
+    "value": {
+      "median_coincidence_factor": 0.8579226440449246,
+      "modal_ev_peak_hour": 19,
+      "modal_hp_peak_hour": 23,
+      "share_winter_peak_exceeds_summer": 0.71
+    },
+    "what": "Whether the EV evening peak and the heat pump winter peak land in the same hours. A coincidence factor of 1.0 means the two peaks fall together."
+  },
+  "worst_case_mix": {
+    "blocker": "",
+    "inputs": {
+      "budget_share_of_design_day_energy": 0.25,
+      "n_feeders": 300
+    },
+    "name": "worst_case_mix",
+    "provenance": "modeled",
+    "scope": "Grid search over the mix simplex at 10% steps, added energy fixed at a share of the feeder's own design-day energy so the adversary must choose a mix rather than simply add more load.",
+    "track": "4.5",
+    "units": "utilization ratio",
+    "value": {
+      "median_ev_only_u": 1.4044894278827802,
+      "median_even_split_u": 1.2329680677484034,
+      "median_worst_over_even": 1.2418516590390352,
+      "median_worst_u": 1.5201648802411658,
+      "share_of_feeders_by_dominant_load": {
+        "dc": 0.07,
+        "ev": 0.6233,
+        "hp": 0.3067
+      }
+    },
+    "what": "For a fixed budget of added energy, the mix of EV, heat pump and point load that stresses each feeder hardest, versus an even split and versus spending the whole budget on EVs."
+  }
+}

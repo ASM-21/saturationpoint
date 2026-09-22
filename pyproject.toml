@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "saturationpoint"
+version = "1.0.0"
+description = "Grid-stress economics of new electrified load: EV charging, heat pumps and data-center-scale point load on one shared distribution feeder population"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "Apache-2.0"}
+authors = [{name = "Andrew Morrissey"}]
+keywords = ["distribution-grid", "ev-charging", "heat-pumps", "data-centers", "load-flexibility",
+            "grid-capacity-planning", "hosting-capacity", "interconnection", "power-systems", "electrification"]
+dependencies = ["numpy>=1.24", "pandas>=2.0", "scipy>=1.10", "matplotlib>=3.7", "statsmodels>=0.14"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "pandapower>=2.14", "openpyxl>=3.1"]
+
+[project.urls]
+Homepage = "https://github.com/ASM-21/saturationpoint"
+Repository = "https://github.com/ASM-21/saturationpoint"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]

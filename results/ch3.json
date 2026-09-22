@@ -1,0 +1,261 @@
+{
+  "announced_capacity_cross_check": {
+    "blocker": "3.2 is blocked, so there is nothing to cross-check. Unblocks together with 3.2 if an openly licensed data center capacity tracker becomes reachable.",
+    "inputs": {},
+    "name": "announced_capacity_cross_check",
+    "provenance": "blocked",
+    "scope": "",
+    "track": "3.7",
+    "units": "",
+    "value": null,
+    "what": "Cross-check of an announced-capacity compilation against an independent public tracker."
+  },
+  "announced_capacity_vs_forecast": {
+    "blocker": "Needs a maintained announced-capacity tracker plus utility load forecast filings. Utility IRPs and RTO load forecast reports are on PUC/RTO hosts that return 403 here, and no openly licensed data center capacity tracker was found on GitHub. Unblocking needs one mirrored tracker and one mirrored forecast table.",
+    "inputs": {},
+    "name": "announced_capacity_vs_forecast",
+    "provenance": "blocked",
+    "scope": "",
+    "track": "3.2",
+    "units": "",
+    "value": null,
+    "what": "Announced data center capacity against the serving utility's own load forecast, case by case."
+  },
+  "attrition_adjusted_pipeline_gw": {
+    "blocker": "",
+    "inputs": {
+      "pipeline_source": "announced large-load interconnection requests, illustrative figure supplied as an input"
+    },
+    "name": "attrition_adjusted_pipeline_gw",
+    "provenance": "modeled",
+    "scope": "The completion rate is measured; applying it to load requests is an ANALOGY across industries and is the whole content of this track. If anything, duplicate siting applications should make load attrition higher than generation attrition, which 3.8 tests.",
+    "track": "3.6",
+    "units": "GW",
+    "value": {
+      "expected_online_5yr_gw": 12.5,
+      "expected_online_7yr_gw": 19.8,
+      "pipeline_gw": 198.0
+    },
+    "what": "An announced large-load pipeline discounted by the measured generation completion rate."
+  },
+  "attrition_sensitivity": {
+    "blocker": "",
+    "inputs": {
+      "pipeline_gw": 198.0
+    },
+    "name": "attrition_sensitivity",
+    "provenance": "modeled",
+    "scope": "Scaling the hazard, not the probability. The direction of the result is the point: every plausible adjustment makes the announced pipeline smaller, none makes it larger.",
+    "track": "3.8",
+    "units": "probability / GW",
+    "value": {
+      "x1.0": {
+        "expected_online_5yr_gw": 12.5,
+        "p_complete_5yr": 0.0629
+      },
+      "x1.5": {
+        "expected_online_5yr_gw": 10.6,
+        "p_complete_5yr": 0.0536
+      },
+      "x2.0": {
+        "expected_online_5yr_gw": 9.1,
+        "p_complete_5yr": 0.0458
+      }
+    },
+    "what": "Attrition-adjusted pipeline when the cause-specific withdrawal hazard is scaled by 1.5x and 2x, which is the honest way to ask 'what if load withdraws faster' without pushing a probability out of [0, 1]."
+  },
+  "bypass_value_usd_per_mw": {
+    "blocker": "",
+    "inputs": {
+      "btm_deploy_years": 2.0,
+      "time_saved_years": 7.802874743326488
+    },
+    "name": "bypass_value_usd_per_mw",
+    "provenance": "modeled",
+    "scope": "The time saved is measured; the value of a MW-year is an assumption swept across an order of magnitude. Real mechanisms of this shape exist (SPP's conditional high-impact large-load service, ERCOT's large-load process); their tariff detail is not modeled here.",
+    "track": "3.3",
+    "units": "$/MW",
+    "value": {
+      "10M_per_mw_year": 78028747.43326488,
+      "2M_per_mw_year": 15605749.486652976,
+      "5M_per_mw_year": 39014373.71663244
+    },
+    "what": "Value of the time a conditional-service or behind-the-meter path saves, per MW, at three assumed values of a data center MW-year."
+  },
+  "curtailment_hours_per_design_day": {
+    "blocker": "",
+    "inputs": {},
+    "name": "curtailment_hours_per_design_day",
+    "provenance": "modeled",
+    "scope": "Design days are the feeder's peak days, so this is the worst case of the year, not an annual average. Distribution feeder peaks are broad (evening residential plus daytime commercial), which is why the curtailment window runs long even for modest f.",
+    "track": "3.4",
+    "units": "hours per day",
+    "value": {
+      "f0": 0.0,
+      "f10": 4.5,
+      "f20": 9.0,
+      "f30": 14.25,
+      "f50": 23.25
+    },
+    "what": "Median number of hours per design day in which the flexible load must actually curtail at the nameplate above. This is what the capacity costs."
+  },
+  "dc_binding_constraint_mix": {
+    "blocker": "",
+    "inputs": {},
+    "name": "dc_binding_constraint_mix",
+    "provenance": "modeled",
+    "scope": "",
+    "track": "3.5",
+    "units": "share of feeders",
+    "value": {
+      "line_thermal": 0.21,
+      "voltage": 0.79
+    },
+    "what": "Which constraint binds for a concentrated point load (contrast with the distributed EV and heat pump cases in chapters 1 and 2)."
+  },
+  "dc_hosting_capacity_by_flexibility": {
+    "blocker": "",
+    "inputs": {
+      "fractions": [
+        0.0,
+        0.1,
+        0.2,
+        0.3,
+        0.5
+      ]
+    },
+    "name": "dc_hosting_capacity_by_flexibility",
+    "provenance": "modeled",
+    "scope": "The uplift over firm is 1/(1 - f) by construction. Steady-state distribution feeder only; ride-through and dynamic stability, where arXiv 2609.03030 finds a binding constraint, are out of scope.",
+    "track": "3.4",
+    "units": "MW",
+    "value": {
+      "f0": 3.14208984375,
+      "f10": 3.4912109375,
+      "f20": 3.9276123046875,
+      "f30": 4.488699776785714,
+      "f50": 6.2841796875
+    },
+    "what": "Median hostable nameplate for a point load that can curtail to (1 - f) of nameplate whenever the feeder needs it."
+  },
+  "dc_hosting_capacity_mw": {
+    "blocker": "",
+    "inputs": {
+      "n_feeders": 300
+    },
+    "name": "dc_hosting_capacity_mw",
+    "provenance": "modeled",
+    "scope": "12.47 kV distribution feeders. A load above roughly 13 MVA cannot be served from one such feeder at all, whatever the study says, because the conductor runs out.",
+    "track": "3.5",
+    "units": "MW",
+    "value": {
+      "max": 12.7734375,
+      "median": 3.134765625,
+      "p10": 0.8056640625,
+      "p90": 9.75732421875
+    },
+    "what": "Largest firm point load the shared feeder population can host at its reference node, before any network upgrade."
+  },
+  "dc_vs_generation_queue_timeline": {
+    "blocker": "No load-side requests exist in the only public queue dataset reachable here (see lbnl_project_type_counts: 0 of 36,441 rows are load). ERCOT's large-load interconnection reporting and the WECC/GridLab large-load assessments are the datasets that would unblock it; ercot.com and those report hosts are not reachable from this environment.",
+    "inputs": {},
+    "name": "dc_vs_generation_queue_timeline",
+    "provenance": "blocked",
+    "scope": "",
+    "track": "3.1",
+    "units": "",
+    "value": null,
+    "what": "Kaplan-Meier comparison of large-load interconnection timing against generation interconnection timing."
+  },
+  "gas_queue_timing_by_region": {
+    "blocker": "",
+    "inputs": {
+      "dataset": "LBNL Queued Up through 2024 (mirrored)"
+    },
+    "name": "gas_queue_timing_by_region",
+    "provenance": "measured",
+    "scope": "This is the generation a behind-the-meter data center pairs with. Null median means fewer than half of the cohort ever completes, so the median is undefined rather than large.",
+    "track": "3.3",
+    "units": "years / probability",
+    "value": {
+      "ERCOT": {
+        "km_median_years": 6.349075975359343,
+        "n": 169,
+        "p_complete_within_5yr": 0.2579
+      },
+      "MISO": {
+        "km_median_years": 14.13552361396304,
+        "n": 205,
+        "p_complete_within_5yr": 0.0
+      },
+      "PJM": {
+        "km_median_years": 4.605065023956194,
+        "n": 627,
+        "p_complete_within_5yr": 0.3189
+      },
+      "SPP": {
+        "km_median_years": 13.256673511293634,
+        "n": 138,
+        "p_complete_within_5yr": 0.0
+      }
+    },
+    "what": "Kaplan-Meier median time from request to operation, and the competing-risks probability of reaching operation within five years, for gas generation requests submitted 2010+ by region."
+  },
+  "generation_completion_probability": {
+    "blocker": "",
+    "inputs": {
+      "dataset": "LBNL Queued Up through 2024 (mirrored)",
+      "estimator": "Aalen-Johansen cumulative incidence"
+    },
+    "name": "generation_completion_probability",
+    "provenance": "measured",
+    "scope": "",
+    "track": "3.6",
+    "units": "probability",
+    "value": {
+      "n": 13331,
+      "withdrawn_share_of_cohort": 0.7029,
+      "within_5_years": 0.0629,
+      "within_7_years": 0.1001
+    },
+    "what": "Competing-risks probability that an interconnection request submitted 2010-2019 reaches commercial operation within 5 and 7 years, with withdrawal as the competing event."
+  },
+  "lbnl_project_type_counts": {
+    "blocker": "",
+    "inputs": {
+      "dataset": "LBNL Queued Up through 2024 (mirrored)",
+      "n_requests": 36441
+    },
+    "name": "lbnl_project_type_counts",
+    "provenance": "measured",
+    "scope": "",
+    "track": "3.1",
+    "units": "requests",
+    "value": {
+      "(missing)": 2779,
+      "Generation": 33454,
+      "Replacement": 15,
+      "Surplus": 112,
+      "Upgrade": 81
+    },
+    "what": "Every value of `project_type` in LBNL Queued Up through 2024. There is no Load category: the dataset tracks generation, storage, surplus, upgrade and replacement requests only."
+  },
+  "share_of_feeders_hosting_size": {
+    "blocker": "",
+    "inputs": {},
+    "name": "share_of_feeders_hosting_size",
+    "provenance": "modeled",
+    "scope": "This is the validity check chapter 4's scope depends on: the 50-300 MW data centers in the trade press do not interconnect at distribution, so chapter 4's point load is scoped to what a feeder can physically carry and the large-load question moves to chapter 6's transmission model.",
+    "track": "3.5",
+    "units": "share of feeders",
+    "value": {
+      "100MW": 0.0,
+      "10MW": 0.09666666666666666,
+      "1MW": 0.86,
+      "25MW": 0.0,
+      "50MW": 0.0,
+      "5MW": 0.29
+    },
+    "what": "Share of the population that can host a point load of each size firm."
+  }
+}

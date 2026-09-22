@@ -1,0 +1,176 @@
+{
+  "h1_under_price_based_flexibility": {
+    "blocker": "",
+    "inputs": {
+      "ev_penetration_pct": 20.0,
+      "n_feeders": 300,
+      "responder_share": 0.6
+    },
+    "name": "h1_under_price_based_flexibility",
+    "provenance": "modeled",
+    "scope": "Same feeders, same estimator and same alpha as 4.3. If the spillover only exists under the idealized controller, that is the finding.",
+    "track": "6.3",
+    "units": "percentage points of heat pump penetration",
+    "value": {
+      "alpha": 0.05,
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "mde_dz": 0.16552268361614336,
+      "mde_units": 2.9220643672955537,
+      "mean_diff": 3.9420572916666665,
+      "median_diff": 0.0,
+      "median_nonzero": 2.5390625,
+      "n": 300,
+      "n_nonzero": 108,
+      "p_value": 1.4242291515111223e-07,
+      "power": 0.8,
+      "sd_diff": 17.653558433549744,
+      "share_negative": 0.09333333333333334,
+      "share_positive": 0.26666666666666666,
+      "statistic": 1226.5
+    },
+    "what": "H1 re-tested with EV flexibility implemented as a TOU rate with a randomized start and 60% driver response, instead of a central valley fill. This is the version a utility can file."
+  },
+  "h2_empirical_version": {
+    "blocker": "LBNL's interconnection cost data files are on emp.lbl.gov (403 from this environment) and contain generation only; no public dataset of allocated large-load interconnection costs exists at all. Unblocking needs an RTO's large-load study cost postings.",
+    "inputs": {},
+    "name": "h2_empirical_version",
+    "provenance": "blocked",
+    "scope": "",
+    "track": "6.1",
+    "units": "",
+    "value": null,
+    "what": "The same comparison on real allocated interconnection costs."
+  },
+  "h2_load_vs_generation_cost_per_mw": {
+    "blocker": "",
+    "inputs": {
+      "n_bus_mw_pairs": 286,
+      "n_draws": 400,
+      "rating_rule": {
+        "miles_ref": 50.0,
+        "n_branch": 186,
+        "n_bus": 118,
+        "rating_floor_mw": 100.0,
+        "rating_headroom": 1.3
+      }
+    },
+    "name": "h2_load_vs_generation_cost_per_mw",
+    "provenance": "modeled",
+    "scope": "IEEE 118-bus test system with ASSUMED branch ratings and upgrade unit costs; the mechanism is real tariff practice, the network and the prices are not any real system's.",
+    "track": "6.1",
+    "units": "$/MW",
+    "value": {
+      "alpha": 0.05,
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "mde_dz": 0.16952553737782738,
+      "mde_units": 6698.24860715595,
+      "mean_diff": 16293.711948508013,
+      "median_diff": 0.0,
+      "median_nonzero": 28175.53060947854,
+      "n": 286,
+      "n_nonzero": 160,
+      "p_value": 1.3954661737721945e-11,
+      "power": 0.8,
+      "sd_diff": 39511.73794085863,
+      "share_negative": 0.14335664335664336,
+      "share_positive": 0.4160839160839161,
+      "statistic": 2473.0
+    },
+    "what": "H2 test: paired difference in allocated network upgrade cost per MW between a load and a generator of the same size at the same bus. Positive means the load is allocated more."
+  },
+  "h2_panel_regression": {
+    "blocker": "",
+    "inputs": {
+      "n_priced_draws": 418
+    },
+    "name": "h2_panel_regression",
+    "provenance": "modeled",
+    "scope": "Restricted to draws that trigger any upgrade at all; the zero-cost draws are reported separately below.",
+    "track": "6.1",
+    "units": "log points",
+    "value": {
+      "ci_high": 0.5981819553745628,
+      "ci_low": 0.267941179292266,
+      "coef": 0.4330615673334144,
+      "n": 418,
+      "note": "",
+      "p_value": 2.7415214949789504e-07,
+      "se": 0.08424664399121458,
+      "terms": {
+        "Intercept": 7.185335806784775,
+        "_k": 0.4330615673334144,
+        "_ls": 0.6502558560078582
+      }
+    },
+    "what": "Coefficient on the load indicator in log(cost per MW) ~ load + log(MW) + area fixed effects, clustered by bus, reported with its confidence interval as pre-registered."
+  },
+  "share_of_draws_triggering_upgrades": {
+    "blocker": "",
+    "inputs": {},
+    "name": "share_of_draws_triggering_upgrades",
+    "provenance": "modeled",
+    "scope": "",
+    "track": "6.1",
+    "units": "share of draws",
+    "value": {
+      "gen": 0.5125,
+      "load": 0.5325
+    },
+    "what": "Share of sited requests that trigger any network upgrade at all, by type. The asymmetry starts here, before any cost is allocated."
+  },
+  "staggered_vs_single_boundary_tou": {
+    "blocker": "",
+    "inputs": {
+      "boundaries": [
+        21,
+        22,
+        23,
+        0
+      ],
+      "n_feeders": 300
+    },
+    "name": "staggered_vs_single_boundary_tou",
+    "provenance": "modeled",
+    "scope": "30% EV penetration for the peak comparison; full responder share, which is the case that makes a single boundary worst.",
+    "track": "6.2",
+    "units": "ratio / % penetration",
+    "value": {
+      "median_peak_ratio_single_over_unmanaged": 1.0764665419066848,
+      "median_peak_ratio_staggered_over_unmanaged": 0.9282731088110788,
+      "median_saturation_single_pct": 15.234375,
+      "median_saturation_staggered_pct": 25.87890625,
+      "median_saturation_unmanaged_pct": 22.4609375
+    },
+    "what": "Feeder peak and EV saturation penetration under a single off-peak boundary, under four staggered boundaries carrying the same prices, and under no signal at all."
+  },
+  "staggering_capacity_gain": {
+    "blocker": "",
+    "inputs": {},
+    "name": "staggering_capacity_gain",
+    "provenance": "modeled",
+    "scope": "A rate-design change with no hardware, no communications and no customer enrolment.",
+    "track": "6.2",
+    "units": "percentage points of EV penetration",
+    "value": {
+      "alpha": 0.05,
+      "ci_high": 9.27734375,
+      "ci_low": 2.9296875,
+      "mde_dz": 0.16552268361614336,
+      "mde_units": 2.932139977056372,
+      "mean_diff": 13.618489583333334,
+      "median_diff": 6.4453125,
+      "median_nonzero": 16.40625,
+      "n": 300,
+      "n_nonzero": 203,
+      "p_value": 8.614513327855251e-32,
+      "power": 0.8,
+      "sd_diff": 17.71442990772294,
+      "share_negative": 0.03,
+      "share_positive": 0.6466666666666666,
+      "statistic": 520.5
+    },
+    "what": "Paired gain in EV hosting capacity from staggering the boundary, same feeders, same prices, same responder share."
+  }
+}

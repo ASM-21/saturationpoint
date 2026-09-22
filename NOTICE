@@ -1,0 +1,36 @@
+SaturationPoint
+Copyright 2026 Andrew Morrissey
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE). It is an
+independent personal project, not affiliated with, sponsored by, endorsed by, or produced
+on behalf of any employer, and it contains no non-public, proprietary, customer or
+utility-internal data.
+
+It redistributes reduced forms of the following third-party public datasets, each of which
+keeps its own licence and attribution:
+
+1. TMY3 weather (data/derived/tmy3_temps.npz: hourly dry-bulb only)
+   EnergyPlus weather files distributed with NREL/OpenStudio-HPXML, weather/ directory.
+   OpenStudio(R) HPXML, Copyright (c) 2008-2026, Alliance for Energy Innovation, LLC, and
+   other contributors. BSD-3-Clause. Full licence text, as required for redistribution:
+   LICENSES/OpenStudio-HPXML-BSD-3-Clause.md (copied verbatim from the upstream repository).
+   The 24-hour appliance schedules embedded in src/saturationpoint/shared/loads.py are the
+   ANSI/RESNET/ICC 301 Addendum C fractions as distributed in the same repository.
+
+2. Berkeley Lab "Queued Up" interconnection queue data (data/derived/lbnl_queue_slim.csv.gz)
+   Lawrence Berkeley National Laboratory, "Queued Up: Characteristics of Power Plants
+   Seeking Transmission Interconnection", data file through end of 2024. Obtained from the
+   public mirror keanuhea/interconnection-queue-analysis because emp.lbl.gov was not
+   reachable from the build environment. Column subset only; dates converted to ISO 8601.
+
+3. ACN-Data (data/derived/acn_session_stats.json: distributional summary only)
+   Z. J. Lee, T. Li and S. H. Low, "ACN-Data: Analysis and Applications of an Open EV
+   Charging Dataset", Proceedings of ACM e-Energy 2019. Obtained from the static mirror
+   tongxin-li/ACN-Data-Static. Session-level rows are NOT redistributed; the repo ships
+   quantiles and monthly aggregates computed from 49,864 sessions.
+
+4. FiveThirtyEight us-weather-history (data/derived/weather_538.csv)
+   fivethirtyeight/data, us-weather-history. Creative Commons Attribution 4.0 International.
+
+5. IEEE 118-bus test system, loaded at runtime from pandapower (BSD-3-Clause) in chapter 6.
+   Not redistributed; pandapower is a declared dependency.

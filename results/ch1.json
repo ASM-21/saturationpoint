@@ -1,0 +1,343 @@
+{
+  "ev_binding_constraint_mix": {
+    "blocker": "",
+    "inputs": {},
+    "name": "ev_binding_constraint_mix",
+    "provenance": "modeled",
+    "scope": "line_thermal / xfmr_thermal / voltage as defined in feeder_state.py",
+    "track": "1.1",
+    "units": "share of feeders",
+    "value": {
+      "managed": {
+        "voltage": 0.03,
+        "xfmr_thermal": 0.97
+      },
+      "tou_random": {
+        "voltage": 0.09,
+        "xfmr_thermal": 0.91
+      },
+      "tou_timer": {
+        "voltage": 0.15,
+        "xfmr_thermal": 0.85
+      },
+      "unmanaged": {
+        "voltage": 0.16,
+        "xfmr_thermal": 0.84
+      }
+    },
+    "what": "Which constraint binds at EV saturation, by strategy."
+  },
+  "ev_forecast_vs_irp": {
+    "blocker": "Utility IRPs live on state PUC dockets and AFDC/EIA registration counts live on .gov hosts; both return 403 from this environment, and no GitHub mirror of either was found. Unblocking needs a mirrored IRP load-forecast table plus a state-level EV registration series.",
+    "inputs": {},
+    "name": "ev_forecast_vs_irp",
+    "provenance": "blocked",
+    "scope": "",
+    "track": "1.5",
+    "units": "",
+    "value": null,
+    "what": "Whether utility IRP EV-adoption forecasts run ahead of or behind observed adoption."
+  },
+  "ev_saturation_median_5pct_criterion": {
+    "blocker": "",
+    "inputs": {
+      "criterion": "share_5pct"
+    },
+    "name": "ev_saturation_median_5pct_criterion",
+    "provenance": "modeled",
+    "scope": "Robustness criterion for the extreme-value sensitivity of first-violation.",
+    "track": "1.1",
+    "units": "% of households",
+    "value": {
+      "managed": 100.0,
+      "tou_random": 70.01953125,
+      "tou_timer": 38.37890625,
+      "unmanaged": 65.8203125
+    },
+    "what": "Same, with saturation defined as >5% of service transformers overloaded rather than the first one."
+  },
+  "ev_saturation_median_by_strategy": {
+    "blocker": "",
+    "inputs": {
+      "criterion": "first",
+      "n_feeders": 300
+    },
+    "name": "ev_saturation_median_by_strategy",
+    "provenance": "modeled",
+    "scope": "First-violation criterion; 12.47 kV radial feeders; hourly design days.",
+    "track": "1.1",
+    "units": "% of households",
+    "value": {
+      "managed": 38.18359375,
+      "tou_random": 28.02734375,
+      "tou_timer": 15.234375,
+      "unmanaged": 22.4609375
+    },
+    "what": "Median EV penetration at the first steady-state violation, by charging strategy, across the shared 300-feeder population."
+  },
+  "intra_hour_sharpening": {
+    "blocker": "",
+    "inputs": {
+      "energy_conservation_error": 0.00364,
+      "n_vehicles": 388
+    },
+    "name": "intra_hour_sharpening",
+    "provenance": "modeled",
+    "scope": "This is how much chapter 1 understates a synchronized charging peak by working hourly. It is a correction factor on the peak, not on the saturation penetration, which is set by the hourly thermal limit.",
+    "track": "1.7",
+    "units": "kW and ratio",
+    "value": {
+      "tou_random": {
+        "energy_kwh": 6257.50000000001,
+        "hourly_peak_kw": 1507.253333333338,
+        "minute_peak_kw": 1622.3000000000056,
+        "sharpening": 1.0763
+      },
+      "tou_timer": {
+        "energy_kwh": 6257.500000000011,
+        "hourly_peak_kw": 2194.7183333333383,
+        "minute_peak_kw": 2635.1999999999994,
+        "sharpening": 1.2007
+      },
+      "unmanaged": {
+        "energy_kwh": 6257.500000000002,
+        "hourly_peak_kw": 948.4683333333345,
+        "minute_peak_kw": 1039.8000000000015,
+        "sharpening": 1.0963
+      }
+    },
+    "what": "Peak of a 1-minute discrete-event charging simulation divided by the peak of its own hourly average, for the same vehicles under each strategy."
+  },
+  "par_by_strategy": {
+    "blocker": "",
+    "inputs": {
+      "base_par_median": 1.4118845358804113,
+      "penetration_pct": 40.0
+    },
+    "name": "par_by_strategy",
+    "provenance": "modeled",
+    "scope": "Design-day hourly load; PAR over the two design days.",
+    "track": "1.2",
+    "units": "peak / average",
+    "value": {
+      "managed": 1.309947630945145,
+      "tou_random": 1.37658900211606,
+      "tou_timer": 1.6868834919877487,
+      "unmanaged": 1.4861164546528673
+    },
+    "what": "Median feeder peak-to-average ratio at 40% EV penetration by charging strategy (base feeder PAR is reported alongside)."
+  },
+  "peak_hour_by_strategy": {
+    "blocker": "",
+    "inputs": {
+      "tou_start_h": 21.0
+    },
+    "name": "peak_hour_by_strategy",
+    "provenance": "modeled",
+    "scope": "",
+    "track": "1.2",
+    "units": "hour of day",
+    "value": {
+      "managed": 15,
+      "tou_random": 23,
+      "tou_timer": 21,
+      "unmanaged": 18
+    },
+    "what": "Modal hour of the feeder peak by strategy: the TOU timer moves the peak to the off-peak boundary rather than removing it."
+  },
+  "peak_ratio_vs_unmanaged": {
+    "blocker": "",
+    "inputs": {},
+    "name": "peak_ratio_vs_unmanaged",
+    "provenance": "modeled",
+    "scope": "40% penetration, full responder share.",
+    "track": "1.2",
+    "units": "ratio",
+    "value": {
+      "managed": 0.8656582830508527,
+      "tou_random": 0.9200610794599491,
+      "tou_timer": 1.1394211214249443,
+      "unmanaged": 1.0
+    },
+    "what": "Median feeder peak under each strategy divided by the peak under unmanaged charging. Above 1.0 means the managed strategy is worse."
+  },
+  "queue_timing_by_request_size": {
+    "blocker": "",
+    "inputs": {
+      "cohort": "requests submitted 2010+",
+      "dataset": "LBNL Queued Up (through 2024), mirrored"
+    },
+    "name": "queue_timing_by_request_size",
+    "provenance": "measured",
+    "scope": "Transmission-level interconnection queues. A DC fast-charging hub usually interconnects at distribution and never appears in this dataset, so this is an ANALOGY for buildout timing, not a measurement of charger interconnection.",
+    "track": "1.4",
+    "units": "years / share",
+    "value": {
+      "gt_50mw": {
+        "completion_share": 0.05738932796115502,
+        "km_median_years_to_operation": 14.633812457221081,
+        "n": 19359,
+        "naive_median_years_completed_only": 5.924709103353867
+      },
+      "le_5mw": {
+        "completion_share": 0.1917808219178082,
+        "km_median_years_to_operation": 12.815879534565367,
+        "n": 2263,
+        "naive_median_years_completed_only": 4.0657084188911705
+      }
+    },
+    "what": "Kaplan-Meier median time from interconnection request to commercial operation for small (<=5 MW) versus large (>50 MW) requests, 2010+, with the naive completed-only median alongside for contrast."
+  },
+  "rebound_peak_ratio_under_heterogeneity": {
+    "blocker": "",
+    "inputs": {
+      "penetration_pct": 40.0
+    },
+    "name": "rebound_peak_ratio_under_heterogeneity",
+    "provenance": "modeled",
+    "scope": "40% EV penetration; the rebound peak is a property of synchronization, so it weakens exactly as synchronization is broken.",
+    "track": "1.8",
+    "units": "ratio",
+    "value": {
+      "30pct_respond": 0.9705954079129141,
+      "60pct_respond": 1.02406519808442,
+      "all_respond": 1.1394211214249443,
+      "arrival_sd_3h": 1.1420187307897778,
+      "energy_plus_30pct": 1.1293442074476965,
+      "timer_jitter_1h": 1.0061377030913865
+    },
+    "what": "Median ratio of the feeder peak under a single-boundary TOU timer to the peak under unmanaged charging, as driver response is made heterogeneous. Above 1.0 means the timer is worse than doing nothing."
+  },
+  "rebound_peak_share_worse": {
+    "blocker": "",
+    "inputs": {},
+    "name": "rebound_peak_share_worse",
+    "provenance": "modeled",
+    "scope": "",
+    "track": "1.8",
+    "units": "share of feeders",
+    "value": {
+      "30pct_respond": 0.11,
+      "60pct_respond": 0.5833333333333334,
+      "all_respond": 0.8933333333333333,
+      "arrival_sd_3h": 0.8433333333333334,
+      "energy_plus_30pct": 0.9,
+      "timer_jitter_1h": 0.54
+    },
+    "what": "Share of feeders where the TOU timer still produces a higher peak than unmanaged charging under each heterogeneity assumption."
+  },
+  "saturation_by_charger_mix": {
+    "blocker": "",
+    "inputs": {
+      "mixes": {
+        "base": [
+          [
+            1.4,
+            0.1
+          ],
+          [
+            7.2,
+            0.7
+          ],
+          [
+            11.5,
+            0.2
+          ]
+        ],
+        "l1_heavy": [
+          [
+            1.4,
+            0.45
+          ],
+          [
+            7.2,
+            0.5
+          ],
+          [
+            11.5,
+            0.05
+          ]
+        ],
+        "l2_11kw_heavy": [
+          [
+            1.4,
+            0.02
+          ],
+          [
+            7.2,
+            0.38
+          ],
+          [
+            11.5,
+            0.6
+          ]
+        ]
+      }
+    },
+    "name": "saturation_by_charger_mix",
+    "provenance": "modeled",
+    "scope": "ACN's measured acceptance is truncated by ACN's own EVSE ratings (mostly 3.3-6.6 kW), so that variant is a lower bound on modern home charging power, not a forecast.",
+    "track": "1.6",
+    "units": "% of households",
+    "value": {
+      "acn_measured_acceptance": 47.36328125,
+      "base": 22.4609375,
+      "l1_heavy": 41.50390625,
+      "l2_11kw_heavy": 16.69921875
+    },
+    "what": "Median EV saturation penetration under different home-charger power mixes, plus the variant that uses ACN-Data's measured power acceptance directly."
+  },
+  "tou_timer_worse_than_unmanaged_share": {
+    "blocker": "",
+    "inputs": {},
+    "name": "tou_timer_worse_than_unmanaged_share",
+    "provenance": "modeled",
+    "scope": "Full responder share (every EV obeys the timer); 1.8 relaxes that.",
+    "track": "1.1",
+    "units": "share of feeders",
+    "value": 0.6266666666666667,
+    "what": "Share of feeders where a single-boundary TOU timer saturates at a LOWER EV penetration than unmanaged charging."
+  },
+  "v2g_annual_margin_usd": {
+    "blocker": "",
+    "inputs": {
+      "days_per_year": 300,
+      "kwh_per_day": 8.0,
+      "tou_spread_usd_per_kwh": 0.17
+    },
+    "name": "v2g_annual_margin_usd",
+    "provenance": "modeled",
+    "scope": "Positive only where the retail spread exceeds the wear cost; excludes hardware and any export compensation rules.",
+    "track": "1.3",
+    "units": "$/vehicle-year",
+    "value": 115.87954022988505,
+    "what": "Annual gross margin from daily V2G arbitrage after wear, at an assumed TOU spread and 8 kWh/day exported."
+  },
+  "v2g_breakeven_spread_usd_per_kwh": {
+    "blocker": "",
+    "inputs": {
+      "cycles_to_eol": 2500.0,
+      "pack_cost_usd_per_kwh": 130.0,
+      "round_trip_eff": 0.87,
+      "usable_dod": 0.6
+    },
+    "name": "v2g_breakeven_spread_usd_per_kwh",
+    "provenance": "modeled",
+    "scope": "Retail arbitrage framing. Wholesale (LMP) prices are not reachable from this environment, so this is a tariff-spread calculation, not a market study.",
+    "track": "1.3",
+    "units": "$/kWh",
+    "value": 0.0996168582375479,
+    "what": "Price spread a V2G cycle must clear just to pay for battery wear, before any hardware, enrolment or convenience cost."
+  },
+  "valley_fill_worse_than_unmanaged_share": {
+    "blocker": "",
+    "inputs": {},
+    "name": "valley_fill_worse_than_unmanaged_share",
+    "provenance": "modeled",
+    "scope": "Valley fill flattens the feeder head, not the LV transformer it lands on.",
+    "track": "1.1",
+    "units": "share of feeders",
+    "value": 0.13,
+    "what": "Share of feeders where feeder-level valley filling saturates EARLIER than unmanaged charging, because the schedule is feeder-coordinated but not service-transformer-aware."
+  }
+}

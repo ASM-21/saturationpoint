@@ -1,0 +1,437 @@
+{
+  "annual_co2_saved_tonnes_by_zone": {
+    "blocker": "",
+    "inputs": {},
+    "name": "annual_co2_saved_tonnes_by_zone",
+    "provenance": "modeled",
+    "scope": "",
+    "track": "2.4",
+    "units": "tonnes CO2/year",
+    "value": {
+      "1": 0.616,
+      "2": 0.896,
+      "3": 0.91,
+      "4": 1.032,
+      "5": 1.084,
+      "6": 1.269,
+      "7": 0.948
+    },
+    "what": "Median annual CO2 saved per converted home by zone (negative means the conversion raises emissions at this grid intensity)."
+  },
+  "breakeven_carbon_price_by_zone": {
+    "blocker": "",
+    "inputs": {
+      "discount_rate": 0.05,
+      "gas_kg_co2_per_therm": 5.31,
+      "grid_kg_co2_per_kwh": 0.37,
+      "life_years": 15.0
+    },
+    "name": "breakeven_carbon_price_by_zone",
+    "provenance": "modeled",
+    "scope": "Single fixed grid emissions factor; a marginal, time-varying factor would move these numbers and is out of scope here.",
+    "track": "2.4",
+    "units": "$/tonne CO2",
+    "value": {
+      "1": 278.2,
+      "2": 299.8,
+      "3": 391.5,
+      "4": 408.0,
+      "5": 551.3,
+      "6": 542.0,
+      "7": 1112.4
+    },
+    "what": "Carbon price at which the heat pump's lifetime cost equals the gas system's, by zone. Zero means it is already cheaper; null means the heat pump does not cut emissions at this grid intensity, so no carbon price closes the gap."
+  },
+  "breakeven_elec_price_by_zone": {
+    "blocker": "",
+    "inputs": {
+      "furnace_afue": 0.92,
+      "gas_usd_therm": 1.45
+    },
+    "name": "breakeven_elec_price_by_zone",
+    "provenance": "modeled",
+    "scope": "This, not the equipment cost, is what drives the infinite paybacks in the cold zones: at US-average prices the fuel switch is close to a wash and most of the saving comes from the cooling upgrade.",
+    "track": "2.1",
+    "units": "$/kWh",
+    "value": {
+      "1": 2.3547,
+      "2": 0.2906,
+      "3": 0.1788,
+      "4": 0.1699,
+      "5": 0.1438,
+      "6": 0.1385,
+      "7": 0.1202
+    },
+    "what": "Electricity price at which the heat pump's annual operating cost equals the gas system's, by zone, holding the gas price fixed. Above this price the conversion never pays back on fuel cost alone."
+  },
+  "degree_day_cross_check": {
+    "blocker": "",
+    "inputs": {
+      "dataset": "fivethirtyeight/data us-weather-history (CC BY 4.0) and NREL TMY3"
+    },
+    "name": "degree_day_cross_check",
+    "provenance": "measured",
+    "scope": "Two pairs are metro-adjacent rather than the same airport (Philadelphia vs Wilmington, Indianapolis vs Lafayette), so some disagreement is real geography, not error.",
+    "track": "2.7",
+    "units": "ratio",
+    "value": {
+      "charlotte_douglas": {
+        "cdd_ratio_tmy3_over_538": 1.223,
+        "hdd_ratio_tmy3_over_538": 0.976
+      },
+      "houston_bush": {
+        "cdd_ratio_tmy3_over_538": 1.027,
+        "hdd_ratio_tmy3_over_538": 1.318
+      },
+      "lafayette_purdue": {
+        "cdd_ratio_tmy3_over_538": 1.062,
+        "hdd_ratio_tmy3_over_538": 1.146
+      },
+      "phoenix_sky": {
+        "cdd_ratio_tmy3_over_538": 1.024,
+        "hdd_ratio_tmy3_over_538": 1.258
+      },
+      "wilmington_new": {
+        "cdd_ratio_tmy3_over_538": 0.929,
+        "hdd_ratio_tmy3_over_538": 1.139
+      }
+    },
+    "what": "TMY3 degree days divided by degree days computed from an independent source (538's us-weather-history daily normals) for five co-located or nearby stations."
+  },
+  "degree_day_max_abs_deviation": {
+    "blocker": "",
+    "inputs": {
+      "dataset": "fivethirtyeight us-weather-history + NREL TMY3"
+    },
+    "name": "degree_day_max_abs_deviation",
+    "provenance": "measured",
+    "scope": "",
+    "track": "2.7",
+    "units": "fraction",
+    "value": 0.31782867090449796,
+    "what": "Largest absolute deviation between the two independent degree-day sources."
+  },
+  "degree_day_method_effect": {
+    "blocker": "",
+    "inputs": {
+      "dataset": "NREL TMY3"
+    },
+    "name": "degree_day_method_effect",
+    "provenance": "measured",
+    "scope": "",
+    "track": "2.7",
+    "units": "ratio",
+    "value": {
+      "charlotte_douglas": 1.049,
+      "houston_bush": 1.172,
+      "lafayette_purdue": 1.014,
+      "phoenix_sky": 1.258,
+      "wilmington_new": 1.024
+    },
+    "what": "HDD65 by the hourly method divided by HDD65 by the daily min/max method on the SAME TMY3 file. In warm climates the method choice moves heating degree days by more than the disagreement between independent sources does."
+  },
+  "early_replacement_penalty_by_zone": {
+    "blocker": "",
+    "inputs": {
+      "furnace_ac_replace_usd": 9500.0,
+      "hp_install_usd": 14000.0
+    },
+    "name": "early_replacement_penalty_by_zone",
+    "provenance": "modeled",
+    "scope": "Replicates the failed-vs-operational comparison in Synapse Energy's 'Switch on the Savings' and the payback-threshold framing of Gillingham & Palmer (2014); the cross-zone gap is what is added here.",
+    "track": "2.6",
+    "units": "years",
+    "value": {
+      "1": 36.23,
+      "2": 50.41,
+      "3": 154.16,
+      "4": 187.02
+    },
+    "what": "Extra payback years from replacing working equipment instead of waiting for it to fail, by zone."
+  },
+  "early_replacement_penalty_ratio": {
+    "blocker": "",
+    "inputs": {
+      "identity": "hp_install_usd / (hp_install_usd - furnace_ac_replace_usd)"
+    },
+    "name": "early_replacement_penalty_ratio",
+    "provenance": "modeled",
+    "scope": "This ratio is an IDENTITY, not a finding: with simple payback = cost / savings, it equals full install cost divided by incremental cost for every station. The zone-varying quantity is the gap in years above, which is what 2.6 actually reports.",
+    "track": "2.6",
+    "units": "ratio",
+    "value": 3.111111111111111,
+    "what": "Median ratio of early-replacement payback to failed-equipment payback."
+  },
+  "hp_binding_constraint_mix": {
+    "blocker": "",
+    "inputs": {},
+    "name": "hp_binding_constraint_mix",
+    "provenance": "modeled",
+    "scope": "",
+    "track": "2.3",
+    "units": "share of feeders",
+    "value": {
+      "line_thermal": 0.02,
+      "voltage": 0.29,
+      "xfmr_thermal": 0.69
+    },
+    "what": "Which constraint binds first as heat pumps are added."
+  },
+  "hp_binding_season_share": {
+    "blocker": "",
+    "inputs": {},
+    "name": "hp_binding_season_share",
+    "provenance": "modeled",
+    "scope": "",
+    "track": "2.3",
+    "units": "share of feeders",
+    "value": {
+      "summer": 0.1333,
+      "winter": 0.8667
+    },
+    "what": "Season in which the heat pump saturation violation occurs."
+  },
+  "hp_saturation_by_zone": {
+    "blocker": "",
+    "inputs": {},
+    "name": "hp_saturation_by_zone",
+    "provenance": "modeled",
+    "scope": "",
+    "track": "2.3",
+    "units": "% of gas-heated homes",
+    "value": {
+      "1": 100.0,
+      "2": 51.5625,
+      "3": 11.03515625,
+      "4": 33.10546875,
+      "5": 4.1015625,
+      "6": 3.125,
+      "7": 0.390625
+    },
+    "what": "Median heat pump saturation penetration by climate zone."
+  },
+  "hp_saturation_predictor": {
+    "blocker": "",
+    "inputs": {},
+    "name": "hp_saturation_predictor",
+    "provenance": "modeled",
+    "scope": "Across 300 feeders but only 19 stations, so each correlation rests on 19 distinct descriptor values.",
+    "track": "2.3",
+    "units": "rank correlation",
+    "value": {
+      "spearman_vs_design_temp_c": 0.835,
+      "spearman_vs_hdd65": -0.737
+    },
+    "what": "How well each station descriptor predicts heat pump saturation across feeders. Climate zone is an HDD construct; the grid binds on the coldest hours, so the 99% design temperature is the better screen."
+  },
+  "payback_by_incentive_regime": {
+    "blocker": "",
+    "inputs": {
+      "credit_25c_usd": 2000.0,
+      "heehra_rebate_usd": 8000.0
+    },
+    "name": "payback_by_incentive_regime",
+    "provenance": "modeled",
+    "scope": "Federal only; state and utility incentives are not modeled.",
+    "track": "2.5",
+    "units": "years",
+    "value": {
+      "heehra_income_qualified": {
+        "incremental_usd": 0.0,
+        "median_payback_yr": 0.0,
+        "share_never_pays_back": 0.42105263157894735
+      },
+      "ira_25c_2023_2025": {
+        "incremental_usd": 2500.0,
+        "median_payback_yr": 15.148080385089665,
+        "share_never_pays_back": 0.42105263157894735
+      },
+      "post_obbba_2026_no_federal_credit": {
+        "incremental_usd": 4500.0,
+        "median_payback_yr": 27.266544693161396,
+        "share_never_pays_back": 0.42105263157894735
+      },
+      "pre_ira_no_credit": {
+        "incremental_usd": 4500.0,
+        "median_payback_yr": 27.266544693161396,
+        "share_never_pays_back": 0.42105263157894735
+      }
+    },
+    "what": "Median payback across stations under each federal incentive regime. Section 25C was repealed for property placed in service after 31 Dec 2025 by the One Big Beautiful Bill Act (P.L. 119-21, July 2025), so the 2026 regime is the same as the pre-IRA one for most households; HEEHRA point-of-sale rebates continue where a state has stood them up."
+  },
+  "payback_never_stations": {
+    "blocker": "",
+    "inputs": {
+      "elec_usd_kwh": 0.165,
+      "gas_usd_therm": 1.45
+    },
+    "name": "payback_never_stations",
+    "provenance": "modeled",
+    "scope": "",
+    "track": "2.1",
+    "units": "station keys",
+    "value": [
+      "baltimore_washington",
+      "cedar",
+      "colorado",
+      "denver",
+      "duluth",
+      "helena",
+      "lafayette_purdue",
+      "wilmington_new"
+    ],
+    "what": "Stations where a heat pump never pays back at these prices (electricity cost of the heat rises above the displaced gas cost)."
+  },
+  "payback_station_mean_years": {
+    "blocker": "",
+    "inputs": {
+      "n_stations": 19,
+      "n_stations_paying_back": 11
+    },
+    "name": "payback_station_mean_years",
+    "provenance": "modeled",
+    "scope": "An unweighted station mean, NOT a population-weighted national average: these 19 stations are not a sample of US households.",
+    "track": "2.1",
+    "units": "years",
+    "value": 51.89331364784254,
+    "what": "Mean payback across the 19 stations that pay back at all."
+  },
+  "payback_years_by_zone": {
+    "blocker": "",
+    "inputs": {
+      "elec_usd_kwh": 0.165,
+      "gas_usd_therm": 1.45,
+      "incremental_usd": 4500.0
+    },
+    "name": "payback_years_by_zone",
+    "provenance": "modeled",
+    "scope": "Failed-equipment case (the counterfactual is a replacement you were going to buy anyway). inf means the heat pump never pays back at these prices.",
+    "track": "2.1",
+    "units": "years",
+    "value": {
+      "1": 17.16,
+      "2": 23.88,
+      "3": 73.02,
+      "4": Infinity,
+      "5": Infinity,
+      "6": Infinity,
+      "7": Infinity
+    },
+    "what": "Simple payback on the incremental cost of a heat pump over a like-for-like furnace+AC replacement, by climate zone, on real TMY3 hours."
+  },
+  "realized_vs_rated_cop_by_zone": {
+    "blocker": "",
+    "inputs": {
+      "cap_ratio_5f": 0.75,
+      "rated_hspf2": 8.5,
+      "rated_seasonal_cop": 2.4912075029308323
+    },
+    "name": "realized_vs_rated_cop_by_zone",
+    "provenance": "modeled",
+    "scope": "Realized COP here is a model output driven by real hourly temperatures and a published COP regression, not a field measurement.",
+    "track": "2.2",
+    "units": "COP and ratio",
+    "value": {
+      "1": {
+        "backup_share": 0.295,
+        "cop_gap": 1.218,
+        "seasonal_cop": 3.035
+      },
+      "2": {
+        "backup_share": 0.065,
+        "cop_gap": 1.25,
+        "seasonal_cop": 3.113
+      },
+      "3": {
+        "backup_share": 0.061,
+        "cop_gap": 1.102,
+        "seasonal_cop": 2.746
+      },
+      "4": {
+        "backup_share": 0.048,
+        "cop_gap": 1.149,
+        "seasonal_cop": 2.863
+      },
+      "5": {
+        "backup_share": 0.075,
+        "cop_gap": 1.018,
+        "seasonal_cop": 2.536
+      },
+      "6": {
+        "backup_share": 0.072,
+        "cop_gap": 1.009,
+        "seasonal_cop": 2.513
+      },
+      "7": {
+        "backup_share": 0.142,
+        "cop_gap": 0.889,
+        "seasonal_cop": 2.214
+      }
+    },
+    "what": "Realized seasonal COP (thermal kWh delivered / electric kWh drawn, backup included) against the rated value implied by HSPF2, plus the share of heating energy served by resistance backup, by zone."
+  },
+  "winter_flip_penetration_median": {
+    "blocker": "",
+    "inputs": {
+      "already_winter_at_zero": 236,
+      "n_feeders": 300,
+      "summer_binding_at_zero": 64
+    },
+    "name": "winter_flip_penetration_median",
+    "provenance": "modeled",
+    "scope": "Most feeders in the population are ALREADY winter-binding at zero heat pumps (existing resistance heat and furnace fans on a real TMY3 winter design day), so the flip is only defined for the rest; both counts are in inputs.",
+    "track": "2.3",
+    "units": "% of gas-heated homes converted",
+    "value": 22.5,
+    "what": "Among feeders whose worst constraint is in summer today, the median heat pump penetration at which it flips to winter."
+  },
+  "zone_ranking_stability": {
+    "blocker": "",
+    "inputs": {
+      "n_stations": 19
+    },
+    "name": "zone_ranking_stability",
+    "provenance": "modeled",
+    "scope": "Ranking stability is not level stability: tau near 1 with a very different median means the ordering survives and the magnitude does not.",
+    "track": "2.8",
+    "units": "Kendall tau / years",
+    "value": {
+      "cheap_electricity": {
+        "kendall_tau": 0.518,
+        "median_payback_yr": 22.98,
+        "share_never_pays_back": 0.053
+      },
+      "cheap_gas": {
+        "kendall_tau": 0.789,
+        "median_payback_yr": 24.73,
+        "share_never_pays_back": 0.684
+      },
+      "expensive_electricity": {
+        "kendall_tau": 0.789,
+        "median_payback_yr": 16.99,
+        "share_never_pays_back": 0.684
+      },
+      "leaky_envelope": {
+        "kendall_tau": 1.0,
+        "median_payback_yr": 19.48,
+        "share_never_pays_back": 0.421
+      },
+      "standard_not_cold_climate_hp": {
+        "kendall_tau": 0.957,
+        "median_payback_yr": 26.94,
+        "share_never_pays_back": 0.474
+      },
+      "tight_envelope": {
+        "kendall_tau": 1.0,
+        "median_payback_yr": 38.95,
+        "share_never_pays_back": 0.421
+      },
+      "undersized_hp": {
+        "kendall_tau": 0.924,
+        "median_payback_yr": 26.7,
+        "share_never_pays_back": 0.526
+      }
+    },
+    "what": "Rank correlation of station-level payback against the base case under each assumption change, with the median payback that variant produces."
+  }
+}

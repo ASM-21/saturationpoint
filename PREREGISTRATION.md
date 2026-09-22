@@ -1,0 +1,65 @@
+# Pre-registration: H1 and H2
+
+Written before the full-population tests were run. Two small pilots were run first to
+check that the code paths executed (H1 on 10 feeders, H2 on 120 siting draws); their
+numbers are recorded at the bottom so nobody has to take the ordering on faith, and
+nothing below was changed after seeing them except where marked.
+
+## H1 (track 4.3): cross-load spillover of EV management
+
+Claim under test. Managing residential EV charging (feeder-coordinated valley filling)
+raises the feeder's remaining hosting capacity for the OTHER load types, heat pumps and a
+firm point load, relative to the same feeder with the same EV penetration charging
+unmanaged.
+
+Unit and pairing. One observation per feeder in the shared 300-feeder population; each
+feeder is its own control (same homes, same adoption ranks, same weather, same EVs, only
+the charging schedule differs).
+
+Primary outcome. Change in heat pump saturation penetration (percentage points of
+gas-heated homes converted) at 20% EV penetration.
+Secondary outcome. Change in firm point-load headroom (kW) at the reference node.
+
+Test. Two-sided Wilcoxon signed-rank on the paired differences, alpha = 0.05. Median
+difference reported with a 2,000-resample bootstrap 95% interval.
+
+Power. Minimum detectable effect fixed in standardized units before the data:
+d_z = (z_0.975 + z_0.80) / sqrt(n * 3/pi), which for n = 300 is 0.166. It is converted
+to percentage points with the observed standard deviation of the paired differences and
+reported next to every p-value, so a null reads as "no effect larger than X detectable".
+
+Falsification. Track 4.7 re-runs the identical test at each feeder's own adversarial
+worst-case load mix (4.5). Track 6.3 re-runs it with the flexibility implemented as a TOU
+rate with a randomized start and 60% driver response instead of a central controller. A
+spillover that survives 4.3 and fails 6.3 is reported as "exists only under central
+control", not as support for H1.
+
+Change after pilot (disclosed): the EV penetration for the test moved from 30% to 20%
+because at 30% EV plus the background heat pump load most feeders were already over a
+limit before any heat pump was added, which makes every paired difference zero and the
+test uninformative rather than negative. The share of feeders already violated at the
+co-occurrence scenario is reported as its own result (4.1).
+
+## H2 (track 6.1): load versus generation in network-upgrade cost allocation
+
+Claim under test. Under DFAX-threshold, MW-impact pro-rata cost allocation, a large load
+and a generator of the same MW at the same bus are allocated different network upgrade
+costs, because a new generator is balanced against the load fleet and a new load against
+the generation fleet.
+
+Primary estimate. Coefficient on a load indicator in
+log(cost per MW) ~ load + log(MW) + area fixed effects, cluster-robust by bus, over
+siting draws that trigger any upgrade. Reported ONLY with its 95% confidence interval;
+tools/check_claims.py fails the build if the coefficient is ever quoted without it.
+Secondary. Paired Wilcoxon on same-bus, same-MW pairs.
+
+Scope, fixed in advance. IEEE 118-bus test system with assumed ratings and upgrade unit
+costs. A significant coefficient here is evidence about the allocation mechanism, not
+about any real system's costs. The empirical version is BLOCKED (no public large-load
+interconnection cost data exists).
+
+## Pilot numbers (recorded, not used for inference)
+
+H1 pilot, 10 feeders, 30% EV: median heat pump spillover +0.98 points, p = 0.031;
+point-load spillover +311 kW, p = 0.004.
+H2 pilot, 120 draws: coefficient 0.41 log points, 95% CI 0.20 to 0.63.

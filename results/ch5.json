@@ -1,0 +1,129 @@
+{
+  "cheapest_intervention": {
+    "blocker": "",
+    "inputs": {},
+    "name": "cheapest_intervention",
+    "provenance": "modeled",
+    "scope": "",
+    "track": "5.2",
+    "units": "name",
+    "value": "tou_randomized_start",
+    "what": "Lowest cost per kW-firm-year at the assumed program costs."
+  },
+  "cost_per_kw_firm_year": {
+    "blocker": "",
+    "inputs": {
+      "costs": {
+        "dc_curtailment_usd_per_mw_year": 25000.0,
+        "hp_setback_control_usd_per_home_year": 40.0,
+        "managed_charging_usd_per_ev_year": 60.0,
+        "tou_randomization_usd_per_ev_year": 5.0
+      },
+      "scenario": {
+        "ev_pen": 10.0,
+        "hp_pen": 10.0
+      }
+    },
+    "name": "cost_per_kw_firm_year",
+    "provenance": "modeled",
+    "scope": "Program costs are ASSUMED and swept in 5.5; the ordering is the claim, not the level.",
+    "track": "5.2",
+    "units": "$/kW-firm-year",
+    "value": {
+      "hp_preheat": null,
+      "managed_charging": 19.6,
+      "tou_randomized_start": 2.5
+    },
+    "what": "Annualized program cost per kW of firm feeder headroom released, by intervention, using the population-mean kW released per feeder. null means the intervention released no firm headroom on average (or removed some), so cost per kW is undefined rather than infinite-and-plotted."
+  },
+  "firm_headroom_gain_kw": {
+    "blocker": "",
+    "inputs": {
+      "median_gain_kw": {
+        "hp_preheat": 0.0,
+        "managed_charging": 0.0,
+        "tou_randomized_start": 0.0
+      },
+      "n_feeders": 300,
+      "scenario": {
+        "ev_pen": 10.0,
+        "hp_pen": 10.0
+      },
+      "share_with_positive_firm_headroom_without_intervention": 0.4633333333333333
+    },
+    "name": "firm_headroom_gain_kw",
+    "provenance": "modeled",
+    "scope": "Scenario: {'ev_pen': 10.0, 'hp_pen': 10.0}. Gains are per feeder, not per device.",
+    "track": "5.1",
+    "units": "kW (population mean)",
+    "value": {
+      "hp_preheat": -102.40478515625,
+      "managed_charging": 394.86083984375,
+      "tou_randomized_start": 256.25
+    },
+    "what": "Mean gain in firm point-load headroom per feeder from each flexibility intervention, against the same feeder with no intervention. The median gain is zero for all three (most feeders do not change), so the mean is the informative aggregate; medians are in inputs."
+  },
+  "headroom_hours_gain_kwh": {
+    "blocker": "",
+    "inputs": {
+      "n_feeders": 300
+    },
+    "name": "headroom_hours_gain_kwh",
+    "provenance": "modeled",
+    "scope": "",
+    "track": "5.1",
+    "units": "kWh over two design days",
+    "value": {
+      "hp_preheat": 12.4267578125,
+      "managed_charging": 1304.98046875,
+      "tou_randomized_start": 1083.935546875
+    },
+    "what": "The same interventions scored in headroom-hours instead (population mean)."
+  },
+  "metric_choice_agreement": {
+    "blocker": "",
+    "inputs": {
+      "n_feeders": 300
+    },
+    "name": "metric_choice_agreement",
+    "provenance": "modeled",
+    "scope": "Headroom-hours is close to conserved under pure load shifting: moving load out of the peak hour buys firm capacity but often gives the energy back in the hours it moves into.",
+    "track": "5.4",
+    "units": "share / tau",
+    "value": {
+      "firm_ranking": {
+        "hp_preheat": -102.40478515625,
+        "managed_charging": 394.86083984375,
+        "tou_randomized_start": 256.25
+      },
+      "headroom_hours_ranking": {
+        "hp_preheat": 12.4267578125,
+        "managed_charging": 1304.98046875,
+        "tou_randomized_start": 1083.935546875
+      },
+      "kendall_tau_of_population_rankings": 1.0,
+      "n_feeders_with_strict_winners": 86,
+      "share_of_feeders_same_winner": 0.5232558139534884
+    },
+    "what": "Whether firm headroom and headroom-hours pick the same best intervention. They do not always, which is why this repo leads with the firm measure and publishes both."
+  },
+  "ranking_stability_under_cost_assumptions": {
+    "blocker": "",
+    "inputs": {
+      "n_feeders": "as run"
+    },
+    "name": "ranking_stability_under_cost_assumptions",
+    "provenance": "modeled",
+    "scope": "",
+    "track": "5.5",
+    "units": "intervention name",
+    "value": {
+      "base": "tou_randomized_start",
+      "hp_control_half_cost": "tou_randomized_start",
+      "managed_charging_double_cost": "tou_randomized_start",
+      "managed_charging_half_cost": "tou_randomized_start",
+      "tou_costs_10x": "managed_charging"
+    },
+    "what": "Which intervention is cheapest per kW-firm-year under each program-cost assumption. A ranking that survives a 2x cost swing in either direction is a ranking; one that does not is a restatement of the cost assumption."
+  }
+}
