@@ -54,7 +54,9 @@ def strip_not_claimed(text: str) -> str:
 
 def load_results() -> dict:
     res = {}
-    for p in sorted(RESULTS.glob("ch*.json")):
+    for p in sorted(RESULTS.glob("*.json")):
+        if p.name == "run_meta.json":
+            continue
         with open(p) as fh:
             res.update(json.load(fh))
     return res
@@ -88,9 +90,9 @@ FIGURES = [
      lambda r: pct(g(r, "valley_fill_worse_than_unmanaged_share"))),
     ("rebound_ratio", ("FINDINGS.md",),
      lambda r: f"{g(r, 'peak_ratio_vs_unmanaged', 'tou_timer'):.2f}x"),
-    ("rebound_30pct", ("FINDINGS.md",),
+    ("rebound_30pct", ("FINDINGS.md", "FALSIFICATION.md"),
      lambda r: f"{g(r, 'rebound_peak_ratio_under_heterogeneity', '30pct_respond'):.2f}x"),
-    ("sharpening_timer", ("FINDINGS.md",),
+    ("sharpening_timer", ("FINDINGS.md", "FALSIFICATION.md"),
      lambda r: f"{g(r, 'intra_hour_sharpening', 'tou_timer', 'sharpening'):.2f}x"),
     ("sharpening_unmanaged", ("FINDINGS.md",),
      lambda r: f"{g(r, 'intra_hour_sharpening', 'unmanaged', 'sharpening'):.2f}x"),
@@ -113,7 +115,7 @@ FIGURES = [
      lambda r: f"{g(r, 'hp_saturation_predictor', 'spearman_vs_hdd65'):.2f}"),
     ("early_ratio_identity", ("FINDINGS.md",),
      lambda r: f"{g(r, 'early_replacement_penalty_ratio'):.2f}"),
-    ("dd_method", ("FINDINGS.md",),
+    ("dd_method", ("FINDINGS.md", "FALSIFICATION.md"),
      lambda r: f"{g(r, 'degree_day_method_effect', 'phoenix_sky'):.2f}x"),
     # chapter 3
     ("dc_median_mw", ("README.md", "FINDINGS.md"),
@@ -168,7 +170,11 @@ FIGURES = [
      lambda r: f"{pct(g(r, 'h1_spillover_under_adversarial_mix', 'share_positive'))} of feeders gaining"),
     ("h1_price_share", ("FINDINGS.md",),
      lambda r: f"{pct(g(r, 'h1_under_price_based_flexibility', 'share_positive'))} of feeders gaining"),
-    ("xval_stack", ("FINDINGS.md",),
+    ("fx_h1_worst", ("FALSIFICATION.md",),
+     lambda r: f"{pct(g(r, 'h1_spillover_under_adversarial_mix', 'share_positive'))} of feeders still gain"),
+    ("fx_h1_price", ("FALSIFICATION.md",),
+     lambda r: f"{pct(g(r, 'h1_under_price_based_flexibility', 'share_positive'))} of feeders still gain"),
+    ("xval_stack", ("FINDINGS.md", "FALSIFICATION.md"),
      lambda r: f"{g(r, 'stacking_cross_validation_max_abs_diff'):.0e}"),
     # chapter 5
     ("flex_managed_kw", ("FINDINGS.md",),
@@ -195,6 +201,42 @@ FIGURES = [
      lambda r: f"{g(r, 'staggered_vs_single_boundary_tou', 'median_saturation_staggered_pct'):.1f}%"),
     ("stagger_gain", ("FINDINGS.md",),
      lambda r: f"{g(r, 'staggering_capacity_gain', 'median_diff'):+.1f} points"),
+    # falsification record
+    ("fx_tau_envelope", ("FALSIFICATION.md",),
+     lambda r: f"Kendall tau {g(r, 'zone_ranking_stability', 'leaky_envelope', 'kendall_tau'):.2f}"),
+    ("fx_tau_cheap_elec", ("FALSIFICATION.md",),
+     lambda r: f"{g(r, 'zone_ranking_stability', 'cheap_electricity', 'kendall_tau'):.2f} under cheap electricity"),
+    ("fx_attrition", ("FALSIFICATION.md",),
+     lambda r: (f"{g(r, 'attrition_sensitivity', 'x1.0', 'expected_online_5yr_gw'):.1f} GW to "
+                f"{g(r, 'attrition_sensitivity', 'x2.0', 'expected_online_5yr_gw'):.1f} GW")),
+    # analyst-choice robustness (track R.1)
+    ("rb_held", ("FALSIFICATION.md", "README.md"),
+     lambda r: (f"held in {min(v['held_in'] for v in g(r, 'robustness_direction_verdicts').values())}"
+                f" of {len(g(r, 'robustness_by_variant'))} variants")),
+    ("rb_xfmr12_ev", ("README.md", "FINDINGS.md", "FALSIFICATION.md"),
+     lambda r: f"{g(r, 'robustness_by_variant', 'xfmr_limit_1.2', 'ev_unmanaged_median'):.1f}%"),
+    ("rb_base_ev", ("FALSIFICATION.md",),
+     lambda r: f"| {g(r, 'robustness_by_variant', 'base', 'ev_unmanaged_median'):.1f}% |"),
+    ("rb_ev_span", ("FALSIFICATION.md",),
+     lambda r: "{:.1f}% to {:.1f}%".format(*g(r, "robustness_level_spans", "ev_unmanaged_median"))),
+    ("rb_tou_span", ("FALSIFICATION.md",),
+     lambda r: "{:.1f}% to {:.1f}%".format(*g(r, "robustness_level_spans", "ev_timer_median"))),
+    ("rb_base_dc", ("FALSIFICATION.md",),
+     lambda r: f"| {g(r, 'robustness_by_variant', 'base', 'dc_median_mw'):.1f} MW |"),
+    ("rb_dc_span", ("FALSIFICATION.md", "FINDINGS.md"),
+     lambda r: "{:.1f} MW to {:.1f} MW".format(*g(r, "robustness_level_spans", "dc_median_mw"))),
+    ("rb_base_h1", ("FALSIFICATION.md",),
+     lambda r: f"| {g(r, 'robustness_by_variant', 'base', 'h1_dc_median_kw'):+.0f} kW |"),
+    ("rb_h1_span", ("FALSIFICATION.md",),
+     lambda r: "{:+.0f} kW to {:+.0f} kW".format(*g(r, "robustness_level_spans", "h1_dc_median_kw"))),
+    ("rb_base_stag", ("FALSIFICATION.md",),
+     lambda r: f"| {g(r, 'robustness_by_variant', 'base', 'stagger_gain_median'):+.1f} points |"),
+    ("rb_stag_span", ("FALSIFICATION.md",),
+     lambda r: "{:+.1f} to {:+.1f} points".format(*g(r, "robustness_level_spans", "stagger_gain_median"))),
+    ("rb_resampled_stag", ("FALSIFICATION.md", "FINDINGS.md"),
+     lambda r: f"{g(r, 'robustness_by_variant', 'resampled_population', 'stagger_gain_median'):+.1f} points"),
+    ("rb_resampled_stag_share", ("FALSIFICATION.md",),
+     lambda r: f"on only {pct(g(r, 'robustness_by_variant', 'resampled_population', 'stagger_share_positive'))} of feeders"),
 ]
 
 # findings-table rows: (result name, label that must precede it in the README table row)
@@ -224,7 +266,10 @@ REQUIRED = {
     "FINDINGS.md": [
         "Edmunds et al. (2021)", "Damianakis et al. (2023)",
         "Scope conditions", "steady-state", "not a population-weighted national average",
-        "identity", "BLOCKED",
+        "identity", "BLOCKED", "nameplate",
+    ],
+    "FALSIFICATION.md": [
+        "Rescoped in place", "nameplate-limit number", "Errors caught before publication",
     ],
 }
 
@@ -236,9 +281,10 @@ FORBIDDEN = [
 
 
 def check(readme: Path | None = None, findings: Path | None = None,
-          results: dict | None = None) -> list[str]:
+          results: dict | None = None, falsification: Path | None = None) -> list[str]:
     docs = {"README.md": readme or ROOT / "README.md",
-            "FINDINGS.md": findings or ROOT / "FINDINGS.md"}
+            "FINDINGS.md": findings or ROOT / "FINDINGS.md",
+            "FALSIFICATION.md": falsification or ROOT / "FALSIFICATION.md"}
     raw = {k: Path(v).read_text() for k, v in docs.items()}
     text = {k: norm(v) for k, v in raw.items()}
     res = results if results is not None else load_results()

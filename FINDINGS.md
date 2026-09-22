@@ -25,11 +25,15 @@ or modeled (the output of a model this repo implements, run on synthetic feeders
 ## The argument
 
 **1. The distributed loads saturate feeders at modest adoption, and on different
-equipment than the point load.** (modeled) With unmanaged charging the median feeder hits
-its first steady-state limit at 22.5% EV adoption; heat pumps alone saturate the median
+equipment than the point load.** (modeled) With unmanaged charging and transformers held
+to nameplate, the median feeder hits its first steady-state limit at 22.5% EV adoption
+(52.9% if transformers may carry 120% of nameplate, the analyst choice that moves this
+number most; see FALSIFICATION.md); heat pumps alone saturate the median
 feeder at 21.8% of gas-heated homes, but by climate zone the spread runs from 100.0% (zone 1, no
 heating load to add) down to 0.4% (zone 7). Service transformers bind first for both. A
-concentrated point load behaves differently: the median feeder hosts 3.1 MW firm, the
+concentrated point load behaves differently: sited 60% of the way down the trunk, the
+median feeder hosts 3.1 MW firm (1.9 MW to 9.1 MW across siting and the other analyst
+choices), the
 90th percentile 9.8 MW, the largest 12.8 MW, and voltage, not current, binds on 79% of
 feeders. Only 10% of feeders can host 10 MW and 0% can host 25 MW. This is also the
 validity check chapter 4 depends on: data centers of the size in the trade press do not
@@ -97,7 +101,8 @@ of the stacked evaluator (4.6) agrees to 9e-10.
 nothing.** (modeled) Staggering the off-peak start across four customer groups, same
 prices, raises median EV saturation from 15.2% (single boundary) to 25.9%, above the
 unmanaged 22.5%, and cuts the feeder peak below the unmanaged one. The median paired gain
-is +6.4 points, significant and above its minimum detectable effect (track 6.2). Prior
+is +6.4 points, significant and above its minimum detectable effect (track 6.2); it is
+the least stable level in the robustness sweep, +2.6 points on a resampled population. Prior
 work already motivates de-synchronizing the signal; the population-level number is what
 this track adds.
 
@@ -138,6 +143,11 @@ any one program's cost and flips only when the randomized start costs ten times 
 (track 5.5). The two currencies agree on the population ranking but name the same best
 intervention on only 52% of feeders that have a strict winner under both, so a
 feeder-level program choice depends on the metric.
+
+**12. Every headline direction survives every analyst choice; the levels do not.** (modeled)
+Flipping the transformer loading limit, the voltage floor, the siting of the point load,
+the daily EV energy and the population seed moves the quoted levels a long way (see the
+spans in FALSIFICATION.md) but never reverses a direction the argument relies on.
 
 ## Blocked
 

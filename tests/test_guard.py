@@ -104,3 +104,28 @@ def test_fails_when_scope_caveat_deleted(tmp_path):
 def test_fails_when_blocker_statement_deleted(tmp_path):
     broken = drop(README, "no git credentials", "some constraints")
     assert any("no git credentials" in e for e in run(tmp_path, readme=broken))
+
+
+def test_fails_when_the_rescope_is_deleted(tmp_path):
+    fals = (ROOT / "FALSIFICATION.md").read_text()
+    broken = drop(fals, "Rescoped in place", "Noted")
+    f = tmp_path / "FALSIFICATION.md"
+    f.write_text(broken)
+    r = tmp_path / "README.md"
+    r.write_text(README)
+    g = tmp_path / "FINDINGS.md"
+    g.write_text(FINDINGS)
+    assert any("Rescoped in place" in e for e in cc.check(r, g, falsification=f))
+
+
+def test_fails_when_a_robustness_span_drifts(tmp_path):
+    fals = (ROOT / "FALSIFICATION.md").read_text()
+    fn = {cid: f for cid, _, f in cc.FIGURES}["rb_ev_span"]
+    want = fn(cc.load_results())
+    f = tmp_path / "FALSIFICATION.md"
+    f.write_text(fals.replace(want, "20.0% to 30.0%"))
+    r = tmp_path / "README.md"
+    r.write_text(README)
+    g = tmp_path / "FINDINGS.md"
+    g.write_text(FINDINGS)
+    assert any("rb_ev_span" in e for e in cc.check(r, g, falsification=f))

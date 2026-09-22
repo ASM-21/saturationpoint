@@ -15,8 +15,9 @@ from saturationpoint.xval.stacking_xval import recompute
 
 ROOT = Path(__file__).resolve().parents[1]
 R = {}
-for p in sorted((ROOT / "results").glob("ch*.json")):
-    R.update(json.loads(p.read_text()))
+for p in sorted((ROOT / "results").glob("*.json")):
+    if p.name != "run_meta.json":
+        R.update(json.loads(p.read_text()))
 
 
 def v(name, *path):
@@ -74,6 +75,22 @@ PINS = [
 @pytest.mark.parametrize("path,want,tol", PINS, ids=[".".join(p[0]) for p in PINS])
 def test_headline_pinned(path, want, tol):
     assert v(*path) == pytest.approx(want, abs=tol)
+
+
+def test_every_headline_direction_survives_every_analyst_choice():
+    verdicts = v("robustness_direction_verdicts")
+    assert set(verdicts) == {"timer_below_unmanaged", "no_feeder_hosts_25mw",
+                             "h1_point_load_positive", "staggering_beats_single_boundary"}
+    for d in verdicts.values():
+        assert d["failed_in"] == [] and d["held_in"] == d["of"] == 8
+
+
+def test_transformer_limit_is_the_choice_that_moves_ev_saturation_most():
+    s = v("robustness_by_variant")
+    base = s["base"]["ev_unmanaged_median"]
+    moves = {k: abs(x["ev_unmanaged_median"] - base) for k, x in s.items()}
+    assert max(moves, key=moves.get) == "xfmr_limit_1.2"
+    assert s["xfmr_limit_1.2"]["ev_unmanaged_median"] == pytest.approx(52.9296875, abs=0.01)
 
 
 def test_h2_is_never_reported_without_its_interval():

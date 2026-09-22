@@ -8,10 +8,12 @@ which the feeder first hits a steady-state limit. Then it asks what flexibility 
 in that one currency, and how network-upgrade cost allocation treats a load differently
 from a generator.
 
-The 30-second version: the median feeder saturates at 22.5% EV adoption with unmanaged
-charging and 15.2% with a single-boundary TOU timer (worse than doing nothing on 63% of
+The 30-second version: at nameplate transformer limits the median feeder saturates at
+22.5% EV adoption with unmanaged charging (52.9% if transformers may run at 120% of
+nameplate) and 15.2% with a single-boundary TOU timer (worse than doing nothing on 63% of
 feeders); staggering the off-peak start across four groups, same prices, lifts it to
-25.9%. The median feeder hosts only 3.1 MW of firm point load and none can host 25 MW
+25.9%. The median feeder hosts only 3.1 MW of firm point load 60% of the way down the trunk, and
+none can host 25 MW
 (0%; the largest takes 12.8 MW), so real data centers are a transmission question.
 Managing EV charging frees a median +331 kW of firm point-load headroom for other loads
 (pre-registered). Under distribution-factor cost allocation a load draws 0.43 log points
@@ -45,7 +47,8 @@ feeder does not change (median +0.0 points) and the effect sits in a minority of
 feeders; see FINDINGS.md claim 6. At the fixed co-occurrence scenario of 20% EV and 20%
 heat pumps, 69% of feeders are already over a limit, which is why chapter 5 prices
 flexibility at 10% of each. The numbered argument, scope conditions and falsifications
-are in [FINDINGS.md](FINDINGS.md).
+are in [FINDINGS.md](FINDINGS.md); every attempt to break them is in
+[FALSIFICATION.md](FALSIFICATION.md).
 
 ![EV saturation by charging strategy](figures/ch1_saturation_ecdf.png)
 ![Point-load hosting capacity](figures/ch3_dc_hosting_ecdf.png)
@@ -87,6 +90,10 @@ therefore presents as its own quantification rather than as discoveries, is list
   sizing without standard ratings made the first EV on the worst transformer the
   saturation point, and a fixed co-occurrence scenario was silently turning conditional
   medians into zeros. Each fix is documented in the code where it happened.
+- Every headline was re-run with each analyst choice it rests on flipped (transformer
+  loading limit, voltage floor, siting, EV energy, population seed). Every direction held
+  in 8 of 8 variants; the levels moved, and FALSIFICATION.md gives the spans next to the
+  base-case numbers quoted here.
 - H1 and H2 were pre-registered (PREREGISTRATION.md), including one disclosed change
   after a pilot.
 - Where not to trust it: steady-state only; hourly (claim 3 in FINDINGS.md sizes the
@@ -109,6 +116,7 @@ everything from upstream.
 ```bash
 pip install -e ".[dev]"
 python scripts/run_all.py all          # ~10 minutes on one core; --limit 40 for a fast pass
+python scripts/run_all.py robustness   # analyst-choice re-run behind FALSIFICATION.md (~3 min)
 pytest -q                              # the test suite
 python tools/check_claims.py           # prose vs results
 ./verify_all.sh                        # all of the above in a throwaway venv
@@ -126,6 +134,7 @@ src/saturationpoint/
   ch4_combined.py    three loads together, H1 (4.1-4.7)
   ch5_flex.py        flexibility in one currency (5.1-5.5)
   ch6_policy.py      cost allocation H2, rate design, closing falsification (6.1-6.3)
+  robustness.py      every headline re-run across the analyst choices it rests on (R.1)
   xval/              independent cross-checks (pandapower bridge, 1-minute EV simulator,
                      independent stacking recomputation)
 scripts/             fetch_data.py, build_derived.py, run_all.py

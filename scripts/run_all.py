@@ -272,8 +272,26 @@ def run_ch6(limit=None):
     return out
 
 
+def run_robustness(limit=None):
+    """Adversarial re-run of the README headlines across analyst choices (FALSIFICATION.md)."""
+    import pandas as pd
+
+    from saturationpoint import robustness as rb
+
+    n = limit or 100
+    frames, summaries = [], {}
+    for name in rb.VARIANTS:
+        t0 = time.time()
+        df = rb.run_variant(name, n)
+        frames.append(df)
+        summaries[name] = rb.summarize(df)
+        print(f"  robustness {name}: {time.time() - t0:.0f}s {summaries[name]}", flush=True)
+    pd.concat(frames).to_csv(RESULTS / "robustness_feeders.csv", index=False)
+    return rb.results_from(summaries)
+
+
 CHAPTERS = {"ch1": run_ch1, "ch2": run_ch2, "ch3": run_ch3, "ch4": run_ch4,
-            "ch5": run_ch5, "ch6": run_ch6}
+            "ch5": run_ch5, "ch6": run_ch6, "robustness": run_robustness}
 
 
 def main() -> int:
@@ -289,7 +307,8 @@ def main() -> int:
     if not (DERIVED / "population.json").exists():
         build_population()
 
-    targets = CHAPTERS if args.what == "all" else {args.what: CHAPTERS[args.what]}
+    targets = ({k: v for k, v in CHAPTERS.items() if k != "robustness"}
+               if args.what == "all" else {args.what: CHAPTERS[args.what]})
     for name, fn in targets.items():
         t0 = time.time()
         results = fn(args.limit)

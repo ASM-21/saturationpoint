@@ -1,0 +1,213 @@
+{
+  "robustness_by_variant": {
+    "blocker": "",
+    "inputs": {
+      "h1_ev_penetration_pct": 20.0,
+      "variants": {
+        "ansi_range_b": {
+          "v_min_service": "0.917"
+        },
+        "base": {},
+        "dc_at_feeder_end": {
+          "dc_node": "last"
+        },
+        "dc_at_substation": {
+          "dc_node": "first"
+        },
+        "ev_14kwh": {
+          "ev": "EVParams(plugin_prob=0.65, arrival_mean_h=18.0, arrival_sd_h=2.0, departure_mean_h=7.5, evse_mix=((1.4, 0.1), (7.2, 0.7), (11.5, 0.2)), tou_start_h=21.0, spread_h=3.0, responder_share=1.0, timer_jitter_h=0.0, winter_energy_multiplier=None, daily_kwh_per_ev=14.0, power_source='evse_mix', energy_scale=1.0, extra={})"
+        },
+        "ev_8kwh": {
+          "ev": "EVParams(plugin_prob=0.65, arrival_mean_h=18.0, arrival_sd_h=2.0, departure_mean_h=7.5, evse_mix=((1.4, 0.1), (7.2, 0.7), (11.5, 0.2)), tou_start_h=21.0, spread_h=3.0, responder_share=1.0, timer_jitter_h=0.0, winter_energy_multiplier=None, daily_kwh_per_ev=8.0, power_source='evse_mix', energy_scale=1.0, extra={})"
+        },
+        "resampled_population": {
+          "resample": "True"
+        },
+        "xfmr_limit_1.2": {
+          "xfmr_limit": "1.2"
+        }
+      }
+    },
+    "name": "robustness_by_variant",
+    "provenance": "modeled",
+    "scope": "Directions are what the claims rest on; levels are expected to move and the spans below say by how much.",
+    "track": "R.1",
+    "units": "mixed (see keys)",
+    "value": {
+      "ansi_range_b": {
+        "dc_25mw_share": 0.0,
+        "dc_median_mw": 5.2587890625,
+        "ev_timer_median": 15.4296875,
+        "ev_unmanaged_median": 27.63671875,
+        "h1_dc_median_kw": 208.740234375,
+        "h1_dc_share_positive": 0.67,
+        "n": 100,
+        "stagger_gain_median": 8.69140625,
+        "stagger_share_positive": 0.66,
+        "timer_worse_share": 0.62
+      },
+      "base": {
+        "dc_25mw_share": 0.0,
+        "dc_median_mw": 3.31787109375,
+        "ev_timer_median": 13.8671875,
+        "ev_unmanaged_median": 22.75390625,
+        "h1_dc_median_kw": 252.685546875,
+        "h1_dc_share_positive": 0.68,
+        "n": 100,
+        "stagger_gain_median": 10.546875,
+        "stagger_share_positive": 0.66,
+        "timer_worse_share": 0.6
+      },
+      "dc_at_feeder_end": {
+        "dc_25mw_share": 0.0,
+        "dc_median_mw": 1.9482421875,
+        "ev_timer_median": 13.8671875,
+        "ev_unmanaged_median": 22.75390625,
+        "h1_dc_median_kw": 131.8359375,
+        "h1_dc_share_positive": 0.63,
+        "n": 100,
+        "stagger_gain_median": 10.546875,
+        "stagger_share_positive": 0.66,
+        "timer_worse_share": 0.6
+      },
+      "dc_at_substation": {
+        "dc_25mw_share": 0.0,
+        "dc_median_mw": 9.06005859375,
+        "ev_timer_median": 13.8671875,
+        "ev_unmanaged_median": 22.75390625,
+        "h1_dc_median_kw": 230.712890625,
+        "h1_dc_share_positive": 0.67,
+        "n": 100,
+        "stagger_gain_median": 10.546875,
+        "stagger_share_positive": 0.66,
+        "timer_worse_share": 0.6
+      },
+      "ev_14kwh": {
+        "dc_25mw_share": 0.0,
+        "dc_median_mw": 3.31787109375,
+        "ev_timer_median": 13.8671875,
+        "ev_unmanaged_median": 19.7265625,
+        "h1_dc_median_kw": 161.1328125,
+        "h1_dc_share_positive": 0.59,
+        "n": 100,
+        "stagger_gain_median": 7.6171875,
+        "stagger_share_positive": 0.62,
+        "timer_worse_share": 0.58
+      },
+      "ev_8kwh": {
+        "dc_25mw_share": 0.0,
+        "dc_median_mw": 3.31787109375,
+        "ev_timer_median": 17.578125,
+        "ev_unmanaged_median": 30.95703125,
+        "h1_dc_median_kw": 230.712890625,
+        "h1_dc_share_positive": 0.69,
+        "n": 100,
+        "stagger_gain_median": 12.890625,
+        "stagger_share_positive": 0.76,
+        "timer_worse_share": 0.73
+      },
+      "resampled_population": {
+        "dc_25mw_share": 0.0,
+        "dc_median_mw": 4.31396484375,
+        "ev_timer_median": 16.40625,
+        "ev_unmanaged_median": 27.34375,
+        "h1_dc_median_kw": 265.5029296875,
+        "h1_dc_share_positive": 0.69,
+        "n": 100,
+        "stagger_gain_median": 2.63671875,
+        "stagger_share_positive": 0.56,
+        "timer_worse_share": 0.6
+      },
+      "xfmr_limit_1.2": {
+        "dc_25mw_share": 0.0,
+        "dc_median_mw": 3.31787109375,
+        "ev_timer_median": 26.46484375,
+        "ev_unmanaged_median": 52.9296875,
+        "h1_dc_median_kw": 439.453125,
+        "h1_dc_share_positive": 0.89,
+        "n": 100,
+        "stagger_gain_median": 17.96875,
+        "stagger_share_positive": 0.79,
+        "timer_worse_share": 0.83
+      }
+    },
+    "what": "Every README headline recomputed under each alternative analyst choice, on the same 100 feeders (the resampled variant is its own 100)."
+  },
+  "robustness_direction_verdicts": {
+    "blocker": "",
+    "inputs": {},
+    "name": "robustness_direction_verdicts",
+    "provenance": "modeled",
+    "scope": "",
+    "track": "R.1",
+    "units": "variant counts",
+    "value": {
+      "h1_point_load_positive": {
+        "failed_in": [],
+        "held_in": 8,
+        "of": 8
+      },
+      "no_feeder_hosts_25mw": {
+        "failed_in": [],
+        "held_in": 8,
+        "of": 8
+      },
+      "staggering_beats_single_boundary": {
+        "failed_in": [],
+        "held_in": 8,
+        "of": 8
+      },
+      "timer_below_unmanaged": {
+        "failed_in": [],
+        "held_in": 8,
+        "of": 8
+      }
+    },
+    "what": "For each headline direction, in how many of the analyst-choice variants it held, and which variants broke it."
+  },
+  "robustness_level_spans": {
+    "blocker": "",
+    "inputs": {
+      "base": {
+        "dc_25mw_share": 0.0,
+        "dc_median_mw": 3.31787109375,
+        "ev_timer_median": 13.8671875,
+        "ev_unmanaged_median": 22.75390625,
+        "h1_dc_median_kw": 252.685546875,
+        "h1_dc_share_positive": 0.68,
+        "n": 100,
+        "stagger_gain_median": 10.546875,
+        "stagger_share_positive": 0.66,
+        "timer_worse_share": 0.6
+      }
+    },
+    "name": "robustness_level_spans",
+    "provenance": "modeled",
+    "scope": "",
+    "track": "R.1",
+    "units": "min / max across variants",
+    "value": {
+      "dc_median_mw": [
+        1.9482421875,
+        9.06005859375
+      ],
+      "ev_timer_median": [
+        13.8671875,
+        26.46484375
+      ],
+      "ev_unmanaged_median": [
+        19.7265625,
+        52.9296875
+      ],
+      "h1_dc_median_kw": [
+        131.8359375,
+        439.453125
+      ],
+      "stagger_gain_median": [
+        2.63671875,
+        17.96875
+      ]
+    },
+    "what": "Range of each headline LEVEL across the variants: the honest error bar on the numbers the README quotes from the base case."
+  }
+}
