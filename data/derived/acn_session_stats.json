@@ -2,6 +2,12 @@
  "source": "ACN-Data (Caltech/JPL/office), static mirror tongxin-li/ACN-Data-Static",
  "citation": "Lee, Li & Low, ACN-Data: Analysis and Applications of an Open EV Charging Dataset, ACM e-Energy 2019",
  "n_sessions": 49864,
+ "coverage": {
+  "files_in_mirror": 85877,
+  "files_with_any_delivered_energy": 55446,
+  "sessions_after_plausibility_filters": 49864,
+  "note": "Most JPL files in the static mirror record zero delivered energy (idle ports, empty energy columns), so the kept sessions are Caltech-heavy. Filters: 0.1-200 kWh, 0.1-100 kW, 3 min to 48 h."
+ },
  "date_min": "2018-05-09",
  "date_max": "2020-12-02",
  "sites": {

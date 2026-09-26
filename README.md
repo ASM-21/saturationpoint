@@ -15,8 +15,9 @@ feeders); staggering the off-peak start across four groups, same prices, lifts i
 25.9%. The median feeder hosts only 3.1 MW of firm point load 60% of the way down the trunk, and
 none can host 25 MW
 (0%; the largest takes 12.8 MW), so real data centers are a transmission question.
-Managing EV charging frees a median +331 kW of firm point-load headroom for other loads
-(pre-registered). Under distribution-factor cost allocation a load draws 0.43 log points
+Managing EV charging frees a median +331 kW of firm point-load headroom for other loads;
+that was the pre-registered secondary outcome, and the primary one (heat pump capacity) is
+unchanged on the median feeder. Under distribution-factor cost allocation a load draws 0.43 log points
 more upgrade cost per MW than a same-size generator at the same bus (95% CI 0.27 to 0.60).
 
 > This is an independent personal project. It is not affiliated with, sponsored by,
@@ -36,15 +37,15 @@ from a public dataset; modeled means the output of a model implemented here.
 | 1 | Largest firm point load the median feeder hosts (no feeder hosts 25 MW) | 3.1 MW | modeled | `dc_hosting_capacity_mw` |
 | 2 | Median EV saturation: unmanaged vs single-boundary TOU timer | 22.5% vs 15.2% | modeled | `ev_saturation_median_by_strategy` |
 | 3 | Staggered off-peak starts (same prices) vs single boundary | 25.9% vs 15.2% | modeled | `staggered_vs_single_boundary_tou` |
-| 4 | Managing EV charging frees firm headroom for other loads (H1) | +331 kW median | modeled | `h1_spillover_to_point_load_headroom` |
+| 4 | Managing EV charging frees firm point-load headroom (H1, secondary outcome) | +331 kW median | modeled | `h1_spillover_to_point_load_headroom` |
 | 5 | Load vs same-size generator, upgrade cost per MW (H2) | 0.43 log points, 95% CI 0.27 to 0.60 | modeled | `h2_panel_regression` |
 | 6 | Breakeven electricity price for a heat pump, zone 5 | $0.144/kWh | modeled | `breakeven_elec_price_by_zone` |
 | 7 | 2010-19 generation requests online within five years | 6.3% | measured | `generation_completion_probability` |
 | 8 | Load-side requests in the LBNL queue dataset | 0 of 36,441 | measured | `lbnl_project_type_counts` |
 
-Row 4's heat pump half is weaker than its point-load half: for heat pumps the typical
-feeder does not change (median +0.0 points) and the effect sits in a minority of
-feeders; see FINDINGS.md claim 6. At the fixed co-occurrence scenario of 20% EV and 20%
+Row 4 is H1's secondary outcome. Its pre-registered primary outcome, heat pump capacity,
+is weaker: the typical feeder does not change (median +0.0 points) and the effect sits in
+a minority of feeders; see FINDINGS.md claim 6. At the fixed co-occurrence scenario of 20% EV and 20%
 heat pumps, 69% of feeders are already over a limit, which is why chapter 5 prices
 flexibility at 10% of each. The numbered argument, scope conditions and falsifications
 are in [FINDINGS.md](FINDINGS.md); every attempt to break them is in

@@ -129,3 +129,27 @@ def test_fails_when_a_robustness_span_drifts(tmp_path):
     g = tmp_path / "FINDINGS.md"
     g.write_text(FINDINGS)
     assert any("rb_ev_span" in e for e in cc.check(r, g, falsification=f))
+
+
+def _ship_repo(tmp_path, email):
+    import shutil
+    import subprocess
+    (tmp_path / "tools").mkdir()
+    shutil.copy(ROOT / "tools" / "check_ships.py", tmp_path / "tools" / "check_ships.py")
+    (tmp_path / "README.md").write_text("clean\n")
+    run = lambda *a: subprocess.run(a, cwd=tmp_path, capture_output=True, text=True)
+    run("git", "init", "-q")
+    run("git", "-c", f"user.email={email}", "-c", "user.name=x", "add", "-A")
+    run("git", "-c", f"user.email={email}", "-c", "user.name=x", "commit", "-q", "-m", "x")
+    return lambda *flags: subprocess.run(["python3", "tools/check_ships.py", *flags],
+                                         cwd=tmp_path, capture_output=True, text=True).returncode
+
+
+def test_ship_check_ignores_contributor_identity_by_default(tmp_path):
+    ship = _ship_repo(tmp_path, "contributor@users.noreply.github.com")
+    assert ship() == 0                    # CI on a contributor's pull request passes
+
+
+def test_ship_check_release_mode_rejects_wrong_author(tmp_path):
+    ship = _ship_repo(tmp_path, "someone@users.noreply.github.com")
+    assert ship("--release") == 1         # a release must carry the maintainer identity

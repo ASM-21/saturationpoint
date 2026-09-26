@@ -22,12 +22,18 @@ keeps its own licence and attribution:
    Seeking Transmission Interconnection", data file through end of 2024. Obtained from the
    public mirror keanuhea/interconnection-queue-analysis because emp.lbl.gov was not
    reachable from the build environment. Column subset only; dates converted to ISO 8601.
+   Licence: LBNL publishes the file openly for public use; neither the file nor the
+   mirror attaches a licence file. Redistributed here as a column subset with attribution;
+   anyone reusing it should cite LBNL, not this repository.
 
 3. ACN-Data (data/derived/acn_session_stats.json: distributional summary only)
    Z. J. Lee, T. Li and S. H. Low, "ACN-Data: Analysis and Applications of an Open EV
    Charging Dataset", Proceedings of ACM e-Energy 2019. Obtained from the static mirror
    tongxin-li/ACN-Data-Static. Session-level rows are NOT redistributed; the repo ships
-   quantiles and monthly aggregates computed from 49,864 sessions.
+   quantiles and monthly aggregates computed from 49,864 sessions (of 85,877 files in the
+   mirror, 55,446 record any delivered energy; most JPL files record none).
+   Licence: the mirror attaches no licence file; ACN-Data's own terms of use apply to the
+   underlying data. Only derived summary statistics are redistributed here.
 
 4. FiveThirtyEight us-weather-history (data/derived/weather_538.csv)
    fivethirtyeight/data, us-weather-history. Creative Commons Attribution 4.0 International.

@@ -261,12 +261,13 @@ REQUIRED = {
         "Gillingham & Palmer (2014)", "Synapse",
         "arXiv 2510.11476", "arXiv 2604.05376", "arXiv 2609.03030",
         "steady-state", "synthetic feeder population",
-        "no git credentials",
+        "no git credentials", "secondary outcome", "primary one (heat pump capacity)",
     ],
     "FINDINGS.md": [
         "Edmunds et al. (2021)", "Damianakis et al. (2023)",
         "Scope conditions", "steady-state", "not a population-weighted national average",
-        "identity", "BLOCKED", "nameplate",
+        "identity", "BLOCKED", "nameplate", "pre-registered primary outcome",
+        "secondary outcome",
     ],
     "FALSIFICATION.md": [
         "Rescoped in place", "nameplate-limit number", "Errors caught before publication",

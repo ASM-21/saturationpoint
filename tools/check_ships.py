@@ -2,11 +2,14 @@
 """Check what ships: secrets, local paths, placeholders, personal data, employer references,
 oversized files, and (when run inside a git checkout) the commit author identity.
 
-Exit 0 when clean. Run by CI and by verify_all.sh.
+Exit 0 when clean. CI runs it without --release (contributors' commits are not authored
+by the maintainer, and pull-request merge commits are authored by GitHub); verify_all.sh
+runs it with --release, which also requires every commit to carry the maintainer identity.
 """
 
 from __future__ import annotations
 
+import argparse
 import re
 import subprocess
 import sys
@@ -41,6 +44,10 @@ def files():
 
 
 def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--release", action="store_true",
+                    help="also require every commit to be authored and committed as the maintainer")
+    release = ap.parse_args().release
     errs = []
     for p in files():
         rel = str(p.relative_to(ROOT))
@@ -70,7 +77,7 @@ def main() -> int:
         if rel not in EMPLOYER_OK and re.search(EMPLOYER, text):
             errs.append(f"[employer] {rel}: names the author's employer outside the disclaimer")
 
-    if (ROOT / ".git").exists():
+    if release and (ROOT / ".git").exists():
         try:
             out = subprocess.run(["git", "-C", str(ROOT), "log", "--format=%ae|%ce"],
                                  capture_output=True, text=True, check=True).stdout
@@ -88,7 +95,8 @@ def main() -> int:
             print("  " + e)
         return 1
     print("check_ships: OK (no secrets, local paths, placeholders, stray emails, internal "
-          "markers or employer references outside the disclaimer; commit identity correct)")
+          "markers or employer references outside the disclaimer"
+          + ("; commit identity correct)" if release else ")"))
     return 0
 
 

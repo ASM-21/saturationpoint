@@ -94,7 +94,9 @@ falsifications: at each feeder's own adversarial worst-case mix (4.7) the heat p
 spillover stays at median +0.0 points with 16% of feeders gaining, and with the
 flexibility delivered as a TOU rate with a randomized start and 60% response instead of a
 central controller (6.3) it stays at median +0.0 points with 27% of feeders gaining. The
-spillover survives both, in a smaller minority of feeders. The independent recomputation
+spillover survives both, in a smaller minority of feeders. Heat pump capacity was the
+pre-registered primary outcome and point-load headroom the secondary outcome, so the
+strong result here is on the secondary outcome and is reported that way. The independent recomputation
 of the stacked evaluator (4.6) agrees to 9e-10.
 
 **7. A rate-design change with no hardware beats a single boundary and beats doing

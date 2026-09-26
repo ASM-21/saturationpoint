@@ -148,6 +148,7 @@ def build_acn(sessions_csv: Path | None = None) -> None:
                          "energy_kwh": emax, "peak_kw": pmax})
 
     df = pd.DataFrame(rows)
+    n_with_energy = len(df)
     for c in ("energy_kwh", "peak_kw", "duration_h"):
         df[c] = pd.to_numeric(df[c], errors="coerce")
     df["start_dt"] = pd.to_datetime(df["start"], format="mixed", utc=True, errors="coerce")
@@ -165,6 +166,14 @@ def build_acn(sessions_csv: Path | None = None) -> None:
         "citation": "Lee, Li & Low, ACN-Data: Analysis and Applications of an Open EV "
                     "Charging Dataset, ACM e-Energy 2019",
         "n_sessions": int(len(df)),
+        "coverage": {
+            "files_in_mirror": 85877,
+            "files_with_any_delivered_energy": int(n_with_energy),
+            "sessions_after_plausibility_filters": int(len(df)),
+            "note": "Most JPL files in the static mirror record zero delivered energy (idle "
+                    "ports, empty energy columns), so the kept sessions are Caltech-heavy. "
+                    "Filters: 0.1-200 kWh, 0.1-100 kW, 3 min to 48 h.",
+        },
         "date_min": str(df.start_dt.min().date()),
         "date_max": str(df.start_dt.max().date()),
         "sites": df.site.value_counts().to_dict(),
