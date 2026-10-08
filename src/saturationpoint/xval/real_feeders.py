@@ -50,6 +50,7 @@ Handling decisions, each found necessary while building this:
 from __future__ import annotations
 
 import math
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -109,6 +110,18 @@ CIRCUITS = (
 )
 
 
+SHELL_COMMAND = re.compile(r"(?im)^\s*doscmd\b")
+
+
+def refuse_shell_commands(folder: Path) -> None:
+    """The circuit scripts are third-party input and OpenDSS can run a shell command from
+    one (DOScmd); refuse to compile a folder whose scripts contain one."""
+    for f in Path(folder).rglob("*"):
+        if f.is_file() and f.suffix.lower() in (".dss", ".txt") and \
+                SHELL_COMMAND.search(f.read_text(errors="replace")):
+            raise RuntimeError(f"{f}: contains a DOScmd shell command; refusing to compile")
+
+
 def reference_shape(station_key: str = REFERENCE_STATION, n: int = 4000,
                     seed: int = 7) -> np.ndarray:
     """(48,) expected household base profile on the station's design days, peak = 1."""
@@ -157,6 +170,7 @@ class RealFeeder:
         self.dss = dss
         self.held_snapshots = 0
         self.snapshots = 0
+        refuse_shell_commands((self.root / self.cdef.master).parent)
         dss.Text.Command("clear")
         dss.Text.Command(f'compile "{self.root / self.cdef.master}"')
         for cmd in ("set maxiterations=100", "set maxcontroliter=200",

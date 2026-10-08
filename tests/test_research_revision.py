@@ -278,3 +278,22 @@ def test_ckt5_installed_kva_per_customer_matches_the_published_derived_value():
                   "published_range")[1]
     measured = v("real_feeder_structure", "EPRI Ckt5", "installed_service_kva_per_customer")
     assert measured == pytest.approx(published, rel=0.03)
+
+
+# ------------------------------------------------------------------ round 3 literature
+def test_ev_model_diversity_and_dwell_agree_with_uk_trials():
+    ev = v("ev_model_vs_field_trials")
+    pub = R["ev_model_vs_field_trials"]["inputs"]["published"]
+    assert ev["after_diversity_ratio_to_charger_kw"]["n_2000"] < pub["after_diversity_ratio_max"]["value"]
+    assert ev["mean_plugged_hours"] > pub["plugged_hours_mean_min"]["value"]
+    # diversity improves with fleet size
+    r = ev["after_diversity_ratio_to_charger_kw"]
+    assert r["n_50"] >= r["n_200"] >= r["n_2000"]
+
+
+def test_no_federal_incentive_for_gas_switching_after_may_2026():
+    reg = v("payback_by_incentive_regime")
+    assert reg["from_june_2026_gas_to_heat_pump"]["incremental_usd"] == \
+        reg["pre_ira_no_credit"]["incremental_usd"]
+    assert "heehr_income_qualified_fuel_switch_until_may_2026" in reg
+    assert "Program Notice 26-2" in R["payback_by_incentive_regime"]["inputs"]["source"]

@@ -240,3 +240,42 @@ def test_fails_when_the_real_circuit_direction_count_drifts(tmp_path):
     want = fn(cc.load_results())                        # "on 3 of 5 circuits, against ..."
     broken = drop(FINDINGS, want, "on every circuit")
     assert any("v2_dir_timer" in e for e in run(tmp_path, findings=broken))
+
+
+def test_ship_check_history_mode_finds_what_a_later_commit_deleted(tmp_path):
+    import subprocess
+    ship = _ship_repo(tmp_path, "77601626+ASM-21@users.noreply.github.com")
+    run = lambda *a: subprocess.run(a, cwd=tmp_path, capture_output=True, text=True)
+    ident = ["-c", "user.email=77601626+ASM-21@users.noreply.github.com", "-c", "user.name=x"]
+    (tmp_path / "notes.md").write_text("scratch copy at /home/claude/run1\n")
+    run("git", *ident, "add", "-A")
+    run("git", *ident, "commit", "-q", "-m", "add notes")
+    (tmp_path / "notes.md").unlink()
+    run("git", *ident, "add", "-A")
+    run("git", *ident, "commit", "-q", "-m", "remove notes")
+    assert ship() == 0                    # the current tree is clean
+    assert ship("--history") == 1         # but a push would publish the old blob
+
+
+def test_ship_check_history_mode_reads_commit_messages(tmp_path):
+    import subprocess
+    ship = _ship_repo(tmp_path, "77601626+ASM-21@users.noreply.github.com")
+    run = lambda *a: subprocess.run(a, cwd=tmp_path, capture_output=True, text=True)
+    ident = ["-c", "user.email=77601626+ASM-21@users.noreply.github.com", "-c", "user.name=x"]
+    (tmp_path / "a.md").write_text("fine\n")
+    run("git", *ident, "add", "-A")
+    run("git", *ident, "commit", "-q", "-m", "numbers from the PPL planning study")
+    assert ship() == 0
+    assert ship("--history") == 1
+
+
+def test_ship_check_history_mode_allows_contributor_signoffs_outside_release(tmp_path):
+    import subprocess
+    ship = _ship_repo(tmp_path, "77601626+ASM-21@users.noreply.github.com")
+    run = lambda *a: subprocess.run(a, cwd=tmp_path, capture_output=True, text=True)
+    ident = ["-c", "user.email=77601626+ASM-21@users.noreply.github.com", "-c", "user.name=x"]
+    (tmp_path / "b.md").write_text("fine\n")
+    run("git", *ident, "add", "-A")
+    run("git", *ident, "commit", "-q", "-m", "fix typo\n\nSigned-off-by: A Person <a@b.org>")
+    assert ship("--history") == 0                 # CI on a contributor's pull request
+    assert ship("--history", "--release") == 1    # a release keeps messages clean

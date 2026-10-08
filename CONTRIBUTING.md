@@ -14,7 +14,10 @@ and `python tools/check_claims.py` tells you whether the prose still matches.
    and report whether their EV saturation and binding-constraint shares fall inside the
    synthetic population's interquartile range. Track V.2 did this for seven EPRI and IEEE
    circuits and it changed a headline; a few dozen more feeders would say whether that
-   change generalizes. Add the CC-BY attribution to NOTICE.
+   change generalizes. Add the CC-BY attribution to NOTICE. To test a SMART-DS adapter
+   before downloading the full set, NREL's DISCO repository vendors two small SMART-DS
+   feeders (29 and 188 loads, under `tests/data/smart-ds/substations`); they are too small
+   to count toward the sample.
 
 2. Attack the H1 spillover.
    Start: `ch4_combined.track_4_3`, `ch6_policy.track_6_3`.

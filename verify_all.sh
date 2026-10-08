@@ -11,5 +11,5 @@ python3 -m venv --copies "$VENV"
 cd "$HERE"
 "$VENV/bin/python" -m pytest -q
 "$VENV/bin/python" tools/check_claims.py
-"$VENV/bin/python" tools/check_ships.py --release
+"$VENV/bin/python" tools/check_ships.py --release --history
 echo "verify_all: ALL GREEN"

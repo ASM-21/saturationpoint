@@ -1,9 +1,10 @@
 # Literature: what was searched, what was found, what it changed
 
 Prior work was searched after results existed, on purpose: the point is to find out which
-results are already known, not to borrow a framing. There have been two rounds. Round 1
+results are already known, not to borrow a framing. There have been three rounds. Round 1
 (September 2026) was narrow; round 2 (October 2026) went claim by claim and also looked for
-benchmarks the synthetic feeder population could be checked against. Each entry says what
+benchmarks the synthetic feeder population could be checked against; round 3 (October 2026)
+ran the searches round 2 listed as not yet done. Each entry says what
 the source shows and what it changed in this repo. A search that finds nothing is not proof
 that nothing exists, and the entries at the end say which searches came back empty and
 which were never run.
@@ -149,15 +150,16 @@ a finding.
 
 **H2 cost allocation (claim 8).**
 LBNL (January 2026), "Transmission Cost Allocation Practices": PJM splits generator
-network-upgrade costs by relative MW impact using DFAX; other RTOs differ. arXiv 2403.14803:
-no US system re-allocates later network upgrades to generators after interconnection.
-RMI, "Large Loads and Network Upgrades": load-driven network upgrades are often socialized.
-Concentric Energy Advisors (March 2026) on cost shifts under direct assignment for large
-loads. RFF Working Paper 25-21 on generator connection costs as a barrier. FERC docket
-RM26-4-000: the Department of Energy's section 403 directive and advance notice of
-proposed rulemaking (23 October 2025), FERC's order of 16 April 2026, and six show-cause
-orders to the RTOs and ISOs on 18 June 2026 requiring each to justify or revise its
-large-load interconnection rules.
+network-upgrade costs by relative MW impact using DFAX; other RTOs differ. arXiv
+2403.14803: no US system re-allocates later network upgrades to generators after
+interconnection. RMI, "Large Loads and Network Upgrades": load-driven network upgrades are
+often socialized. Concentric Energy Advisors (March 2026) on cost shifts under direct
+assignment for large loads. RFF Working Paper 25-21 on generator connection costs as a
+barrier. FERC docket RM26-4-000: the Department of Energy's section 403 directive and
+advance notice of proposed rulemaking (23 October 2025) and FERC's order of 16 April 2026.
+On 18 June 2026 FERC followed with six show-cause orders under section 206 of the Federal
+Power Act, one to each RTO and ISO in its own docket, requiring each to justify or revise
+its large-load interconnection rules.
 No study was found that compares the DFAX-allocated cost per MW of a load and a generator
 at the same bus.
 Changed: the review predicted the result would be sensitive to the balancing convention,
@@ -203,6 +205,67 @@ pages retrieved. Changed: data/derived/README.md now states, file by file, that 
 not covered by the code's Apache-2.0 licence, and NOTICE marks the ACN quantiles research
 use only. Written confirmation from the ACN-Data maintainers has not been sought yet.
 
+## Round 3 (October 2026): the searches round 2 left undone
+
+**UK EV field trials (claim 2, H1 and the EV model).**
+Electric Nation (Western Power Distribution with EA Technology, DriveElectric and others;
+about 700 drivers recruited from late 2016, completed 2019, more than a million charging
+records; half the participants also trialled the CrowdCharge app): the most popular
+plug-in time is 17:00 to 19:00 on weekdays; vehicles stay plugged in for over 12 hours on
+average but draw power for only 1.5 hours; the average owner charges about three times a
+week; most participants found managed charging acceptable. Low Carbon London (UK Power
+Networks), as summarized for Ofgem by G. Strbac (2015): the diversified peak demand per
+vehicle was less than 30% of a single vehicle's, and uncontrolled charging produced peaks
+broadly coincident with the existing system peak.
+Changed: track V.1 now measures the repo's home-charging model the way these trials report
+(result ev_model_vs_field_trials). Its after-diversity peak and plugged duration agree
+with the trials; its sessions are longer and more frequent than the UK drivers', and
+FINDINGS.md says so in the scope conditions. The trials' 12-hour plug-in window against
+1.5 hours of charging is the flexibility claims 6, 7 and 11 draw on.
+
+**Cold-climate heat pumps in the field (claim 4 and track 2.2).**
+Center for Energy and Environment (Minnesota), ACEEE Summer Study 2018, reporting the
+field study of Schoenbauer, Kessler & Kushler (2017), eight homes (the abstract says
+seven) monitored for at least 16 months: all-electric cold-climate systems stayed above a
+COP of 1 down to about -7°F with resistance booster heat running; annual average COP was
+1.9 for all-electric systems, with 1.8 to 2.3 across systems; ductless capacity at -20°F
+to -25°F fell to about a fifth of the rating at 5°F; savings came mainly from replacing
+propane and electric resistance heat, and paybacks were 5 to 6 years when replacing failed
+equipment against over 10 for retrofits. Deetjen, Walsh & Vaishnav (2021), Environmental
+Research Letters 16:084024, doi:10.1088/1748-9326/ac10dc (22,000 simulated houses in 55
+cities): about a third of single-family homes would benefit financially from a heat pump,
+starting with homes heated by resistance, oil or propane.
+Changed: the heat pump model already has capacity falloff and resistance backup at COP 1,
+which is what the field data show, so no model change. Its realized seasonal COP in zones
+6 and 7 (2.5 and 2.2, track 2.2) is at or above the 1.8 to 2.3 measured in Minnesota on
+cold-climate units of that era, so cold-zone heat pump loads are if anything understated
+and cold-zone paybacks against delivered fuels are if anything optimistic; the direction
+of claim 4 is unaffected. Both sources support scoping the payback result to natural gas.
+
+**Managed-charging program costs (claim 11) and system-level TOU.**
+The Brattle Group (2021), "Designing Effective EV Managed Charging Programs", modeled for
+Salt River Project: a $50 per vehicle-year participation incentive as a level that would
+still lower system costs, an assumed avoided peak cost of $82 per kW-year, system cost
+savings of $49 to $70 per vehicle-year, and the finding that the utility's existing TOU
+rates already capture most of what active managed charging adds at the system level.
+Changed: claim 11 now sets its assumed managed-charging cost ($60 per EV-year) against
+Brattle's $50 incentive. Claim 2 is unchanged: Brattle's TOU result is about system peak
+cost, while claim 2 is about service transformers on a feeder, where a single boundary
+synchronizes the fleet. No published cost was found for a randomized-start rate.
+
+**Federal heat pump rebates (track 2.5).**
+Department of Energy, Program Notice 26-2, effective 29 May 2026: the program created as
+Home Electrification and Appliance Rebates is renamed High-Efficiency Electric Home
+Rebates to match the statute, and fuel-switching rebates end; rebates now cover upgrades
+from existing electric equipment to more efficient electric equipment, plus new
+construction. Launched state programs have three months to comply, and previously approved
+reservations can still be paid.
+Changed: track 2.5 had modeled an income-qualified rebate for a gas-heated home as current
+policy, sourced to secondary reports. It is now labeled as the design that applied until
+May 2026, a regime for a gas-heated home from June 2026 with no federal incentive is
+added, and claim 4 says no federal incentive closes the gas gap. The rebate still applies
+to replacing resistance heat, which track 2.9 finds pays back fastest without it.
+
 ## Searches that found nothing (absence is not proof)
 
 - A published US population-level median EV adoption at first violation across feeders.
@@ -212,17 +275,19 @@ use only. Written confirmation from the ACN-Data maintainers has not been sought
 - Any study testing whether managed EV charging raises heat pump hosting capacity.
 - Distribution-level flexible-connection studies reporting curtailment hours.
 - Any comparison of DFAX-allocated cost per MW for a load and a same-bus generator.
-- Published cost per kW-year for residential managed-charging programs.
+- A published program cost per kW-year of peak reduction for residential managed charging
+  (Brattle gives a per-vehicle incentive and an avoided cost per kW-year), or any cost for
+  a randomized-start rate.
 - A primary US statistic for customers per residential service transformer or installed
   transformer kVA per customer.
 
 ## Not yet searched
 
-The round 2 budget ran out before these were checked, and each could change a claim: the
-UK trials Electric Nation, CrowdCharge and Low Carbon London (H1 and claim 2); Deetjen et
-al. and NEEP, NRCan and Minnesota CEE cold-climate field data (track 2.2's realized COP);
-Brattle and LBNL demand-response cost studies (claim 11); and a Department of Energy
-primary source on the status of HEEHRA rebates (track 2.5).
+Each of these could still change a claim: NEEP's and Natural Resources Canada's
+cold-climate heat pump field datasets, a larger sample than Minnesota's eight homes (track
+2.2); Berkeley Lab's demand-response program cost studies (claim 11); and US home-charging
+field data, such as Idaho National Laboratory's EV Project, to replace the assumed home
+arrival times (claim 2 and the EV model).
 
 ## Numbers from the literature used as inputs
 

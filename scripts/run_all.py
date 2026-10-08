@@ -48,6 +48,22 @@ def build_population(n_per_mode: int = 150, seed: int = 20260917) -> None:
 FIGURE_FAILURES: list[str] = []
 
 
+def _environment() -> dict:
+    """Interpreter and library versions behind this run (requirements-results.txt pins the
+    ones behind the committed results)."""
+    import importlib.metadata as md
+    import platform
+
+    env = {"python": platform.python_version()}
+    for pkg in ("numpy", "scipy", "pandas", "matplotlib", "statsmodels", "pandapower",
+                "opendssdirect.py", "dss-python"):
+        try:
+            env[pkg] = md.version(pkg)
+        except md.PackageNotFoundError:
+            env[pkg] = None
+    return env
+
+
 def _fig(fn, *a, **kw):
     """Draw a figure without losing the chapter's results if drawing fails. A failure is
     still fatal at the end of the run: the committed copy of that figure would be stale."""
@@ -350,8 +366,9 @@ def main() -> int:
         blocked = sum(1 for r in results if r.provenance == "blocked")
         print(f"{name}: {len(results)} results ({blocked} blocked) "
               f"in {time.time() - t0:.1f}s -> results/{name}.json")
-    meta = {"limit": args.limit, "generated": time.strftime("%Y-%m-%dT%H:%M:%SZ",
-                                                            time.gmtime())}
+    meta = {"what": args.what, "limit": args.limit,
+            "generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "environment": _environment()}
     with open(RESULTS / "run_meta.json", "w") as fh:
         json.dump(meta, fh, indent=1)
     if FIGURE_FAILURES:

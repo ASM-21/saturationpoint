@@ -11,7 +11,8 @@ Tracks
 2.2 realized seasonal COP against the rated value
 2.3 winter peak shift: the HP penetration at which the binding season flips
 2.4 breakeven carbon price for gas vs heat pump
-2.5 the incentive regimes: pre-IRA, IRA-era 25C, and post-OBBBA 2026
+2.5 the incentive regimes: pre-IRA, IRA-era 25C, the federal rebate as first designed, and
+    mid-2026 onward (no federal incentive for replacing gas heat)
 2.6 the early-replacement penalty by zone
 2.7 cross-validation of degree days against an independent station set
 2.8 falsification: zone ranking under envelope, price and equipment assumptions
@@ -56,7 +57,7 @@ class Econ:
     grid_kg_co2_per_kwh: float = 0.37
     gas_kg_co2_per_therm: float = 5.31
     credit_25c_usd: float = 2000.0
-    heehra_rebate_usd: float = 8000.0
+    heehr_rebate_usd: float = 8000.0
     price_escalation: float = 0.0
     extra: dict = field(default_factory=dict)
 
@@ -290,15 +291,16 @@ def track_2_4(p=None, e=None) -> tuple[list[Result], pd.DataFrame]:
 
 
 def track_2_5(p=None, e=None) -> tuple[list[Result], pd.DataFrame]:
-    """Three incentive regimes, including the 2026 post-OBBBA one."""
+    """Federal incentive regimes for a gas-heated home, including mid-2026 onward."""
     p, e = p or HomeParams(), e or Econ()
     df = _zone_table(p, e)
     inc = e.hp_install_usd - e.furnace_ac_replace_usd
     regimes = {
         "pre_ira_no_credit": inc,
         "ira_25c_2023_2025": max(inc - min(e.credit_25c_usd, 0.30 * e.hp_install_usd), 0.0),
-        "post_obbba_2026_no_federal_credit": inc,
-        "heehra_income_qualified": max(inc - e.heehra_rebate_usd, 0.0),
+        "heehr_income_qualified_fuel_switch_until_may_2026": max(inc - e.heehr_rebate_usd,
+                                                                  0.0),
+        "from_june_2026_gas_to_heat_pump": inc,
     }
     rows = []
     for name, cost in regimes.items():
@@ -314,15 +316,22 @@ def track_2_5(p=None, e=None) -> tuple[list[Result], pd.DataFrame]:
                            "share_never_pays_back": float(r.share_never_pays_back)}
                 for r in out_df.itertuples()},
                "years", MODELED,
-               "Median payback across stations under each federal incentive regime. "
-               "Section 25C was repealed for property placed in service after 31 Dec 2025 "
-               "by the One Big Beautiful Bill Act (P.L. 119-21, July 2025), so the 2026 "
-               "regime is the same as the pre-IRA one for most households; HEEHRA "
-               "point-of-sale rebates continue where a state has stood them up (reported "
-               "by secondary sources in 2026, not checked against a DOE primary source).",
-               scope="Federal only; state and utility incentives are not modeled.",
+               "Median payback across stations under each federal incentive regime for a "
+               "gas-heated home. Section 25C was repealed for property placed in service "
+               "after 31 Dec 2025 (P.L. 119-21, July 2025), and DOE Program Notice 26-2 "
+               "(effective 29 May 2026) ended fuel-switching rebates under the "
+               "High-Efficiency Electric Home Rebates program (until then called Home "
+               "Electrification and Appliance Rebates): rebates now cover only upgrades "
+               "from electric equipment and new construction. A gas-heated household "
+               "switching to a heat pump therefore has no federal incentive from mid-2026, "
+               "the same position as before the IRA; rebates reserved before the change can "
+               "still be paid.",
+               scope="Federal only; state and utility incentives are not modeled. The "
+                     "rebate still applies to replacing electric resistance heat, the case "
+                     "track 2.9 finds pays back fastest without it.",
                inputs={"credit_25c_usd": e.credit_25c_usd,
-                       "heehra_rebate_usd": e.heehra_rebate_usd}),
+                       "heehr_rebate_usd": e.heehr_rebate_usd,
+                       "source": "DOE Program Notice 26-2, effective 29 May 2026"}),
     ]
     return out, out_df
 

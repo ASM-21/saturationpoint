@@ -1,4 +1,16 @@
 {
+ "what": "validation",
  "limit": null,
- "generated": "2026-10-08T13:52:41Z"
+ "generated": "2026-10-08T21:30:59Z",
+ "environment": {
+  "python": "3.13.16",
+  "numpy": "2.4.6",
+  "scipy": "1.18.1",
+  "pandas": "2.3.3",
+  "matplotlib": "3.11.2",
+  "statsmodels": "0.15.0",
+  "pandapower": "3.5.4",
+  "opendssdirect.py": "0.9.4",
+  "dss-python": "0.15.7"
+ }
 }

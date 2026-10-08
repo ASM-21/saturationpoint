@@ -1,4 +1,60 @@
 {
+  "ev_model_vs_field_trials": {
+    "blocker": "",
+    "inputs": {
+      "published": {
+        "after_diversity_ratio_max": {
+          "source": "Low Carbon London (UK Power Networks), as summarized for Ofgem by G. Strbac, 2015: diversified peak demand per vehicle less than 30% of a single vehicle's",
+          "value": 0.3
+        },
+        "charging_hours_mean": {
+          "source": "Electric Nation: drawing power for only 1.5 hours on average",
+          "value": 1.5
+        },
+        "peak_plugin_window_h": {
+          "source": "Electric Nation: most popular plug-in time 17:00 to 19:00 on weekdays",
+          "value": [
+            17,
+            19
+          ]
+        },
+        "plugged_hours_mean_min": {
+          "source": "Electric Nation (Western Power Distribution and partners, about 700 drivers, completed 2019): vehicles plugged in for over 12 hours on average",
+          "value": 12.0
+        },
+        "plugins_per_week": {
+          "source": "Electric Nation: the average owner charges about three times a week",
+          "value": 3.0
+        }
+      },
+      "seed": 20261008
+    },
+    "name": "ev_model_vs_field_trials",
+    "provenance": "modeled",
+    "scope": "Hourly design days, so the diversified peak is an hourly peak (track 1.7 sizes the sub-hourly correction). The trials are UK fleets with UK driving; the model's daily energy is an assumed US figure.",
+    "track": "V.1",
+    "units": "mixed",
+    "value": {
+      "after_diversity_peak_kw_per_ev": {
+        "n_200": 1.613,
+        "n_2000": 1.528,
+        "n_50": 1.701
+      },
+      "after_diversity_ratio_to_charger_kw": {
+        "n_200": 0.2142,
+        "n_2000": 0.205,
+        "n_50": 0.2328
+      },
+      "mean_charger_kw": 7.45,
+      "mean_charging_hours": 3.0,
+      "mean_plugged_hours": 13.49,
+      "mean_session_kwh": 16.51,
+      "median_charging_hours": 1.72,
+      "plugins_per_week": 4.5,
+      "share_arriving_17_to_19": 0.3811
+    },
+    "what": "The unmanaged home-charging model measured the way two UK field trials report: after-diversity peak per vehicle as a share of the mean charger rating (Low Carbon London), and plug-in timing, plugged duration, charging duration and plug-ins per week (Electric Nation)."
+  },
   "population_peak_vs_trunk_planning_limits": {
     "blocker": "",
     "inputs": {

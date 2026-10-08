@@ -321,15 +321,21 @@
     "blocker": "",
     "inputs": {
       "credit_25c_usd": 2000.0,
-      "heehra_rebate_usd": 8000.0
+      "heehr_rebate_usd": 8000.0,
+      "source": "DOE Program Notice 26-2, effective 29 May 2026"
     },
     "name": "payback_by_incentive_regime",
     "provenance": "modeled",
-    "scope": "Federal only; state and utility incentives are not modeled.",
+    "scope": "Federal only; state and utility incentives are not modeled. The rebate still applies to replacing electric resistance heat, the case track 2.9 finds pays back fastest without it.",
     "track": "2.5",
     "units": "years",
     "value": {
-      "heehra_income_qualified": {
+      "from_june_2026_gas_to_heat_pump": {
+        "incremental_usd": 4500.0,
+        "median_payback_yr": 27.266544693161396,
+        "share_never_pays_back": 0.42105263157894735
+      },
+      "heehr_income_qualified_fuel_switch_until_may_2026": {
         "incremental_usd": 0.0,
         "median_payback_yr": 0.0,
         "share_never_pays_back": 0.42105263157894735
@@ -339,18 +345,13 @@
         "median_payback_yr": 15.148080385089665,
         "share_never_pays_back": 0.42105263157894735
       },
-      "post_obbba_2026_no_federal_credit": {
-        "incremental_usd": 4500.0,
-        "median_payback_yr": 27.266544693161396,
-        "share_never_pays_back": 0.42105263157894735
-      },
       "pre_ira_no_credit": {
         "incremental_usd": 4500.0,
         "median_payback_yr": 27.266544693161396,
         "share_never_pays_back": 0.42105263157894735
       }
     },
-    "what": "Median payback across stations under each federal incentive regime. Section 25C was repealed for property placed in service after 31 Dec 2025 by the One Big Beautiful Bill Act (P.L. 119-21, July 2025), so the 2026 regime is the same as the pre-IRA one for most households; HEEHRA point-of-sale rebates continue where a state has stood them up (reported by secondary sources in 2026, not checked against a DOE primary source)."
+    "what": "Median payback across stations under each federal incentive regime for a gas-heated home. Section 25C was repealed for property placed in service after 31 Dec 2025 (P.L. 119-21, July 2025), and DOE Program Notice 26-2 (effective 29 May 2026) ended fuel-switching rebates under the High-Efficiency Electric Home Rebates program (until then called Home Electrification and Appliance Rebates): rebates now cover only upgrades from electric equipment and new construction. A gas-heated household switching to a heat pump therefore has no federal incentive from mid-2026, the same position as before the IRA; rebates reserved before the change can still be paid."
   },
   "payback_never_stations": {
     "blocker": "",

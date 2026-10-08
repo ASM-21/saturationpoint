@@ -1,0 +1,13 @@
+# The interpreter and library versions that produced the committed results/ and figures/
+# (Python 3.13.16). Other versions run the code; CI covers Python 3.10, 3.12 and 3.13.
+# With these versions a clean clone reproduces every results/ file byte for byte in the
+# build environment; figure bytes also depend on the fonts installed.
+#   pip install -r requirements-results.txt && pip install -e ".[dev,validation]"
+numpy==2.4.6
+scipy==1.18.1
+pandas==2.3.3
+matplotlib==3.11.2
+statsmodels==0.15.0
+pandapower==3.5.4
+opendssdirect.py==0.9.4
+dss-python==0.15.7

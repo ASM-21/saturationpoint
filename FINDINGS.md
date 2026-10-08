@@ -1,6 +1,6 @@
 # SaturationPoint: findings
 
-Version 1.1.0, tag `findings-2026-10` (the first release is `findings-2026-09`). Every
+Version 1.1.1, tag `findings-2026-10` (the first release is `findings-2026-09`). Every
 number below is recomputed from `results/*.json` by `tools/check_claims.py`, and the build
 fails if the prose drifts. Each claim says whether its number is measured (computed
 directly from a public dataset) or modeled (the output of a model this repo implements).
@@ -26,6 +26,12 @@ claim says what changed.
   coldest and hottest day). Claim 3 measures what that hides.
 - EV charging energy and power distributions come from ACN-Data, which is workplace and
   campus charging; home arrival times are an assumption, stress-tested in claim 2.
+  Measured the way two UK field trials report (track V.1), the model's after-diversity
+  peak across 2,000 vehicles is 20.5% of the mean charger rating, inside Low Carbon
+  London's under 30%, and vehicles stay plugged in for 13.5 hours on average, in line with
+  Electric Nation's over 12. Its sessions are longer and more frequent than Electric
+  Nation's UK drivers' (3.0 hours and 4.5 plug-ins a week, against 1.5 hours and about
+  three); the model's daily energy is an assumed US figure, and claim 12 varies it.
 - Money numbers use stated average prices, not a population-weighted national average,
   and every assumption sits in the `inputs` field of the result that uses it.
 
@@ -83,19 +89,24 @@ assumed $0.165/kWh and $1.45/therm, heat pumps never pay back on operating cost 
 natural gas in zones 4 through 7. The reason is visible in the breakeven electricity
 price: $0.179/kWh in zone 3, $0.144/kWh in zone 5 and $0.120/kWh in zone 7. Against other
 fuels the answer reverses, as Wilson et al. (2024) find on ResStock's national sample:
-track 2.9 runs the same homes and hours against propane, fuel oil and resistance heat,
-and the heat pump pays back in every zone, in 5.5 years against propane, 5.3 years against
+track 2.9 runs the same homes and hours against propane, fuel oil and resistance heat, and
+the heat pump pays back in every zone, in 5.5 years against propane, 5.3 years against
 fuel oil and 2.3 years against resistance heat in zone 5. The federal 25C credit ended for
-equipment placed in service after 31 December 2025 (P.L. 119-21), so no federal credit
-closes the gas gap. Across feeders, heat pump saturation tracks the station's 99% design
-temperature (Spearman 0.83) somewhat more closely than its heating degree days (-0.74),
-and most feeders are already winter-binding at zero heat pumps; that is consistent with
-Waite & Modi (2020) on cold-weather peaks and with the finding that peak heating demand
-moves differently from average heating demand. The early-replacement ratio of 3.11 in
-track 2.6 is an identity (full cost over incremental cost), not a finding; the
-zone-varying payback gap in years is what the track reports. A method note from the
-degree-day cross-check (2.7): the hourly and daily min/max methods differ by 1.26x in
-Phoenix on the same TMY3 file, more than the two independent data sources disagree.
+equipment placed in service after 31 December 2025 (P.L. 119-21), and a Department of
+Energy program notice effective 29 May 2026 ended the federal rebate for switching from
+gas, so no federal incentive closes the gas gap (track 2.5); the rebate still covers
+replacing electric resistance heat, which already pays back fastest. Across feeders, heat
+pump saturation tracks the station's 99% design temperature (Spearman 0.83) somewhat more
+closely than its heating degree days (-0.74), and most feeders are already winter-binding
+at zero heat pumps; that is consistent with Waite & Modi (2020) on cold-weather peaks and
+with the finding that peak heating demand moves differently from average heating demand.
+The model's realized seasonal COP in zones 6 and 7 (2.5 and 2.2) is at or above the 1.8 to
+2.3 measured on cold-climate units in Minnesota homes (LITERATURE.md), so cold-zone heat
+pump loads are if anything understated. The early-replacement ratio of 3.11 in track 2.6
+is an identity (full cost over incremental cost), not a finding; the zone-varying payback
+gap in years is what the track reports. A method note from the degree-day cross-check
+(2.7): the hourly and daily min/max methods differ by 1.26x in Phoenix on the same TMY3
+file, more than the two independent data sources disagree.
 
 **5. Loads co-occur without always interacting, but the tail interacts hard.** (modeled)
 Most of the time the two distributed loads stress different equipment in different
@@ -147,10 +158,10 @@ claim 13 re-tests the direction on real circuits.
 **8. H2: under distribution-factor cost allocation a load is allocated more upgrade cost
 per MW than a generator of the same size at the same bus, but the pre-registered
 explanation was wrong.** (modeled; pre-registered) On the IEEE 118-bus test system, the
-load coefficient in log(cost per MW) is 0.43 log points (95% CI 0.27 to 0.60), clustered by
-bus, with MW and area controls: roughly 1.5x. The pre-registration attributed this to the
-counterparty (a new generator is balanced against the load fleet, a new load against the
-generation fleet). Track 6.1b tested that by re-estimating under every balancing
+load coefficient in log(cost per MW) is 0.43 log points (95% CI 0.27 to 0.60), clustered
+by bus, with MW and area controls: roughly 1.5x. The pre-registration attributed this to
+the counterparty (a new generator is balanced against the load fleet, a new load against
+the generation fleet). Track 6.1b tested that by re-estimating under every balancing
 convention, including three under which a load is the exact mirror image of a same-bus
 generator: the coefficient stays positive throughout, 0.28 to 0.50 log points, and across
 every branch-rating rule tried (0.22 to 0.58), so the counterparty is not what produces
@@ -162,10 +173,12 @@ condition and a falsifiable prediction: it should hold in import-dependent load 
 and can reverse at export-constrained generation hubs. The network, its ratings and its
 unit costs are assumed, so this is a claim about the allocation mechanism and not about
 any real system's costs; the empirical version is BLOCKED because no public dataset of
-allocated large-load interconnection costs exists. The search found no study comparing
-the allocation for a load and a generator at the same bus, and the question is live:
-FERC's 18 June 2026 show-cause orders (docket RM26-4-000) require every RTO and ISO to
-justify or revise its large-load interconnection rules.
+allocated large-load interconnection costs exists. The search found no study comparing the
+allocation for a load and a generator at the same bus, and the question is live: FERC's 18
+June 2026 show-cause orders under section 206 of the Federal Power Act, which followed its
+large-load rulemaking docket (RM26-4-000), require every RTO and ISO to justify or revise
+its large-load interconnection rules. This repo takes no position in those or any other
+pending proceedings.
 
 **9. Announced large-load pipelines should be read through measured queue attrition.**
 (measured) Of generation interconnection requests submitted 2010-2019, 6.3% reached
@@ -195,8 +208,10 @@ change and every median is zero): feeder-coordinated managed charging releases +
 TOU rate with a randomized start +256 kW, and a 2-hour heat pump pre-heat -102 kW, because
 moving heat into the hours before the winter peak lands it on the morning load, the same
 rebound UK and Pacific Northwest field trials report. At assumed program costs that is
-$2.5 per kW-year for the randomized start against $19.6 per kW-year for managed charging;
-no published program cost per kW-year was found, so the levels are illustrative. The
+$2.5 per kW-year for the randomized start against $19.6 per kW-year for managed charging.
+The managed-charging assumption ($60 per EV-year) sits near the $50 per vehicle-year
+participation incentive Brattle proposed for a utility managed-charging program (2021); no
+published cost was found for a randomized-start rate, so the levels are illustrative. The
 ordering survives halving or doubling the managed-charging cost and halving the heat pump
 control cost, and flips only when the randomized start costs ten times more (track 5.5).
 The two currencies agree on the population ranking but name the same best intervention on

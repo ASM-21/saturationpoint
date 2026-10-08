@@ -444,6 +444,22 @@ FIGURES = [
     ("v2_ckt24_tie", ("FALSIFICATION.md",),
      lambda r: "Ckt24's {:g}-unit tie".format(
          g(r, "real_feeder_structure", "EPRI Ckt24", "longest_unitless_line_in_file_units"))),
+    # EV model against UK field trials (V.1) and program costs (chapter 5 inputs)
+    ("ev_admd_ratio", ("FINDINGS.md",),
+     lambda r: pct(g(r, "ev_model_vs_field_trials", "after_diversity_ratio_to_charger_kw",
+                     "n_2000"), 1) + " of the mean charger rating"),
+    ("ev_plugged_hours", ("FINDINGS.md",),
+     lambda r: f"{g(r, 'ev_model_vs_field_trials', 'mean_plugged_hours'):.1f} hours on average"),
+    ("ev_sessions", ("FINDINGS.md",),
+     lambda r: (f"({g(r, 'ev_model_vs_field_trials', 'mean_charging_hours'):.1f} hours and "
+                f"{g(r, 'ev_model_vs_field_trials', 'plugins_per_week'):.1f} plug-ins a week")),
+    ("cold_zone_cop", ("FINDINGS.md", "LITERATURE.md"),
+     lambda r: "({:.1f} and {:.1f}".format(
+         g(r, "realized_vs_rated_cop_by_zone", "6", "seasonal_cop"),
+         g(r, "realized_vs_rated_cop_by_zone", "7", "seasonal_cop"))),
+    ("managed_cost_assumption", ("FINDINGS.md", "LITERATURE.md"),
+     lambda r: "${:.0f} per EV-year".format(
+         r["cost_per_kw_firm_year"]["inputs"]["costs"]["managed_charging_usd_per_ev_year"])),
     # falsification record
     ("fx_tau_envelope", ("FALSIFICATION.md",),
      lambda r: f"Kendall tau {g(r, 'zone_ranking_stability', 'leaky_envelope', 'kendall_tau'):.2f}"),
@@ -503,6 +519,7 @@ REQUIRED = {
     "LITERATURE.md": [
         "absence is not proof", "Not yet searched", "Jones, Vining, Lave",
         "Kauschke et al. (2025)", "Wilson, Munankarmi", "IEEE C57.91",
+        "Program Notice 26-2", "Electric Nation", "Low Carbon London",
     ],
     "README.md": [
         "independent personal project",
@@ -519,6 +536,7 @@ REQUIRED = {
         "not for the reason the pre-registration gave",
         "first-violation levels describe the synthetic population",
         "optimistic next to the public circuits",
+        "a position on a pending regulatory proceeding",
     ],
     "FINDINGS.md": [
         "Edmunds et al. (2021)", "Damianakis et al. (2023)",
@@ -529,7 +547,10 @@ REQUIRED = {
         "the pre-registered explanation was wrong", "post-hoc", "by design",
         "a property of the synthetic population",
         "Seven public circuits are not a sample of US feeders",
+        "ended the federal rebate for switching from gas", "Low Carbon London",
+        "Electric Nation",
         "less reliably than on the synthetic population",
+        "takes no position in those or any other pending proceedings",
     ],
     "FALSIFICATION.md": [
         "Rescoped in place", "nameplate-limit number", "Errors caught before publication",

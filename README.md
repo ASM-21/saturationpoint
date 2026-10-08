@@ -77,26 +77,28 @@ break them is in [FALSIFICATION.md](FALSIFICATION.md).
 
 ## Where this sits in the literature
 
-Much of this is established, and the repo is framed accordingly. EV plus heat pump
-hosting capacity on real LV networks is Edmunds et al. (2021) and Damianakis et al.
-(2023); the two-load baseline here replicates them on a US synthetic population. The TOU
-rebound peak is shown by Powell et al. (2022), in field data by Bailey et al. (2024), and
-on 10 US feeders by Jones et al. (2022), which claim 2 replicates. Staggered TOU
-boundaries are a published tariff design (Kauschke et al. (2025)); claim 7 measures them
-at US population scale. Heat pump savings by displaced fuel follow Wilson et al. (2024),
-and replacement timing follows Synapse ("Switch on the Savings") and Gillingham & Palmer
-(2014). Above-nameplate transformer loading is set thermally by IEEE C57.91, which is why
-the 120% case is a sensitivity bound and not a planning limit. Flexible large-load
+Much of this is established, and the repo is framed accordingly. EV plus heat pump hosting
+capacity on real LV networks is Edmunds et al. (2021) and Damianakis et al. (2023); the
+two-load baseline here replicates them on a US synthetic population. The TOU rebound peak
+is shown by Powell et al. (2022), in field data by Bailey et al. (2024), and on 10 US
+feeders by Jones et al. (2022), which claim 2 replicates. Staggered TOU boundaries are a
+published tariff design (Kauschke et al. (2025)); claim 7 measures them at US population
+scale. The home-charging model is checked against two UK field trials, Low Carbon London
+and Electric Nation (track V.1). Heat pump savings by displaced fuel follow Wilson et al.
+(2024), and replacement timing follows Synapse ("Switch on the Savings") and Gillingham &
+Palmer (2014). Above-nameplate transformer loading is set thermally by IEEE C57.91, which
+is why the 120% case is a sensitivity bound and not a planning limit. Flexible large-load
 interconnection is arXiv 2510.11476 and arXiv 2604.05376, and ride-through as a binding
-constraint is arXiv 2609.03030, which this steady-state tooling cannot see; FERC's 18
-June 2026 show-cause orders on large-load interconnection make chapter 6 current. What
-the two post-results searches found, what each changed, which searches came back empty and
-which were never run are in [LITERATURE.md](LITERATURE.md).
+constraint is arXiv 2609.03030, which this steady-state tooling cannot see; FERC's 18 June
+2026 show-cause orders on large-load interconnection make chapter 6 current. What the
+three post-results search rounds found, what each changed, which searches came back empty
+and which were never run are in [LITERATURE.md](LITERATURE.md).
 
 > **Not claimed:** that any result here is the first of its kind, that the synthetic
-> feeders or seven public test circuits stand in for any real utility's system, or that
-> the chapter 6 cost levels describe real interconnection costs. A literature search is
-> not proof of absence.
+> feeders or seven public test circuits stand in for any real utility's system, that the
+> chapter 6 cost levels describe real interconnection costs, or that anything here is a
+> position on a pending regulatory proceeding. A literature search is not proof of
+> absence.
 
 ## Why you can trust the numbers (and where not to)
 
@@ -164,6 +166,12 @@ python tools/check_claims.py           # prose vs results
 ./verify_all.sh                        # tests, guard and ship check in a throwaway venv
 ```
 
+The committed results were produced with the versions in `requirements-results.txt`
+(Python 3.13); with them a clean clone reproduces every file in `results/` byte for byte.
+A full rerun of chapters 1-6 and V.1 on Python 3.10 with older numpy, scipy, matplotlib
+and pandapower matched every result to within 1e-9, all but one value bit for bit; only
+the figure files' bytes changed. CI runs the tests on Python 3.10, 3.12 and 3.13.
+
 `all` never runs `robustness` or `realfeeders`, so a machine without the feeder models
 cannot overwrite the committed V.2 results.
 
@@ -191,8 +199,8 @@ results/  figures/   generated; every number in the prose comes from results/
 
 ## Status and the one blocker
 
-Version 1.1.0, built, tested and tagged `v1.1.0` and `findings-2026-10` locally
-(`v1.0.0` and `findings-2026-09` mark the first release). It is not yet on GitHub because
+Version 1.1.1, built, tested and tagged `v1.1.1` and `findings-2026-10` locally
+(`v1.0.0` and `findings-2026-09` mark the first release; CHANGELOG.md lists the changes). It is not yet on GitHub because
 the build environment has no git credentials; the repository is committed with the
 correct author identity and needs only a push to https://github.com/ASM-21/saturationpoint.
 Four research tracks are blocked on data that is not publicly reachable; each is listed

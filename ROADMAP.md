@@ -13,10 +13,10 @@ Validation:
   statistics is acceptable (data/derived/README.md)
 
 Literature not yet searched (LITERATURE.md lists what each could change):
-- UK trials Electric Nation, CrowdCharge and Low Carbon London
-- cold-climate heat pump field data (NEEP, NRCan, Minnesota CEE) and Deetjen et al.
-- demand-response program cost studies (Brattle, LBNL)
-- a Department of Energy primary source on HEEHRA rebate status
+- NEEP and Natural Resources Canada cold-climate heat pump field datasets
+- Berkeley Lab demand-response program cost studies
+- US home-charging field data (for example Idaho National Laboratory's EV Project), to
+  replace the assumed home arrival times
 
 Model extensions:
 - mid-line voltage regulators and capacitor banks, to remove the short-feeder bias

@@ -4,6 +4,6 @@ Independent personal research project. Not affiliated with, sponsored by, endors
 or produced on behalf of any employer. Public data and clearly labeled models only.
 """
 
-__version__ = "1.1.0"
+__version__ = "1.1.1"
 
 from .provenance import Result, MEASURED, MODELED, ASSUMED, BLOCKED  # noqa: F401

@@ -9,6 +9,9 @@ V.1  Published ranges. The population's parameters against summary ranges publis
      (published totals divided by published counts) and are labeled as such. A range is a
      weak test: a parameter mostly inside it says little, a parameter mostly outside it is
      a strong signal.
+     It also checks the EV charging model against two UK field trials: the after-diversity
+     peak per vehicle (Low Carbon London) and plug-in timing, plugged duration, charging
+     duration and frequency (Electric Nation).
 V.2  Real feeder models. See xval/real_feeders.py: the same parameters, and a like-for-like
      EV saturation, computed on public utility-derived test circuits.
 
@@ -44,6 +47,53 @@ BENCHMARKS = {
     "first_trunk_section_ampacity_a": ((400.0, 600.0), f"main feeder planned for 400 A normal "
                                                        f"and 600 A emergency, {SHORT}", False),
 }
+
+
+# what two UK trials measured, as published (the trials, not this repo, are the source)
+FIELD_TRIALS = {
+    "after_diversity_ratio_max": (
+        0.30, "Low Carbon London (UK Power Networks), as summarized for Ofgem by G. Strbac, "
+              "2015: diversified peak demand per vehicle less than 30% of a single vehicle's"),
+    "plugged_hours_mean_min": (
+        12.0, "Electric Nation (Western Power Distribution and partners, about 700 drivers, "
+              "completed 2019): vehicles plugged in for over 12 hours on average"),
+    "charging_hours_mean": (1.5, "Electric Nation: drawing power for only 1.5 hours on average"),
+    "plugins_per_week": (3.0, "Electric Nation: the average owner charges about three times "
+                              "a week"),
+    "peak_plugin_window_h": ((17, 19), "Electric Nation: most popular plug-in time 17:00 to "
+                                       "19:00 on weekdays"),
+}
+
+
+def ev_model_vs_field_trials(seed: int = 20261008) -> dict:
+    """The repo's unmanaged home-charging model, measured the way the trials report."""
+    import numpy as np
+
+    from .shared import evsessions as evs
+
+    p = evs.EVParams()
+    out = {"after_diversity_peak_kw_per_ev": {}, "after_diversity_ratio_to_charger_kw": {}}
+    for n in (50, 200, 2000):
+        f = evs.sample_fleet(n, np.random.default_rng(seed), p)
+        prof = evs.charging_profiles(f, "unmanaged", p)
+        admd = float(prof.sum(axis=0).max() / n)
+        out["after_diversity_peak_kw_per_ev"][f"n_{n}"] = round(admd, 3)
+        out["after_diversity_ratio_to_charger_kw"][f"n_{n}"] = round(
+            admd / float(f.power_kw.mean()), 4)
+    f = evs.sample_fleet(2000, np.random.default_rng(seed), p)
+    plugged = f.plugged
+    hours = (f.energy_kwh / f.power_kw[:, None])[plugged]
+    arrival = f.arrival_h[plugged]
+    out.update({
+        "mean_plugged_hours": round(float(f.dwell_h[plugged].mean()), 2),
+        "mean_charging_hours": round(float(hours.mean()), 2),
+        "median_charging_hours": round(float(np.median(hours)), 2),
+        "plugins_per_week": round(float(plugged.mean() * 7), 2),
+        "share_arriving_17_to_19": round(float(((arrival >= 17) & (arrival < 19)).mean()), 4),
+        "mean_session_kwh": round(float(f.energy_kwh[plugged].mean()), 2),
+        "mean_charger_kw": round(float(f.power_kw.mean()), 2),
+    })
+    return out
 
 
 def population_stats(limit=None) -> list[dict]:
@@ -94,6 +144,17 @@ def track_v1(limit=None):
                scope="Benchmarks are summary ranges, not distributions. Derived benchmarks "
                      "are less reliable than published ones and are flagged.",
                inputs={"n_feeders": int(len(df))}),
+        Result("V.1", "ev_model_vs_field_trials", ev_model_vs_field_trials(), "mixed", MODELED,
+               "The unmanaged home-charging model measured the way two UK field trials report: "
+               "after-diversity peak per vehicle as a share of the mean charger rating (Low "
+               "Carbon London), and plug-in timing, plugged duration, charging duration and "
+               "plug-ins per week (Electric Nation).",
+               scope="Hourly design days, so the diversified peak is an hourly peak (track 1.7 "
+                     "sizes the sub-hourly correction). The trials are UK fleets with UK "
+                     "driving; the model's daily energy is an assumed US figure.",
+               inputs={"published": {k: {"value": v, "source": src}
+                                     for k, (v, src) in FIELD_TRIALS.items()},
+                       "seed": 20261008}),
         Result("V.1", "population_peak_vs_trunk_planning_limits", planning, "share of feeders",
                MODELED,
                "How many feeders' existing peak current at the substation already exceeds the "
