@@ -15,6 +15,9 @@ Tracks
 2.6 the early-replacement penalty by zone
 2.7 cross-validation of degree days against an independent station set
 2.8 falsification: zone ranking under envelope, price and equipment assumptions
+2.9 payback against every displaced fuel, not only natural gas (added after the
+    literature review: Wilson et al. 2024, Joule, find savings for most households that
+    displace propane, fuel oil or electric resistance, so the gas-only result is scoped)
 """
 
 from __future__ import annotations
@@ -121,7 +124,8 @@ def track_2_1(p=None, e=None) -> tuple[list[Result], pd.DataFrame]:
         Result("2.1", "payback_years_by_zone", {int(k): float(v) for k, v in by_zone.items()},
                "years", MODELED,
                "Simple payback on the incremental cost of a heat pump over a like-for-like "
-               "furnace+AC replacement, by climate zone, on real TMY3 hours.",
+               "gas furnace+AC replacement, by climate zone, on real TMY3 hours. Against "
+               "natural gas only; track 2.9 covers propane, fuel oil and resistance heat.",
                scope="Failed-equipment case (the counterfactual is a replacement you were "
                      "going to buy anyway). inf means the heat pump never pays back at "
                      "these prices.",
@@ -314,7 +318,8 @@ def track_2_5(p=None, e=None) -> tuple[list[Result], pd.DataFrame]:
                "Section 25C was repealed for property placed in service after 31 Dec 2025 "
                "by the One Big Beautiful Bill Act (P.L. 119-21, July 2025), so the 2026 "
                "regime is the same as the pre-IRA one for most households; HEEHRA "
-               "point-of-sale rebates continue where a state has stood them up.",
+               "point-of-sale rebates continue where a state has stood them up (reported "
+               "by secondary sources in 2026, not checked against a DOE primary source).",
                scope="Federal only; state and utility incentives are not modeled.",
                inputs={"credit_25c_usd": e.credit_25c_usd,
                        "heehra_rebate_usd": e.heehra_rebate_usd}),
@@ -448,4 +453,53 @@ def track_2_8() -> tuple[list[Result], pd.DataFrame]:
                      "different median means the ordering survives and the magnitude does not.",
                inputs={"n_stations": 19}),
     ]
+    return out, df
+
+
+# ASSUMED fuel prices (US residential, roughly 2024) and heating-system efficiencies.
+FUELS = {
+    "natural_gas": {"price": 1.45, "kwh_per_unit": KWH_PER_THERM, "eff": 0.92, "unit": "therm"},
+    "propane": {"price": 2.60, "kwh_per_unit": 26.8, "eff": 0.92, "unit": "gal"},
+    "fuel_oil": {"price": 3.70, "kwh_per_unit": 40.6, "eff": 0.85, "unit": "gal"},
+    "electric_resistance": {"price": None, "kwh_per_unit": 1.0, "eff": 1.0, "unit": "kWh"},
+}
+
+
+def track_2_9(p=None, e=None) -> tuple[list[Result], pd.DataFrame]:
+    """Heat pump payback against each fuel it can displace, by climate zone."""
+    p, e = p or HomeParams(), e or Econ()
+    inc = e.hp_install_usd - e.furnace_ac_replace_usd
+    rows = []
+    for key, st in sorted(load_stations().items()):
+        a = annual_energy(st, p, e)
+        cooling_saving = (a["cool_kwh_old"] - a["cool_kwh_new"]) * e.elec_usd_kwh
+        hp_cost = a["hp_kwh"] * e.elec_usd_kwh
+        for fuel, f in FUELS.items():
+            price = e.elec_usd_kwh if f["price"] is None else f["price"]
+            old_cost = a["heat_kwh_thermal"] / (f["kwh_per_unit"] * f["eff"]) * price
+            sav = old_cost - hp_cost + cooling_saving
+            rows.append({"station": key, "zone": st.zone, "fuel": fuel,
+                         "annual_savings_usd": sav, "payback_yr": payback_years(inc, sav)})
+    df = pd.DataFrame(rows)
+    by = {}
+    for fuel in FUELS:
+        d = df[df.fuel == fuel]
+        by[fuel] = {
+            "median_payback_yr_by_zone": {
+                int(z): (None if not np.isfinite(v) else round(float(v), 1))
+                for z, v in d.groupby("zone").payback_yr.median().items()},
+            "share_of_stations_never_paying_back":
+                round(float((~np.isfinite(d.payback_yr)).mean()), 3),
+            "median_annual_savings_usd": round(float(d.annual_savings_usd.median()), 0),
+        }
+    out = [Result("2.9", "payback_by_displaced_fuel", by, "years", MODELED,
+                  "Simple payback of a heat pump against each heating fuel it can displace, "
+                  "by climate zone, with the same incremental cost, home and TMY3 hours as "
+                  "track 2.1. null means it never pays back on operating cost at these prices.",
+                  scope="Fuel prices are assumed US residential averages and regional prices "
+                        "move every number. One incremental cost is used for every fuel for "
+                        "comparability; real incremental costs differ by home (an oil boiler "
+                        "or a ductless resistance home is not a furnace-plus-AC swap).",
+                  inputs={"fuels": {k: dict(v) for k, v in FUELS.items()},
+                          "elec_usd_kwh": e.elec_usd_kwh, "incremental_usd": inc})]
     return out, df

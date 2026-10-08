@@ -1,13 +1,14 @@
 SaturationPoint
 Copyright 2026 Andrew Morrissey
 
-This product is licensed under the Apache License, Version 2.0 (see LICENSE). It is an
-independent personal project, not affiliated with, sponsored by, endorsed by, or produced
-on behalf of any employer, and it contains no non-public, proprietary, customer or
-utility-internal data.
+The code in this product is licensed under the Apache License, Version 2.0 (see LICENSE).
+The Apache licence covers the code only. It is an independent personal project, not
+affiliated with, sponsored by, endorsed by, or produced on behalf of any employer, and it
+contains no non-public, proprietary, customer or utility-internal data.
 
-It redistributes reduced forms of the following third-party public datasets, each of which
-keeps its own licence and attribution:
+It redistributes reduced forms of the following third-party public datasets. Each keeps
+its own licence or terms of use and its own attribution, file by file, as listed here and
+in data/derived/README.md:
 
 1. TMY3 weather (data/derived/tmy3_temps.npz: hourly dry-bulb only)
    EnergyPlus weather files distributed with NREL/OpenStudio-HPXML, weather/ directory.
@@ -22,9 +23,10 @@ keeps its own licence and attribution:
    Seeking Transmission Interconnection", data file through end of 2024. Obtained from the
    public mirror keanuhea/interconnection-queue-analysis because emp.lbl.gov was not
    reachable from the build environment. Column subset only; dates converted to ISO 8601.
-   Licence: LBNL publishes the file openly for public use; neither the file nor the
-   mirror attaches a licence file. Redistributed here as a column subset with attribution;
-   anyone reusing it should cite LBNL, not this repository.
+   Licence: LBNL publishes the file openly for public use; no licence text was found on the
+   pages checked, and neither the file nor the mirror attaches one. Redistributed here as a
+   column subset with attribution; anyone reusing it should cite LBNL, not this
+   repository.
 
 3. ACN-Data (data/derived/acn_session_stats.json: distributional summary only)
    Z. J. Lee, T. Li and S. H. Low, "ACN-Data: Analysis and Applications of an Open EV
@@ -32,11 +34,24 @@ keeps its own licence and attribution:
    tongxin-li/ACN-Data-Static. Session-level rows are NOT redistributed; the repo ships
    quantiles and monthly aggregates computed from 49,864 sessions (of 85,877 files in the
    mirror, 55,446 record any delivered energy; most JPL files record none).
-   Licence: the mirror attaches no licence file; ACN-Data's own terms of use apply to the
-   underlying data. Only derived summary statistics are redistributed here.
+   Terms: ACN-Data's registration terms limit use to educational and research purposes,
+   and the mirror attaches no licence file and defers to those terms. The derived summary
+   statistics in data/derived/acn_session_stats.json are distributed under ACN-Data's
+   terms, for research use only, and are NOT covered by this repository's Apache-2.0
+   licence. Written confirmation from the ACN-Data maintainers that redistributing these
+   summaries is acceptable has not been obtained; anyone redistributing them further
+   should check ACN-Data's current terms first.
 
 4. FiveThirtyEight us-weather-history (data/derived/weather_538.csv)
    fivethirtyeight/data, us-weather-history. Creative Commons Attribution 4.0 International.
 
 5. IEEE 118-bus test system, loaded at runtime from pandapower (BSD-3-Clause) in chapter 6.
    Not redistributed; pandapower is a declared dependency.
+
+6. EPRI test circuits (Ckt5, Ckt7, Ckt24, J1, K1, M1) and the IEEE 8500-node test feeder,
+   as distributed with OpenDSS in dss-extensions/electricdss-tst, used by track V.2.
+   Copyright (c) 2008-2024, Electric Power Research Institute, Inc., and Copyright (c)
+   2018-2024, DSS-Extensions contributors. BSD-3-Clause; licence text in
+   LICENSES/electricdss-tst-BSD-3-Clause.txt (copied verbatim from the upstream repository).
+   The circuit files are NOT redistributed: scripts/fetch_data.py --feeders fetches them
+   at a pinned commit. Only statistics computed from them appear in results/realfeeders.json.

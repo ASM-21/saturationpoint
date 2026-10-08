@@ -45,11 +45,17 @@ def build_population(n_per_mode: int = 150, seed: int = 20260917) -> None:
           f"acceptance {meta['acceptance_rate']}")
 
 
+FIGURE_FAILURES: list[str] = []
+
+
 def _fig(fn, *a, **kw):
+    """Draw a figure without losing the chapter's results if drawing fails. A failure is
+    still fatal at the end of the run: the committed copy of that figure would be stale."""
     try:
         return fn(*a, **kw)
     except Exception as exc:                                  # pragma: no cover
-        print(f"  figure skipped: {exc}")
+        FIGURE_FAILURES.append(f"{getattr(fn, '__name__', fn)}: {exc}")
+        print(f"  figure FAILED: {exc}")
         return None
 
 
@@ -79,6 +85,8 @@ def run_ch1(limit=None):
          "EV saturation by home charger mix", "% of households", "ch1_charger_mix", rotate=25)
     out += run_1_7()
     r, df4 = c1.track_1_8(limit)
+    out += r
+    r, _ = c1.track_1_9(limit)
     out += r
     _fig(F.bars, [c for c in df4.columns if c != "fid"],
          [float(df4[c].median()) for c in df4.columns if c != "fid"],
@@ -139,7 +147,8 @@ def run_ch2(limit=None):
     _fig(F.box_by_group, df3, "hp_sat", "zone",
          "Heat pump saturation penetration by climate zone", "% of gas-heated homes",
          "ch2_hp_saturation_by_zone")
-    for fn in (c2.track_2_4, c2.track_2_5, c2.track_2_6, c2.track_2_7, c2.track_2_8):
+    for fn in (c2.track_2_4, c2.track_2_5, c2.track_2_6, c2.track_2_7, c2.track_2_8,
+               c2.track_2_9):
         r, _ = fn()
         out += r
     return out
@@ -258,6 +267,8 @@ def run_ch6(limit=None):
     out = []
     r, df = c6.track_6_1()
     out += r
+    r6b, _ = c6.track_6_1b()
+    out += r6b
     piv = df.pivot_table(index=["bus", "mw"], columns="kind", values="cost_per_mw").dropna()
     _fig(F.paired_scatter, piv["gen"] / 1e3, piv["load"] / 1e3,
          "H2: allocated upgrade cost per MW, same bus", "generation ($k/MW)",
@@ -290,8 +301,27 @@ def run_robustness(limit=None):
     return rb.results_from(summaries)
 
 
+def run_validation(limit=None):
+    """Track V.1: the population against published feeder benchmarks."""
+    from saturationpoint import validation
+
+    r, _ = validation.track_v1(limit)
+    return r
+
+
+def run_realfeeders(limit=None, feeders=None):
+    """Track V.2: the saturation metric on public OpenDSS feeder models (needs the fetch)."""
+    from saturationpoint.xval import real_feeders
+
+    return real_feeders.track_v2(root=feeders, limit=limit)
+
+
 CHAPTERS = {"ch1": run_ch1, "ch2": run_ch2, "ch3": run_ch3, "ch4": run_ch4,
-            "ch5": run_ch5, "ch6": run_ch6, "robustness": run_robustness}
+            "ch5": run_ch5, "ch6": run_ch6, "validation": run_validation,
+            "robustness": run_robustness, "realfeeders": run_realfeeders}
+# `all` never runs these two: robustness is slow, and realfeeders needs the fetched feeder
+# models, so a machine without them cannot overwrite the committed V.2 results.
+NOT_IN_ALL = ("robustness", "realfeeders")
 
 
 def main() -> int:
@@ -299,6 +329,9 @@ def main() -> int:
     ap.add_argument("what", choices=["population", "all", *CHAPTERS])
     ap.add_argument("--limit", type=int, default=None,
                     help="run on a subset of the feeder population")
+    ap.add_argument("--feeders", default=None,
+                    help="realfeeders: path to the fetched electricdss-tst checkout "
+                         "(default data/raw/electricdss-tst)")
     args = ap.parse_args()
 
     if args.what == "population":
@@ -307,11 +340,12 @@ def main() -> int:
     if not (DERIVED / "population.json").exists():
         build_population()
 
-    targets = ({k: v for k, v in CHAPTERS.items() if k != "robustness"}
+    targets = ({k: v for k, v in CHAPTERS.items() if k not in NOT_IN_ALL}
                if args.what == "all" else {args.what: CHAPTERS[args.what]})
     for name, fn in targets.items():
         t0 = time.time()
-        results = fn(args.limit)
+        results = (fn(args.limit, feeders=args.feeders) if name == "realfeeders"
+                   else fn(args.limit))
         dump(results, RESULTS / f"{name}.json")
         blocked = sum(1 for r in results if r.provenance == "blocked")
         print(f"{name}: {len(results)} results ({blocked} blocked) "
@@ -320,6 +354,12 @@ def main() -> int:
                                                             time.gmtime())}
     with open(RESULTS / "run_meta.json", "w") as fh:
         json.dump(meta, fh, indent=1)
+    if FIGURE_FAILURES:
+        print(f"{len(FIGURE_FAILURES)} figure(s) failed to render; the committed copies "
+              f"are stale until this is fixed:")
+        for f in FIGURE_FAILURES:
+            print("  " + f)
+        return 1
     return 0
 
 

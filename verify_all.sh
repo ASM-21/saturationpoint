@@ -7,7 +7,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 VENV="$(mktemp -d)/venv"
 python3 -m venv --copies "$VENV"
 "$VENV/bin/pip" install -q --upgrade pip
-"$VENV/bin/pip" install -q -e "$HERE[dev]"
+"$VENV/bin/pip" install -q -e "$HERE[dev,validation]"
 cd "$HERE"
 "$VENV/bin/python" -m pytest -q
 "$VENV/bin/python" tools/check_claims.py

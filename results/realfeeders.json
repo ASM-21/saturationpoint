@@ -1,0 +1,599 @@
+{
+  "real_feeder_before_any_ev": {
+    "blocker": "",
+    "inputs": {
+      "dataset": "EPRI test circuits and IEEE 8500-node feeder, dss-extensions/electricdss-tst @ 3b20839716",
+      "reference_station": "baltimore_washington"
+    },
+    "name": "real_feeder_before_any_ev",
+    "provenance": "modeled",
+    "scope": "Seven public circuits are not a sample of US feeders. The base load is each circuit's own allocated peak with one reference station's household profile, so the comparison holds weather and EV behaviour fixed and varies only the network.",
+    "track": "V.2",
+    "units": "mixed",
+    "value": {
+      "EPRI Ckt24": {
+        "converged_every_hour": true,
+        "customer_nodes_below_0_95": 1,
+        "max_rated_primary_line_loading": 0.8992,
+        "max_service_area_loading": 3.1082,
+        "max_single_unit_loading": 3.1082,
+        "max_unrated_line_loading_at_400a": 0.9472,
+        "min_customer_voltage_pu": 0.9263,
+        "over_a_limit_before_any_ev": true,
+        "passes_population_screen": false,
+        "service_areas_over_nameplate": 44,
+        "share_of_service_areas_over_nameplate": 0.0538
+      },
+      "EPRI Ckt5": {
+        "converged_every_hour": true,
+        "customer_nodes_below_0_95": 15,
+        "max_rated_primary_line_loading": 0.7469,
+        "max_service_area_loading": 1.5795,
+        "max_single_unit_loading": 1.5795,
+        "max_unrated_line_loading_at_400a": 0.9453,
+        "min_customer_voltage_pu": 0.9455,
+        "over_a_limit_before_any_ev": true,
+        "passes_population_screen": false,
+        "service_areas_over_nameplate": 20,
+        "share_of_service_areas_over_nameplate": 0.0342
+      },
+      "EPRI Ckt7": {
+        "converged_every_hour": true,
+        "customer_nodes_below_0_95": 1229,
+        "max_rated_primary_line_loading": 1.4896,
+        "max_service_area_loading": 0.3674,
+        "max_single_unit_loading": 0.3779,
+        "max_unrated_line_loading_at_400a": null,
+        "min_customer_voltage_pu": 0.8797,
+        "over_a_limit_before_any_ev": true,
+        "passes_population_screen": false,
+        "service_areas_over_nameplate": 0,
+        "share_of_service_areas_over_nameplate": 0.0
+      },
+      "EPRI J1": {
+        "converged_every_hour": true,
+        "customer_nodes_below_0_95": 0,
+        "max_rated_primary_line_loading": 0.6818,
+        "max_service_area_loading": 0.9535,
+        "max_single_unit_loading": 0.9535,
+        "max_unrated_line_loading_at_400a": null,
+        "min_customer_voltage_pu": 0.9599,
+        "over_a_limit_before_any_ev": false,
+        "passes_population_screen": false,
+        "service_areas_over_nameplate": 0,
+        "share_of_service_areas_over_nameplate": 0.0
+      },
+      "EPRI K1": {
+        "converged_every_hour": true,
+        "customer_nodes_below_0_95": 0,
+        "max_rated_primary_line_loading": 0.412,
+        "max_service_area_loading": 1.4519,
+        "max_single_unit_loading": 1.4519,
+        "max_unrated_line_loading_at_400a": null,
+        "min_customer_voltage_pu": 0.9717,
+        "over_a_limit_before_any_ev": true,
+        "passes_population_screen": false,
+        "service_areas_over_nameplate": 23,
+        "share_of_service_areas_over_nameplate": 0.0719
+      },
+      "EPRI M1": {
+        "converged_every_hour": true,
+        "customer_nodes_below_0_95": 0,
+        "max_rated_primary_line_loading": null,
+        "max_service_area_loading": 1.0686,
+        "max_single_unit_loading": 1.0686,
+        "max_unrated_line_loading_at_400a": 0.7761,
+        "min_customer_voltage_pu": 0.9641,
+        "over_a_limit_before_any_ev": true,
+        "passes_population_screen": false,
+        "service_areas_over_nameplate": 1,
+        "share_of_service_areas_over_nameplate": 0.0065
+      },
+      "IEEE 8500-node": {
+        "converged_every_hour": true,
+        "customer_nodes_below_0_95": 83,
+        "max_rated_primary_line_loading": 0.125,
+        "max_service_area_loading": 0.4493,
+        "max_single_unit_loading": 0.4493,
+        "max_unrated_line_loading_at_400a": 1.3957,
+        "min_customer_voltage_pu": 0.9094,
+        "over_a_limit_before_any_ev": true,
+        "passes_population_screen": false,
+        "service_areas_over_nameplate": 0,
+        "share_of_service_areas_over_nameplate": 0.0
+      }
+    },
+    "what": "Each circuit at its own allocated peak, shaped over the two design days, before any EV: the most loaded service area, rated primary line and lowest customer voltage, whether it is already over a steady-state limit, and whether it would pass the synthetic population's screen (every utilization at most 0.95)."
+  },
+  "real_feeder_ev_saturation": {
+    "blocker": "",
+    "inputs": {
+      "check_hours": 12,
+      "dataset": "EPRI test circuits and IEEE 8500-node feeder, dss-extensions/electricdss-tst @ 3b20839716",
+      "n_draws": 12,
+      "share_threshold": 0.05
+    },
+    "name": "real_feeder_ev_saturation",
+    "provenance": "modeled",
+    "scope": "Seven public circuits are not a sample of US feeders. The base load is each circuit's own allocated peak with one reference station's household profile, so the comparison holds weather and EV behaviour fixed and varies only the network.",
+    "track": "V.2",
+    "units": "% of customers with an EV",
+    "value": {
+      "EPRI Ckt24": {
+        "first_unmanaged": {
+          "binding": "over_a_limit_before_any_ev",
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "first_violation_defined": false,
+        "share_staggered": {
+          "max": 87.109375,
+          "median": 74.8046875,
+          "min": 60.9375
+        },
+        "share_tou_timer": {
+          "max": 28.515625,
+          "median": 26.5625,
+          "min": 21.484375
+        },
+        "share_unmanaged": {
+          "binding": "primary_line",
+          "max": 49.609375,
+          "median": 46.09375,
+          "min": 23.4375
+        },
+        "snapshots": 2267,
+        "snapshots_with_controls_held": 0,
+        "staggered_above_timer": true,
+        "timer_below_unmanaged": true
+      },
+      "EPRI Ckt5": {
+        "first_unmanaged": {
+          "binding": "over_a_limit_before_any_ev",
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "first_violation_defined": false,
+        "share_staggered": {
+          "max": 43.75,
+          "median": 9.765625,
+          "min": 0.0
+        },
+        "share_tou_timer": {
+          "max": 11.328125,
+          "median": 5.6640625,
+          "min": 0.0
+        },
+        "share_unmanaged": {
+          "binding": "voltage",
+          "max": 9.375,
+          "median": 2.734375,
+          "min": 0.0
+        },
+        "snapshots": 1405,
+        "snapshots_with_controls_held": 0,
+        "staggered_above_timer": true,
+        "timer_below_unmanaged": false
+      },
+      "EPRI J1": {
+        "first_unmanaged": {
+          "binding": "service_transformer",
+          "max": 3.90625,
+          "median": 0.5859375,
+          "min": 0.0
+        },
+        "first_violation_defined": true,
+        "share_staggered": {
+          "max": 96.09375,
+          "median": 68.5546875,
+          "min": 25.0
+        },
+        "share_tou_timer": {
+          "max": 42.1875,
+          "median": 26.171875,
+          "min": 5.078125
+        },
+        "share_unmanaged": {
+          "binding": "voltage",
+          "max": 85.15625,
+          "median": 47.4609375,
+          "min": 4.296875
+        },
+        "snapshots": 2363,
+        "snapshots_with_controls_held": 4,
+        "staggered_above_timer": true,
+        "timer_below_unmanaged": true
+      },
+      "EPRI M1": {
+        "first_unmanaged": {
+          "binding": "over_a_limit_before_any_ev",
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "first_violation_defined": false,
+        "share_staggered": {
+          "max": 53.515625,
+          "median": 40.4296875,
+          "min": 30.859375
+        },
+        "share_tou_timer": {
+          "max": 20.703125,
+          "median": 15.0390625,
+          "min": 7.8125
+        },
+        "share_unmanaged": {
+          "binding": "service_transformer",
+          "max": 32.421875,
+          "median": 25.5859375,
+          "min": 8.984375
+        },
+        "snapshots": 1983,
+        "snapshots_with_controls_held": 0,
+        "staggered_above_timer": true,
+        "timer_below_unmanaged": true
+      },
+      "IEEE 8500-node": {
+        "first_unmanaged": {
+          "binding": "over_a_limit_before_any_ev",
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "first_violation_defined": false,
+        "share_staggered": {
+          "max": 7.03125,
+          "median": 0.78125,
+          "min": 0.0
+        },
+        "share_tou_timer": {
+          "max": 6.640625,
+          "median": 1.953125,
+          "min": 0.0
+        },
+        "share_unmanaged": {
+          "binding": "voltage",
+          "max": 1.953125,
+          "median": 0.390625,
+          "min": 0.0
+        },
+        "snapshots": 911,
+        "snapshots_with_controls_held": 1,
+        "staggered_above_timer": false,
+        "timer_below_unmanaged": false
+      }
+    },
+    "what": "EV saturation on the circuits that model individual customers, median, minimum and maximum over 12 independent draws: first violation (defined only for a circuit within every limit before any EV) and the 5%-of-service-areas criterion, which counts only elements that were within their limit before any EV. Strategies use the same criterion."
+  },
+  "real_feeder_structure": {
+    "blocker": "",
+    "inputs": {
+      "dataset": "EPRI test circuits and IEEE 8500-node feeder, dss-extensions/electricdss-tst @ 3b20839716",
+      "pinned_commit": "3b208397160213cae4a9e2d0a7d1aa3528ce26e1"
+    },
+    "name": "real_feeder_structure",
+    "provenance": "measured",
+    "scope": "Counts are per customer site (a bus carrying customer load), with customers taken from each load's NumCust. EPRI Ckt7 gives one load per transformer drop and no NumCust, so its customer count and the statistics per customer are left empty. Primary lines at OpenDSS's default 400 A rating are treated as unrated.",
+    "track": "V.2",
+    "units": "mixed",
+    "value": {
+      "EPRI Ckt24": {
+        "customer_peak_mw": 27.6329135588512,
+        "customer_sites": 3890,
+        "customers": 3890,
+        "customers_per_service_area_mean": 5.111695137976347,
+        "customers_per_service_area_median": 3.0,
+        "ev_test": true,
+        "installed_service_kva": 69312.5,
+        "installed_service_kva_per_customer": 17.818123393316196,
+        "longest_unitless_line_in_file_units": 1.0,
+        "note": "a higher voltage class than the population",
+        "percentile_in_population": {
+          "customer_peak_mw": 100.0,
+          "customers": 100.0,
+          "installed_service_kva_per_customer": 100.0,
+          "primary_reach_km": 78.0
+        },
+        "primary_length_km": 117.139,
+        "primary_reach_km": 12.899,
+        "rated_primary_lines": 1330,
+        "service_areas": 818,
+        "service_transformers": 818,
+        "sites_without_service_area": 0,
+        "unitless_lines": 1,
+        "unrated_primary_lines": 1,
+        "voltage_class": "34.5 kV"
+      },
+      "EPRI Ckt5": {
+        "customer_peak_mw": 7.132863472,
+        "customer_sites": 1372,
+        "customers": 1372,
+        "customers_per_service_area_mean": 2.3493150684931505,
+        "customers_per_service_area_median": 2.0,
+        "ev_test": true,
+        "installed_service_kva": 16385.0,
+        "installed_service_kva_per_customer": 11.942419825072886,
+        "longest_unitless_line_in_file_units": 0.0,
+        "note": "",
+        "percentile_in_population": {
+          "customer_peak_mw": 96.33333333333333,
+          "customers": 55.0,
+          "installed_service_kva_per_customer": 100.0,
+          "primary_reach_km": 27.666666666666664
+        },
+        "primary_length_km": 47.632,
+        "primary_reach_km": 5.189,
+        "rated_primary_lines": 971,
+        "service_areas": 584,
+        "service_transformers": 591,
+        "sites_without_service_area": 0,
+        "unitless_lines": 0,
+        "unrated_primary_lines": 1,
+        "voltage_class": "12.47 kV"
+      },
+      "EPRI Ckt7": {
+        "customer_peak_mw": 5.601128841894916,
+        "customer_sites": 833,
+        "customers": null,
+        "customers_per_service_area_mean": null,
+        "customers_per_service_area_median": null,
+        "ev_test": false,
+        "installed_service_kva": 19320.0,
+        "installed_service_kva_per_customer": null,
+        "longest_unitless_line_in_file_units": 0.0001,
+        "note": "loads aggregated at service transformers",
+        "percentile_in_population": {
+          "customer_peak_mw": 79.33333333333333,
+          "customers": null,
+          "installed_service_kva_per_customer": null,
+          "primary_reach_km": 18.333333333333332
+        },
+        "primary_length_km": 12.852,
+        "primary_reach_km": 4.041,
+        "rated_primary_lines": 281,
+        "service_areas": 130,
+        "service_transformers": 158,
+        "sites_without_service_area": 0,
+        "unitless_lines": 3,
+        "unrated_primary_lines": 0,
+        "voltage_class": "12.47 kV"
+      },
+      "EPRI J1": {
+        "customer_peak_mw": 5.950024908100001,
+        "customer_sites": 1384,
+        "customers": 1384,
+        "customers_per_service_area_mean": 1.6898656898656899,
+        "customers_per_service_area_median": 1.0,
+        "ev_test": true,
+        "installed_service_kva": 23894.0,
+        "installed_service_kva_per_customer": 17.264450867052023,
+        "longest_unitless_line_in_file_units": 0.001,
+        "note": "",
+        "percentile_in_population": {
+          "customer_peak_mw": 84.0,
+          "customers": 55.666666666666664,
+          "installed_service_kva_per_customer": 100.0,
+          "primary_reach_km": 100.0
+        },
+        "primary_length_km": 94.703,
+        "primary_reach_km": 18.043,
+        "rated_primary_lines": 1219,
+        "service_areas": 819,
+        "service_transformers": 819,
+        "sites_without_service_area": 0,
+        "unitless_lines": 18,
+        "unrated_primary_lines": 0,
+        "voltage_class": "12.47 kV"
+      },
+      "EPRI K1": {
+        "customer_peak_mw": 4.769848588640069,
+        "customer_sites": 320,
+        "customers": 570,
+        "customers_per_service_area_mean": 1.78125,
+        "customers_per_service_area_median": 1.0,
+        "ev_test": false,
+        "installed_service_kva": 10494.0,
+        "installed_service_kva_per_customer": 18.410526315789475,
+        "longest_unitless_line_in_file_units": 0.0,
+        "note": "several customers per load",
+        "percentile_in_population": {
+          "customer_peak_mw": 66.33333333333333,
+          "customers": 11.0,
+          "installed_service_kva_per_customer": 100.0,
+          "primary_reach_km": 42.666666666666664
+        },
+        "primary_length_km": 44.624,
+        "primary_reach_km": 7.064,
+        "rated_primary_lines": 638,
+        "service_areas": 320,
+        "service_transformers": 320,
+        "sites_without_service_area": 0,
+        "unitless_lines": 0,
+        "unrated_primary_lines": 0,
+        "voltage_class": "13.2 kV"
+      },
+      "EPRI M1": {
+        "customer_peak_mw": 5.744146242999999,
+        "customer_sites": 1467,
+        "customers": 1467,
+        "customers_per_service_area_mean": 9.525974025974026,
+        "customers_per_service_area_median": 10.0,
+        "ev_test": true,
+        "installed_service_kva": 10989.0,
+        "installed_service_kva_per_customer": 7.49079754601227,
+        "longest_unitless_line_in_file_units": 0.547847,
+        "note": "",
+        "percentile_in_population": {
+          "customer_peak_mw": 80.33333333333333,
+          "customers": 62.0,
+          "installed_service_kva_per_customer": 50.33333333333333,
+          "primary_reach_km": 0.0
+        },
+        "primary_length_km": 7.544,
+        "primary_reach_km": 1.007,
+        "rated_primary_lines": 0,
+        "service_areas": 154,
+        "service_transformers": 159,
+        "sites_without_service_area": 0,
+        "unitless_lines": 2449,
+        "unrated_primary_lines": 432,
+        "voltage_class": "12.47 kV"
+      },
+      "IEEE 8500-node": {
+        "customer_peak_mw": 10.77317,
+        "customer_sites": 1177,
+        "customers": 1177,
+        "customers_per_service_area_mean": 1.0,
+        "customers_per_service_area_median": 1.0,
+        "ev_test": true,
+        "installed_service_kva": 28177.5,
+        "installed_service_kva_per_customer": 23.940101954120646,
+        "longest_unitless_line_in_file_units": 0.001,
+        "note": "",
+        "percentile_in_population": {
+          "customer_peak_mw": 100.0,
+          "customers": 44.0,
+          "installed_service_kva_per_customer": 100.0,
+          "primary_reach_km": 97.0
+        },
+        "primary_length_km": 169.808,
+        "primary_reach_km": 17.024,
+        "rated_primary_lines": 113,
+        "service_areas": 1177,
+        "service_transformers": 1177,
+        "sites_without_service_area": 0,
+        "unitless_lines": 48,
+        "unrated_primary_lines": 2370,
+        "voltage_class": "12.47 kV"
+      }
+    },
+    "what": "Structure of seven public utility-derived circuits, read from the models themselves (customers, service transformers and service areas, installed kVA, allocated peak, primary reach), with where each falls in the synthetic population's spread."
+  },
+  "real_vs_synthetic_ev_saturation": {
+    "blocker": "",
+    "inputs": {
+      "n_synthetic": 300,
+      "n_synthetic_zone4": 66
+    },
+    "name": "real_vs_synthetic_ev_saturation",
+    "provenance": "modeled",
+    "scope": "Seven public circuits are not a sample of US feeders. The base load is each circuit's own allocated peak with one reference station's household profile, so the comparison holds weather and EV behaviour fixed and varies only the network.",
+    "track": "V.2",
+    "units": "% of customers with an EV",
+    "value": {
+      "real": {
+        "EPRI Ckt24": {
+          "first_unmanaged_median": null,
+          "first_unmanaged_percentile_in_synthetic_zone4": null,
+          "inside_synthetic_zone4_iqr": true,
+          "percentile_in_synthetic_all": 35.5,
+          "percentile_in_synthetic_zone4": 40.90909090909091,
+          "share_unmanaged_median": 46.09375
+        },
+        "EPRI Ckt5": {
+          "first_unmanaged_median": null,
+          "first_unmanaged_percentile_in_synthetic_zone4": null,
+          "inside_synthetic_zone4_iqr": false,
+          "percentile_in_synthetic_all": 0.6666666666666666,
+          "percentile_in_synthetic_zone4": 0.0,
+          "share_unmanaged_median": 2.734375
+        },
+        "EPRI J1": {
+          "first_unmanaged_median": 0.5859375,
+          "first_unmanaged_percentile_in_synthetic_zone4": 1.5151515151515151,
+          "inside_synthetic_zone4_iqr": true,
+          "percentile_in_synthetic_all": 37.0,
+          "percentile_in_synthetic_zone4": 40.90909090909091,
+          "share_unmanaged_median": 47.4609375
+        },
+        "EPRI M1": {
+          "first_unmanaged_median": null,
+          "first_unmanaged_percentile_in_synthetic_zone4": null,
+          "inside_synthetic_zone4_iqr": false,
+          "percentile_in_synthetic_all": 19.666666666666664,
+          "percentile_in_synthetic_zone4": 13.636363636363637,
+          "share_unmanaged_median": 25.5859375
+        },
+        "IEEE 8500-node": {
+          "first_unmanaged_median": null,
+          "first_unmanaged_percentile_in_synthetic_zone4": null,
+          "inside_synthetic_zone4_iqr": false,
+          "percentile_in_synthetic_all": 0.0,
+          "percentile_in_synthetic_zone4": 0.0,
+          "share_unmanaged_median": 0.390625
+        }
+      },
+      "summary": {
+        "circuits_over_a_limit_before_any_ev": 6,
+        "circuits_passing_population_screen": 0,
+        "circuits_total": 7,
+        "circuits_with_ev_test": 5,
+        "first_violation_defined_for": [
+          "EPRI J1"
+        ],
+        "over_a_limit_before_any_ev": 4,
+        "staggered_above_timer": 4,
+        "timer_below_unmanaged": 3
+      },
+      "synthetic_all": {
+        "first_unmanaged": {
+          "median": 22.4609375,
+          "n": 300,
+          "p25": 8.30078125,
+          "p75": 47.314453125
+        },
+        "share_of_feeders_staggered_above_timer": 0.93,
+        "share_of_feeders_timer_below_unmanaged": 0.8633333333333333,
+        "share_staggered": {
+          "median": 71.58203125,
+          "n": 300,
+          "p25": 39.453125,
+          "p75": 100.0
+        },
+        "share_tou_timer": {
+          "median": 38.37890625,
+          "n": 300,
+          "p25": 20.8984375,
+          "p75": 55.517578125
+        },
+        "share_unmanaged": {
+          "median": 65.8203125,
+          "n": 300,
+          "p25": 33.984375,
+          "p75": 100.0
+        }
+      },
+      "synthetic_zone4": {
+        "first_unmanaged": {
+          "median": 19.82421875,
+          "n": 66,
+          "p25": 7.32421875,
+          "p75": 41.650390625
+        },
+        "share_of_feeders_staggered_above_timer": 0.9545454545454546,
+        "share_of_feeders_timer_below_unmanaged": 0.8939393939393939,
+        "share_staggered": {
+          "median": 69.82421875,
+          "n": 66,
+          "p25": 41.943359375,
+          "p75": 100.0
+        },
+        "share_tou_timer": {
+          "median": 38.28125,
+          "n": 66,
+          "p25": 20.947265625,
+          "p75": 57.91015625
+        },
+        "share_unmanaged": {
+          "median": 63.57421875,
+          "n": 66,
+          "p25": 36.474609375,
+          "p75": 100.0
+        }
+      }
+    },
+    "what": "The synthetic population's EV saturation under the same criteria and strategies (all 300 feeders and the zone 4 feeders that share the reference climate), each real circuit's place in it, how many circuits reproduce the strategy directions of claims 2 and 7, and how often the synthetic feeders do under the same criterion."
+  }
+}

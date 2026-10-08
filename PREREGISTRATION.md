@@ -63,3 +63,23 @@ interconnection cost data exists).
 H1 pilot, 10 feeders, 30% EV: median heat pump spillover +0.98 points, p = 0.031;
 point-load spillover +311 kW, p = 0.004.
 H2 pilot, 120 draws: coefficient 0.41 log points, 95% CI 0.20 to 0.63.
+
+## Addendum, 7 October 2026 (after results and the second literature review)
+
+Nothing above has been edited. Two mechanism tests were added after the results existed.
+They are labeled post-hoc wherever they are reported, and neither changes a
+pre-registered estimate.
+
+H2. The pre-registered estimate replicates exactly: track 6.1b, run under the
+pre-registered counterparty convention, reproduces track 6.1's coefficient. The reason
+this document gave for it did not survive. Re-estimated with the new MW balanced against
+the load fleet, the generation fleet or the single slack bus, conventions under which a
+load is the exact mirror image of a same-bus generator, the coefficient stays positive.
+The asymmetry concentrates at buses without generation, where a new load adds to flows
+the base dispatch already imports. FINDINGS.md claim 8 reports the direction as
+pre-registered and the mechanism as corrected.
+
+H1. The primary outcome was null at the median. The second literature review proposed a
+mechanism (valley filling moves EV energy into the overnight hours when heat pump load
+peaks), and a post-hoc diagnostic in track 4.3 tests it. FINDINGS.md claim 6 reports it.
+It explains the null; it does not change the pre-registered result.

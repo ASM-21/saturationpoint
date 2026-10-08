@@ -1,13 +1,21 @@
 """Chapter 6 - who pays, and what a rate designer can do about it.
 
-This is the chapter with no located competing literature, and also the chapter with the
-weakest data, which is an uncomfortable pair. The mechanism study (6.1) is MODELED on the
-IEEE 118-bus test system because no public dataset of large-load interconnection costs
-exists; the empirical version of H2 is BLOCKED and says so rather than being dressed up.
+The post-results literature search found no study that compares the network upgrade cost
+allocated to a load and to a generator at the same bus (LITERATURE.md), and this is also
+the chapter with the weakest data, which is an uncomfortable pair. The mechanism study
+(6.1) is MODELED on the IEEE 118-bus test system because no public dataset of large-load
+interconnection costs exists; the empirical version of H2 is BLOCKED and says so rather
+than being dressed up.
 
 H2 (6.1): a large load and a generator of the same MW at the same bus are not allocated
 the same network upgrade cost, because their counterparties differ. Pre-registered in
-PREREGISTRATION.md before the test was run.
+PREREGISTRATION.md before the test was run. Track 6.1b, added after the literature review,
+re-estimates it under every balancing convention, because a DFAX is only defined relative
+to a balancing sink and the result is the first thing a reviewer will probe.
+
+6.2's staggered off-peak boundaries are prior art as a tariff idea (Kauschke et al. 2025
+test staggered TOU segments on an Australian network); what this chapter adds is the
+saturation effect on a US synthetic feeder population.
 
 6.3 is the closing falsification of the whole program: chapter 4's H1 spillover was
 measured with an idealized central valley fill. Here it is re-tested with the flexibility
@@ -35,10 +43,11 @@ def _region_of(bus: int, n_bus: int) -> str:
     return f"area_{bus * 3 // n_bus}"
 
 
-def track_6_1(n_draws: int = 400, seed: int = 7, mw_choices=(20, 50, 100, 200, 400)
-              ) -> tuple[list[Result], pd.DataFrame]:
-    """H2: same bus, same MW, load versus generation."""
-    grid = ca.build_118()
+CONVENTIONS = ("counterparty", "common_load_fleet", "common_gen_fleet", "single_slack")
+
+
+def _h2_draws(grid, n_draws: int, seed: int, mw_choices, convention: str) -> pd.DataFrame:
+    """Same-bus, same-MW load and generator pairs, allocated one request at a time."""
     rng = np.random.default_rng(seed)
     n_bus = grid.ptdf.shape[1]
     rows = []
@@ -47,13 +56,20 @@ def track_6_1(n_draws: int = 400, seed: int = 7, mw_choices=(20, 50, 100, 200, 4
         mw = float(rng.choice(mw_choices))
         for kind in ("gen", "load"):
             r = ca.Request(bus=bus, mw=mw, kind=kind)
-            alloc = ca.allocate(grid, [r])
+            alloc = ca.allocate(grid, [r], convention=convention)
             rows.append({"bus": bus, "mw": mw, "kind": kind, "is_load": kind == "load",
                          "cost_usd": float(alloc["allocated_usd"][0]),
                          "cost_per_mw": float(alloc["cost_per_mw"][0]),
                          "n_upgrades": alloc["n_upgrades"],
                          "region": _region_of(bus, n_bus)})
-    df = pd.DataFrame(rows)
+    return pd.DataFrame(rows)
+
+
+def track_6_1(n_draws: int = 400, seed: int = 7, mw_choices=(20, 50, 100, 200, 400)
+              ) -> tuple[list[Result], pd.DataFrame]:
+    """H2: same bus, same MW, load versus generation."""
+    grid = ca.build_118()
+    df = _h2_draws(grid, n_draws, seed, mw_choices, "counterparty")
     paired = df.pivot_table(index=["bus", "mw"], columns="kind", values="cost_per_mw")
     paired = paired.dropna()
     test = wilcoxon_paired(paired["load"].values, paired["gen"].values)
@@ -82,7 +98,8 @@ def track_6_1(n_draws: int = 400, seed: int = 7, mw_choices=(20, 50, 100, 200, 4
                 (df.assign(any_up=df.n_upgrades > 0).groupby("kind").any_up.mean()).items()},
                "share of draws", MODELED,
                "Share of sited requests that trigger any network upgrade at all, by type. "
-               "The asymmetry starts here, before any cost is allocated."),
+               "The two are close, so the cost asymmetry comes from how much upgrade each "
+               "request triggers and is allocated, not from whether it triggers one."),
         Result("6.1", "h2_empirical_version", None, "", BLOCKED,
                "The same comparison on real allocated interconnection costs.",
                blocker="LBNL's interconnection cost data files are on emp.lbl.gov (403 from "
@@ -91,6 +108,78 @@ def track_6_1(n_draws: int = 400, seed: int = 7, mw_choices=(20, 50, 100, 200, 4
                        "needs an RTO's large-load study cost postings."),
     ]
     return out, df
+
+
+def track_6_1b(n_draws: int = 400, seed: int = 7, mw_choices=(20, 50, 100, 200, 400)
+               ) -> tuple[list[Result], pd.DataFrame]:
+    """H2 under every balancing convention: how much of the asymmetry is the convention?
+
+    Same draws, same seed, same ratings and costs as 6.1; only the sink the new MW is
+    balanced against changes. Under 'counterparty' this reproduces 6.1 exactly (pinned by a
+    test). Under the three common conventions a load is the mirror image of a generator at
+    the same bus, so whatever asymmetry survives there is due to the direction of the
+    existing flows, not to the convention.
+    """
+    def fit(df: pd.DataFrame) -> dict:
+        priced = df[df.cost_per_mw > 0]
+        up = df.assign(any_up=df.n_upgrades > 0).groupby("kind").any_up.mean()
+        rec = {"upgrade_share_gen": round(float(up.get("gen", 0.0)), 4),
+               "upgrade_share_load": round(float(up.get("load", 0.0)), 4),
+               "n_priced": int(len(priced))}
+        if priced.is_load.nunique() == 2 and len(priced) >= 20:
+            f = panel_cost_regression(priced, y="cost_per_mw", key="is_load", size="mw",
+                                      group="region", cluster="bus")
+            rec.update({"coef": round(f.coef, 4), "ci_low": round(f.ci_low, 4),
+                        "ci_high": round(f.ci_high, 4), "p_value": float(f.p_value)})
+        else:
+            rec.update({"coef": None, "ci_low": None, "ci_high": None, "p_value": None})
+        return rec
+
+    grid = ca.build_118()
+    gen_bus = grid.gen_weights > 0
+    by_conv, by_bus, rows = {}, {}, []
+    for conv in CONVENTIONS:
+        df = _h2_draws(grid, n_draws, seed, mw_choices, conv)
+        by_conv[conv] = fit(df)
+        rows.append({"cut": "convention", "convention": conv, **by_conv[conv]})
+        if conv in ("counterparty", "single_slack"):
+            at_gen = gen_bus[df.bus.values]
+            by_bus[conv] = {"at_generation_buses": fit(df[at_gen]),
+                            "at_buses_without_generation": fit(df[~at_gen])}
+    by_headroom = {}
+    for h in (1.15, 1.3, 1.6, 2.0):
+        g = ca.build_118(rating_headroom=h)
+        by_headroom[f"{h:.2f}"] = {conv: fit(_h2_draws(g, n_draws, seed, mw_choices, conv))
+                                   for conv in ("counterparty", "single_slack")}
+    res = [
+        Result("6.1", "h2_by_balancing_convention", by_conv, "log points", MODELED,
+               "The H2 load coefficient re-estimated with the new MW balanced against each "
+               "possible counterparty, with the share of draws that trigger any upgrade. "
+               "Counterparty is the pre-registered convention; the other three put load and "
+               "generator on a common reference, under which a same-bus load is the exact "
+               "mirror image of a generator. The coefficient stays positive under all four, "
+               "so the counterparty difference is not what produces the asymmetry.",
+               scope="Same draws, seed, ratings and costs as track 6.1. A coefficient is "
+                     "reported only where both a load and a generator draw trigger upgrades.",
+               inputs={"n_draws": n_draws, "conventions": list(CONVENTIONS)}),
+        Result("6.1", "h2_by_bus_type", by_bus, "log points", MODELED,
+               "The load coefficient split by whether the request sits at a bus that already "
+               "has generation. The asymmetry concentrates at buses without generation, "
+               "where a new load stacks on import paths the base dispatch already loads; at "
+               "generation buses it is small and its interval includes zero.",
+               scope="Post-hoc mechanism test, not pre-registered. Only 19 of 118 buses carry "
+                     "positive generation in the base case, so the generation-bus cell is "
+                     "small and its interval is wide.",
+               inputs={"n_generation_buses": int(gen_bus.sum())}),
+        Result("6.1", "h2_by_rating_headroom", by_headroom, "log points", MODELED,
+               "The load coefficient when every branch rating is set to 1.15, 1.3 (default), "
+               "1.6 or 2.0 times its base flow (floor 100 MW). The sign holds throughout and "
+               "the magnitude falls as the network gets less congested.",
+               scope="Branch ratings are ASSUMED in every variant; this tests the direction's "
+                     "dependence on the rating rule, not any real system's ratings.",
+               inputs={"rating_floor_mw": 100.0}),
+    ]
+    return res, pd.DataFrame(rows)
 
 
 def track_6_2(limit=None, ev_pen: float = 30.0) -> tuple[list[Result], pd.DataFrame]:

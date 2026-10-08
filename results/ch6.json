@@ -31,6 +31,210 @@
     },
     "what": "H1 re-tested with EV flexibility implemented as a TOU rate with a randomized start and 60% driver response, instead of a central valley fill. This is the version a utility can file."
   },
+  "h2_by_balancing_convention": {
+    "blocker": "",
+    "inputs": {
+      "conventions": [
+        "counterparty",
+        "common_load_fleet",
+        "common_gen_fleet",
+        "single_slack"
+      ],
+      "n_draws": 400
+    },
+    "name": "h2_by_balancing_convention",
+    "provenance": "modeled",
+    "scope": "Same draws, seed, ratings and costs as track 6.1. A coefficient is reported only where both a load and a generator draw trigger upgrades.",
+    "track": "6.1",
+    "units": "log points",
+    "value": {
+      "common_gen_fleet": {
+        "ci_high": 0.6653,
+        "ci_low": 0.3331,
+        "coef": 0.4992,
+        "n_priced": 416,
+        "p_value": 3.824785338772627e-09,
+        "upgrade_share_gen": 0.5075,
+        "upgrade_share_load": 0.5325
+      },
+      "common_load_fleet": {
+        "ci_high": 0.4389,
+        "ci_low": 0.1159,
+        "coef": 0.2774,
+        "n_priced": 416,
+        "p_value": 0.0007625946509030288,
+        "upgrade_share_gen": 0.5125,
+        "upgrade_share_load": 0.5275
+      },
+      "counterparty": {
+        "ci_high": 0.5982,
+        "ci_low": 0.2679,
+        "coef": 0.4331,
+        "n_priced": 418,
+        "p_value": 2.741521494978925e-07,
+        "upgrade_share_gen": 0.5125,
+        "upgrade_share_load": 0.5325
+      },
+      "single_slack": {
+        "ci_high": 0.5103,
+        "ci_low": 0.264,
+        "coef": 0.3871,
+        "n_priced": 472,
+        "p_value": 7.268679196635791e-10,
+        "upgrade_share_gen": 0.5875,
+        "upgrade_share_load": 0.5925
+      }
+    },
+    "what": "The H2 load coefficient re-estimated with the new MW balanced against each possible counterparty, with the share of draws that trigger any upgrade. Counterparty is the pre-registered convention; the other three put load and generator on a common reference, under which a same-bus load is the exact mirror image of a generator. The coefficient stays positive under all four, so the counterparty difference is not what produces the asymmetry."
+  },
+  "h2_by_bus_type": {
+    "blocker": "",
+    "inputs": {
+      "n_generation_buses": 19
+    },
+    "name": "h2_by_bus_type",
+    "provenance": "modeled",
+    "scope": "Post-hoc mechanism test, not pre-registered. Only 19 of 118 buses carry positive generation in the base case, so the generation-bus cell is small and its interval is wide.",
+    "track": "6.1",
+    "units": "log points",
+    "value": {
+      "counterparty": {
+        "at_buses_without_generation": {
+          "ci_high": 0.6362,
+          "ci_low": 0.3444,
+          "coef": 0.4903,
+          "n_priced": 340,
+          "p_value": 4.5205245723479435e-11,
+          "upgrade_share_gen": 0.5046,
+          "upgrade_share_load": 0.5352
+        },
+        "at_generation_buses": {
+          "ci_high": 0.7559,
+          "ci_low": -0.4845,
+          "coef": 0.1357,
+          "n_priced": 78,
+          "p_value": 0.6680848123055176,
+          "upgrade_share_gen": 0.5479,
+          "upgrade_share_load": 0.5205
+        }
+      },
+      "single_slack": {
+        "at_buses_without_generation": {
+          "ci_high": 0.5502,
+          "ci_low": 0.3226,
+          "coef": 0.4364,
+          "n_priced": 390,
+          "p_value": 5.697688100627432e-14,
+          "upgrade_share_gen": 0.5933,
+          "upgrade_share_load": 0.5994
+        },
+        "at_generation_buses": {
+          "ci_high": 0.5806,
+          "ci_low": -0.294,
+          "coef": 0.1433,
+          "n_priced": 82,
+          "p_value": 0.5206634110992259,
+          "upgrade_share_gen": 0.5616,
+          "upgrade_share_load": 0.5616
+        }
+      }
+    },
+    "what": "The load coefficient split by whether the request sits at a bus that already has generation. The asymmetry concentrates at buses without generation, where a new load stacks on import paths the base dispatch already loads; at generation buses it is small and its interval includes zero."
+  },
+  "h2_by_rating_headroom": {
+    "blocker": "",
+    "inputs": {
+      "rating_floor_mw": 100.0
+    },
+    "name": "h2_by_rating_headroom",
+    "provenance": "modeled",
+    "scope": "Branch ratings are ASSUMED in every variant; this tests the direction's dependence on the rating rule, not any real system's ratings.",
+    "track": "6.1",
+    "units": "log points",
+    "value": {
+      "1.15": {
+        "counterparty": {
+          "ci_high": 0.572,
+          "ci_low": 0.2436,
+          "coef": 0.4078,
+          "n_priced": 474,
+          "p_value": 1.133708141786325e-06,
+          "upgrade_share_gen": 0.55,
+          "upgrade_share_load": 0.635
+        },
+        "single_slack": {
+          "ci_high": 0.7036,
+          "ci_low": 0.4495,
+          "coef": 0.5765,
+          "n_priced": 516,
+          "p_value": 5.984091441126315e-19,
+          "upgrade_share_gen": 0.6125,
+          "upgrade_share_load": 0.6775
+        }
+      },
+      "1.30": {
+        "counterparty": {
+          "ci_high": 0.5982,
+          "ci_low": 0.2679,
+          "coef": 0.4331,
+          "n_priced": 418,
+          "p_value": 2.741521494978925e-07,
+          "upgrade_share_gen": 0.5125,
+          "upgrade_share_load": 0.5325
+        },
+        "single_slack": {
+          "ci_high": 0.5103,
+          "ci_low": 0.264,
+          "coef": 0.3871,
+          "n_priced": 472,
+          "p_value": 7.268679196635791e-10,
+          "upgrade_share_gen": 0.5875,
+          "upgrade_share_load": 0.5925
+        }
+      },
+      "1.60": {
+        "counterparty": {
+          "ci_high": 0.5137,
+          "ci_low": 0.1138,
+          "coef": 0.3138,
+          "n_priced": 363,
+          "p_value": 0.002102392058698787,
+          "upgrade_share_gen": 0.435,
+          "upgrade_share_load": 0.4725
+        },
+        "single_slack": {
+          "ci_high": 0.3517,
+          "ci_low": 0.0979,
+          "coef": 0.2248,
+          "n_priced": 460,
+          "p_value": 0.000516859196596188,
+          "upgrade_share_gen": 0.57,
+          "upgrade_share_load": 0.58
+        }
+      },
+      "2.00": {
+        "counterparty": {
+          "ci_high": 0.4936,
+          "ci_low": 0.0957,
+          "coef": 0.2946,
+          "n_priced": 306,
+          "p_value": 0.0037017250126523413,
+          "upgrade_share_gen": 0.3775,
+          "upgrade_share_load": 0.3875
+        },
+        "single_slack": {
+          "ci_high": 0.3724,
+          "ci_low": 0.0918,
+          "coef": 0.2321,
+          "n_priced": 351,
+          "p_value": 0.0011822747847386175,
+          "upgrade_share_gen": 0.4375,
+          "upgrade_share_load": 0.44
+        }
+      }
+    },
+    "what": "The load coefficient when every branch rating is set to 1.15, 1.3 (default), 1.6 or 2.0 times its base flow (floor 100 MW). The sign holds throughout and the magnitude falls as the network gets less congested."
+  },
   "h2_empirical_version": {
     "blocker": "LBNL's interconnection cost data files are on emp.lbl.gov (403 from this environment) and contain generation only; no public dataset of allocated large-load interconnection costs exists at all. Unblocking needs an RTO's large-load study cost postings.",
     "inputs": {},
@@ -65,15 +269,15 @@
       "ci_high": 0.0,
       "ci_low": 0.0,
       "mde_dz": 0.16952553737782738,
-      "mde_units": 6698.24860715595,
-      "mean_diff": 16293.711948508013,
+      "mde_units": 6698.248607155946,
+      "mean_diff": 16293.711948508,
       "median_diff": 0.0,
-      "median_nonzero": 28175.53060947854,
+      "median_nonzero": 28175.530609478512,
       "n": 286,
       "n_nonzero": 160,
       "p_value": 1.3954661737721945e-11,
       "power": 0.8,
-      "sd_diff": 39511.73794085863,
+      "sd_diff": 39511.737940858606,
       "share_negative": 0.14335664335664336,
       "share_positive": 0.4160839160839161,
       "statistic": 2473.0
@@ -91,16 +295,16 @@
     "track": "6.1",
     "units": "log points",
     "value": {
-      "ci_high": 0.5981819553745628,
-      "ci_low": 0.267941179292266,
-      "coef": 0.4330615673334144,
+      "ci_high": 0.5981819553745633,
+      "ci_low": 0.2679411792922664,
+      "coef": 0.43306156733341483,
       "n": 418,
       "note": "",
-      "p_value": 2.7415214949789504e-07,
-      "se": 0.08424664399121458,
+      "p_value": 2.741521494978925e-07,
+      "se": 0.08424664399121463,
       "terms": {
         "Intercept": 7.185335806784775,
-        "_k": 0.4330615673334144,
+        "_k": 0.43306156733341483,
         "_ls": 0.6502558560078582
       }
     },
@@ -118,7 +322,7 @@
       "gen": 0.5125,
       "load": 0.5325
     },
-    "what": "Share of sited requests that trigger any network upgrade at all, by type. The asymmetry starts here, before any cost is allocated."
+    "what": "Share of sited requests that trigger any network upgrade at all, by type. The two are close, so the cost asymmetry comes from how much upgrade each request triggers and is allocated, not from whether it triggers one."
   },
   "staggered_vs_single_boundary_tou": {
     "blocker": "",

@@ -16,6 +16,9 @@ Choices attacked
   dc_at_feeder_end      point load sited at the last node
   ev_8kwh / ev_14kwh    daily EV energy 8 or 14 kWh instead of 11
   resampled_population  a fresh population drawn with a different seed
+  trunk_limit_600a/400a every primary branch capped at the 600 A emergency or 400 A normal
+                        rating utilities typically plan a 12.47 kV main trunk to (added
+                        after the literature review)
 All variants run on the same 100-feeder subset (50 per substation mode) except the
 resampled one, which is its own 100 feeders by construction.
 """
@@ -28,7 +31,7 @@ import pandas as pd
 from .provenance import MODELED, Result
 from .shared import evsessions as evs
 from .shared.evsessions import EVParams
-from .shared.feeder_state import FeederState, attach_ev, attach_hp
+from .shared.feeder_state import FeederState, attach_ev, attach_hp, evaluate
 from .shared.feeders import build_population, load_population
 from .shared.loads import HomeParams
 from .shared.saturation_metric import firm_headroom_kw, saturation
@@ -43,6 +46,11 @@ VARIANTS = {
     "ev_8kwh": {"ev": EVParams(daily_kwh_per_ev=8.0)},
     "ev_14kwh": {"ev": EVParams(daily_kwh_per_ev=14.0)},
     "resampled_population": {"resample": True},
+    # Added after the literature review: utilities typically plan a 12.47 kV main trunk
+    # for 400 A normal and 600 A emergency loading (Short, Electric Power Distribution
+    # Handbook), below the 795 ACSR conductor rating some sampled trunks start with.
+    "trunk_limit_600a": {"amp_cap": 600.0},
+    "trunk_limit_400a": {"amp_cap": 400.0},
 }
 H1_EV_PEN = 20.0
 STAGGER_STARTS = (21, 22, 23, 0)
@@ -54,6 +62,8 @@ def _state(spec, stations, v, strategy, ev_params):
         st.xfmr_limit = v["xfmr_limit"]
     if "v_min_service" in v:
         st.v_min_service = v["v_min_service"]
+    if "amp_cap" in v:
+        st.amp_cap = v["amp_cap"]
     attach_hp(st)
     attach_ev(st, strategy, ev_params)
     return st
@@ -67,7 +77,7 @@ def headlines_for(spec, stations, v: dict) -> dict:
     node = {"first": 1, "last": spec.n_nodes}.get(v.get("dc_node"), spec.dc_node)
 
     st = _state(spec, stations, v, "unmanaged", ev_params)
-    out = {"fid": spec.fid}
+    out = {"fid": spec.fid, "baseline_violated": bool(evaluate(st).u_max > 1.0)}
     out["ev_unmanaged"] = saturation(st, "ev").penetration
     out["dc_mw"] = saturation(st, "dc", background={"dc_node": node}).raw
     out["h1_unmanaged_kw"] = firm_headroom_kw(st, background={"ev_pen": H1_EV_PEN,
@@ -108,9 +118,20 @@ def run_variant(name: str, limit: int = 100) -> pd.DataFrame:
 
 
 def summarize(df: pd.DataFrame) -> dict:
+    """Headlines over the feeders that are within limits at today's load under this variant.
+
+    A variant that tightens a limit (a 400 A trunk cap) can put a feeder over its limit
+    before any new load arrives; every saturation there is zero by construction and says
+    nothing about the new loads, so those feeders are excluded and counted instead. No
+    variant in the original sweep excludes any feeder (the population was screened at
+    95% of every limit).
+    """
+    excluded = float(df.baseline_violated.mean())
+    df = df[~df.baseline_violated]
     h1 = df.h1_managed_kw - df.h1_unmanaged_kw
     stag = df.ev_staggered - df.ev_timer
     return {
+        "baseline_violated_share": excluded,
         "ev_unmanaged_median": float(df.ev_unmanaged.median()),
         "ev_timer_median": float(df.ev_timer.median()),
         "timer_worse_share": float((df.ev_timer < df.ev_unmanaged).mean()),

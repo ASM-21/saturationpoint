@@ -82,7 +82,7 @@ def test_every_headline_direction_survives_every_analyst_choice():
     assert set(verdicts) == {"timer_below_unmanaged", "no_feeder_hosts_25mw",
                              "h1_point_load_positive", "staggering_beats_single_boundary"}
     for d in verdicts.values():
-        assert d["failed_in"] == [] and d["held_in"] == d["of"] == 8
+        assert d["failed_in"] == [] and d["held_in"] == d["of"] == 10
 
 
 def test_transformer_limit_is_the_choice_that_moves_ev_saturation_most():

@@ -23,6 +23,12 @@
         "resampled_population": {
           "resample": "True"
         },
+        "trunk_limit_400a": {
+          "amp_cap": "400.0"
+        },
+        "trunk_limit_600a": {
+          "amp_cap": "600.0"
+        },
         "xfmr_limit_1.2": {
           "xfmr_limit": "1.2"
         }
@@ -35,6 +41,7 @@
     "units": "mixed (see keys)",
     "value": {
       "ansi_range_b": {
+        "baseline_violated_share": 0.0,
         "dc_25mw_share": 0.0,
         "dc_median_mw": 5.2587890625,
         "ev_timer_median": 15.4296875,
@@ -47,6 +54,7 @@
         "timer_worse_share": 0.62
       },
       "base": {
+        "baseline_violated_share": 0.0,
         "dc_25mw_share": 0.0,
         "dc_median_mw": 3.31787109375,
         "ev_timer_median": 13.8671875,
@@ -59,6 +67,7 @@
         "timer_worse_share": 0.6
       },
       "dc_at_feeder_end": {
+        "baseline_violated_share": 0.0,
         "dc_25mw_share": 0.0,
         "dc_median_mw": 1.9482421875,
         "ev_timer_median": 13.8671875,
@@ -71,6 +80,7 @@
         "timer_worse_share": 0.6
       },
       "dc_at_substation": {
+        "baseline_violated_share": 0.0,
         "dc_25mw_share": 0.0,
         "dc_median_mw": 9.06005859375,
         "ev_timer_median": 13.8671875,
@@ -83,6 +93,7 @@
         "timer_worse_share": 0.6
       },
       "ev_14kwh": {
+        "baseline_violated_share": 0.0,
         "dc_25mw_share": 0.0,
         "dc_median_mw": 3.31787109375,
         "ev_timer_median": 13.8671875,
@@ -95,6 +106,7 @@
         "timer_worse_share": 0.58
       },
       "ev_8kwh": {
+        "baseline_violated_share": 0.0,
         "dc_25mw_share": 0.0,
         "dc_median_mw": 3.31787109375,
         "ev_timer_median": 17.578125,
@@ -107,6 +119,7 @@
         "timer_worse_share": 0.73
       },
       "resampled_population": {
+        "baseline_violated_share": 0.0,
         "dc_25mw_share": 0.0,
         "dc_median_mw": 4.31396484375,
         "ev_timer_median": 16.40625,
@@ -118,7 +131,34 @@
         "stagger_share_positive": 0.56,
         "timer_worse_share": 0.6
       },
+      "trunk_limit_400a": {
+        "baseline_violated_share": 0.0,
+        "dc_25mw_share": 0.0,
+        "dc_median_mw": 2.49755859375,
+        "ev_timer_median": 13.8671875,
+        "ev_unmanaged_median": 22.75390625,
+        "h1_dc_median_kw": 241.69921875,
+        "h1_dc_share_positive": 0.67,
+        "n": 100,
+        "stagger_gain_median": 10.546875,
+        "stagger_share_positive": 0.66,
+        "timer_worse_share": 0.6
+      },
+      "trunk_limit_600a": {
+        "baseline_violated_share": 0.0,
+        "dc_25mw_share": 0.0,
+        "dc_median_mw": 3.31787109375,
+        "ev_timer_median": 13.8671875,
+        "ev_unmanaged_median": 22.75390625,
+        "h1_dc_median_kw": 261.8408203125,
+        "h1_dc_share_positive": 0.68,
+        "n": 100,
+        "stagger_gain_median": 10.546875,
+        "stagger_share_positive": 0.66,
+        "timer_worse_share": 0.6
+      },
       "xfmr_limit_1.2": {
+        "baseline_violated_share": 0.0,
         "dc_25mw_share": 0.0,
         "dc_median_mw": 3.31787109375,
         "ev_timer_median": 26.46484375,
@@ -144,23 +184,23 @@
     "value": {
       "h1_point_load_positive": {
         "failed_in": [],
-        "held_in": 8,
-        "of": 8
+        "held_in": 10,
+        "of": 10
       },
       "no_feeder_hosts_25mw": {
         "failed_in": [],
-        "held_in": 8,
-        "of": 8
+        "held_in": 10,
+        "of": 10
       },
       "staggering_beats_single_boundary": {
         "failed_in": [],
-        "held_in": 8,
-        "of": 8
+        "held_in": 10,
+        "of": 10
       },
       "timer_below_unmanaged": {
         "failed_in": [],
-        "held_in": 8,
-        "of": 8
+        "held_in": 10,
+        "of": 10
       }
     },
     "what": "For each headline direction, in how many of the analyst-choice variants it held, and which variants broke it."
@@ -169,6 +209,7 @@
     "blocker": "",
     "inputs": {
       "base": {
+        "baseline_violated_share": 0.0,
         "dc_25mw_share": 0.0,
         "dc_median_mw": 3.31787109375,
         "ev_timer_median": 13.8671875,

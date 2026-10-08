@@ -72,6 +72,7 @@ class FeederState:
     xfmr_limit: float = XFMR_LIMIT_PU
     v_min_service: float = V_MIN_SERVICE_PU
     extra_ev: dict = field(default_factory=dict)
+    amp_cap: float | None = None   # planning cap on branch ampacity (A); robustness only
 
     # ---------------------------------------------------------------- construction
     @classmethod
@@ -147,7 +148,8 @@ def evaluate(state: FeederState, ev_pen: float = 0.0, hp_pen: float = 0.0,
     net = network(spec)
     v, j, converged = pf.solve(net, s_pu)
     amps = pf.branch_amps(j)
-    u_line_mat = amps / net.amp[None, :]
+    amp_lim = net.amp if state.amp_cap is None else np.minimum(net.amp, state.amp_cap)
+    u_line_mat = amps / amp_lim[None, :]
 
     v_node = np.abs(v)                                              # (48, n_nodes)
     v_service = v_node[:, state.lay.xfmr_node - 1] - spec.lv_drop_pu * u_x.T

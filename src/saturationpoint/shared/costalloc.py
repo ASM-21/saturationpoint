@@ -14,9 +14,13 @@ What is real and what is not, stated here so chapter 6 cannot blur it:
   * therefore every cost-per-MW number chapter 6 reports is MODELED. The empirical
     version of H2 is blocked, and chapter 6 says so rather than dressing the model up.
 
-Counterparty convention: a new generator is balanced against the load fleet, a new load
-against the generation fleet. That asymmetry is physical, not cosmetic, and it is why a
-load and a generator of the same MW at the same bus do not simply mirror each other.
+Balancing convention: by default a new generator is balanced against the load fleet and a
+new load against the generation fleet ("counterparty"), the convention H2 was
+pre-registered under. `shift_factors` also supports three common conventions under which a
+load is the exact mirror image of a same-bus generator. Track 6.1b found that H2's
+asymmetry survives all four, so it does not come from the counterparty difference; it
+concentrates at buses without generation, where a new load adds to flows the base dispatch
+already imports.
 """
 
 from __future__ import annotations
@@ -36,10 +40,31 @@ class GridModel:
     gen_weights: np.ndarray          # (n_bus,)
     meta: dict = field(default_factory=dict)
 
-    def shift_factors(self, bus: int, kind: str) -> np.ndarray:
-        """Flow change per MW injected (generation) or withdrawn (load) at `bus`."""
-        w = self.load_weights if kind == "gen" else self.gen_weights
-        sf = self.ptdf[:, bus] - self.ptdf @ w
+    def shift_factors(self, bus: int, kind: str, convention: str = "counterparty") -> np.ndarray:
+        """Flow change per MW injected (generation) or withdrawn (load) at `bus`.
+
+        `convention` is what the new MW is balanced against:
+          counterparty       generator vs the load fleet, load vs the generation fleet
+                             (the default, and the convention H2 was pre-registered under)
+          common_load_fleet  both vs the load fleet
+          common_gen_fleet   both vs the generation fleet
+          single_slack       both vs the model's single slack bus
+        A request's DFAX is only defined relative to a balancing sink, so track 6.1b reports
+        H2 under all four. Under the three common conventions a load and a generator at the
+        same bus are exact mirror images, and any remaining asymmetry comes from the
+        direction of the existing flows rather than from the convention.
+        """
+        if convention == "counterparty":
+            w = self.load_weights if kind == "gen" else self.gen_weights
+        elif convention == "common_load_fleet":
+            w = self.load_weights
+        elif convention == "common_gen_fleet":
+            w = self.gen_weights
+        elif convention == "single_slack":
+            w = None
+        else:
+            raise ValueError(f"unknown convention {convention!r}")
+        sf = self.ptdf[:, bus] - (self.ptdf @ w if w is not None else 0.0)
         return sf if kind == "gen" else -sf
 
 
@@ -90,9 +115,9 @@ class Request:
 
 
 def triggered_upgrades(grid: GridModel, reqs: list[Request], dfax_threshold: float = 0.05,
-                       abs_dfax: bool = False) -> dict:
+                       abs_dfax: bool = False, convention: str = "counterparty") -> dict:
     """Which branches overload with all requests in service, and by how much."""
-    sf = np.stack([grid.shift_factors(r.bus, r.kind) for r in reqs])     # (n_req, n_branch)
+    sf = np.stack([grid.shift_factors(r.bus, r.kind, convention) for r in reqs])
     delta = (sf * np.array([r.mw for r in reqs])[:, None]).sum(axis=0)
     new_flow = grid.base_flow_mw + delta
     over = np.abs(new_flow) - grid.rating_mw
@@ -115,9 +140,9 @@ def upgrade_cost(grid: GridModel, branches, over_mw, unit_cost_per_mw_mile: floa
 
 def allocate(grid: GridModel, reqs: list[Request], dfax_threshold: float = 0.05,
              abs_dfax: bool = False, unit_cost_per_mw_mile: float = 1500.0,
-             fixed_per_branch: float = 2.0e6) -> dict:
+             fixed_per_branch: float = 2.0e6, convention: str = "counterparty") -> dict:
     """Allocate triggered upgrade cost across requests, MW-impact pro-rata."""
-    trig = triggered_upgrades(grid, reqs, dfax_threshold, abs_dfax)
+    trig = triggered_upgrades(grid, reqs, dfax_threshold, abs_dfax, convention)
     idx, over = trig["branches"], trig["over_mw"]
     cost = upgrade_cost(grid, idx, over, unit_cost_per_mw_mile, fixed_per_branch)
     contrib = trig["contribution"]

@@ -6,6 +6,7 @@ employer system and nothing non-public is used anywhere in this repo.
 
     python scripts/fetch_data.py            # weather + queue + the 538 cross-check set
     python scripts/fetch_data.py --acn      # also the 2.2 GB ACN-Data mirror tarball
+    python scripts/fetch_data.py --feeders  # public OpenDSS feeder models for track V.2
 
 The committed files under data/derived/ are already reduced from these sources, so the
 repo runs end to end without this script. Run it to rebuild them from scratch.
@@ -17,6 +18,8 @@ LBNL queue    keanuhea/interconnection-queue-analysis mirror of Berkeley Lab "Qu
               (emp.lbl.gov itself is blocked from this environment)
 ACN-Data      tongxin-li/ACN-Data-Static, a static snapshot of Caltech ACN-Data
 538 weather   fivethirtyeight/data us-weather-history (CC BY 4.0)
+Feeders       dss-extensions/electricdss-tst at a pinned commit, sparse checkout of the EPRI
+              test circuits and the IEEE 8500-node feeder only (~12 MB, BSD-3-Clause)
 """
 
 from __future__ import annotations
@@ -67,10 +70,48 @@ def get(url: str, dest: Path) -> None:
     urllib.request.urlretrieve(url, dest)
 
 
+def fetch_feeders(dest: Path) -> None:
+    """Sparse, blob-less checkout of the pinned electricdss-tst commit (needs git)."""
+    import subprocess
+
+    from saturationpoint.xval.real_feeders import PINNED_COMMIT, REPO_URL, SPARSE_PATHS
+
+    def git(*a, capture=False):
+        return subprocess.run(["git", "-C", str(dest), *a], check=True, text=True,
+                              capture_output=capture)
+
+    if (dest / ".git").exists():
+        head = git("rev-parse", "HEAD", capture=True).stdout.strip()
+        if head == PINNED_COMMIT:
+            print(f"  have {dest.name} @ {head[:10]}")
+            return
+        raise SystemExit(f"{dest} is a checkout of {head[:10]}, not {PINNED_COMMIT[:10]}; "
+                         f"move it aside and re-run")
+    dest.mkdir(parents=True, exist_ok=True)
+    git("init", "-q")
+    git("remote", "add", "origin", REPO_URL)
+    git("config", "core.sparseCheckout", "true")
+    (dest / ".git" / "info").mkdir(parents=True, exist_ok=True)
+    (dest / ".git" / "info" / "sparse-checkout").write_text("\n".join(SPARSE_PATHS) + "\n")
+    print(f"  get  {REPO_URL} @ {PINNED_COMMIT[:10]} (sparse)")
+    git("fetch", "-q", "--depth", "1", "--filter=blob:none", "origin", PINNED_COMMIT)
+    git("checkout", "-q", "FETCH_HEAD")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--acn", action="store_true", help="also fetch the 2.2 GB ACN-Data tarball")
+    ap.add_argument("--feeders", action="store_true",
+                    help="fetch the public OpenDSS feeder models track V.2 runs on")
+    ap.add_argument("--feeders-dest", default=None,
+                    help="where to put them (default data/raw/electricdss-tst)")
     args = ap.parse_args()
+
+    if args.feeders:
+        print("Public feeder models (dss-extensions/electricdss-tst):")
+        fetch_feeders(Path(args.feeders_dest) if args.feeders_dest
+                      else RAW / "electricdss-tst")
+        return 0
 
     print("TMY3 weather (NREL/OpenStudio-HPXML):")
     for f in EPW_FILES:

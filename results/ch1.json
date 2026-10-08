@@ -188,6 +188,88 @@
     },
     "what": "Kaplan-Meier median time from interconnection request to commercial operation for small (<=5 MW) versus large (>50 MW) requests, 2010+, with the naive completed-only median alongside for contrast."
   },
+  "randomized_delay_needed_for_parity": {
+    "blocker": "",
+    "inputs": {
+      "delays_tested_s": [
+        0,
+        600,
+        1800,
+        3600,
+        10800
+      ]
+    },
+    "name": "randomized_delay_needed_for_parity",
+    "provenance": "modeled",
+    "scope": "",
+    "track": "1.9",
+    "units": "seconds",
+    "value": 10800,
+    "what": "Shortest tested maximum delay at which the median feeder peak falls to or below the unmanaged peak. null means none of the tested delays got there."
+  },
+  "randomized_delay_peak_ratio": {
+    "blocker": "",
+    "inputs": {
+      "delays_s": [
+        0,
+        600,
+        1800,
+        3600,
+        10800
+      ],
+      "n_feeders": 300,
+      "penetration_pct": 40.0
+    },
+    "name": "randomized_delay_peak_ratio",
+    "provenance": "modeled",
+    "scope": "40% EV adoption, both design days, every driver obeys the timer. A delay spreads the switch-on ramp; it can only lower the plateau if it is comparable to the length of a charging session.",
+    "track": "1.9",
+    "units": "peak / unmanaged peak",
+    "value": {
+      "delay_0s": 1.1958,
+      "delay_10800s": 0.9261,
+      "delay_1800s": 1.1671,
+      "delay_3600s": 1.1286,
+      "delay_600s": 1.1897
+    },
+    "what": "Median feeder peak, at 1-minute resolution, under a TOU timer with a uniformly random start delay of up to N seconds, divided by the unmanaged peak on the same feeder with the same vehicles. 600 s is the UK Smart Charge Points default delay."
+  },
+  "randomized_delay_ramp_ratio": {
+    "blocker": "",
+    "inputs": {
+      "penetration_pct": 40.0
+    },
+    "name": "randomized_delay_ramp_ratio",
+    "provenance": "modeled",
+    "scope": "Measured on the same simulated vehicles as the peak ratio above.",
+    "track": "1.9",
+    "units": "max 1-minute ramp / no-delay ramp",
+    "value": {
+      "delay_0s": 1.0,
+      "delay_10800s": 0.0219,
+      "delay_1800s": 0.0583,
+      "delay_3600s": 0.038,
+      "delay_600s": 0.1294
+    },
+    "what": "Median largest one-minute increase in aggregate EV charging load under each maximum delay, divided by the same quantity with no delay. This is what a short random delay is designed to cut: the synchronized switch-on step at the tariff boundary."
+  },
+  "randomized_delay_share_worse": {
+    "blocker": "",
+    "inputs": {},
+    "name": "randomized_delay_share_worse",
+    "provenance": "modeled",
+    "scope": "",
+    "track": "1.9",
+    "units": "share of feeders",
+    "value": {
+      "delay_0s": 0.9433,
+      "delay_10800s": 0.02,
+      "delay_1800s": 0.9133,
+      "delay_3600s": 0.8733,
+      "delay_600s": 0.9333
+    },
+    "what": "Share of feeders where the delayed timer still peaks above unmanaged charging, by maximum delay."
+  },
   "rebound_peak_ratio_under_heterogeneity": {
     "blocker": "",
     "inputs": {

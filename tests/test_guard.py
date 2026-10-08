@@ -153,3 +153,90 @@ def test_ship_check_ignores_contributor_identity_by_default(tmp_path):
 def test_ship_check_release_mode_rejects_wrong_author(tmp_path):
     ship = _ship_repo(tmp_path, "someone@users.noreply.github.com")
     assert ship("--release") == 1         # a release must carry the maintainer identity
+
+
+
+@pytest.mark.parametrize("phrase", ["sensitivity bound", "Jones et al. (2022)",
+                                    "Kauschke et al. (2025)", "Wilson et al. (2024)",
+                                    "not for the reason the pre-registration gave"])
+def test_fails_when_a_literature_review_reframing_is_deleted_from_readme(tmp_path, phrase):
+    broken = drop(README, phrase, "something else")
+    assert any(phrase in e for e in run(tmp_path, readme=broken))
+
+
+def test_fails_when_the_h2_mechanism_correction_is_deleted(tmp_path):
+    broken = drop(FINDINGS, "the pre-registered explanation was wrong", "as expected")
+    assert any("pre-registered explanation was wrong" in e
+               for e in run(tmp_path, findings=broken))
+
+
+def test_fails_when_the_real_feeder_rescope_is_deleted(tmp_path):
+    broken = drop(FINDINGS, "a property of the synthetic population", "general")
+    assert any("property of the synthetic population" in e
+               for e in run(tmp_path, findings=broken))
+
+
+def test_forbidden_language_in_literature_md_is_caught(tmp_path):
+    lit = (ROOT / "LITERATURE.md").read_text() + "\nThis repo is the first to test spillover.\n"
+    f = tmp_path / "LITERATURE.md"
+    f.write_text(lit)
+    r, g_ = tmp_path / "README.md", tmp_path / "FINDINGS.md"
+    r.write_text(README)
+    g_.write_text(FINDINGS)
+    assert any("[forbidden] LITERATURE.md" in e for e in cc.check(r, g_, literature=f))
+
+
+def test_fails_when_literature_drops_its_absence_caveat(tmp_path):
+    lit = drop((ROOT / "LITERATURE.md").read_text(), "absence is not proof", "see above")
+    f = tmp_path / "LITERATURE.md"
+    f.write_text(lit)
+    r, g_ = tmp_path / "README.md", tmp_path / "FINDINGS.md"
+    r.write_text(README)
+    g_.write_text(FINDINGS)
+    assert any("absence is not proof" in e for e in cc.check(r, g_, literature=f))
+
+
+def _check_with_falsification(tmp_path, fals_text):
+    f = tmp_path / "FALSIFICATION.md"
+    f.write_text(fals_text)
+    r, g_ = tmp_path / "README.md", tmp_path / "FINDINGS.md"
+    r.write_text(README)
+    g_.write_text(FINDINGS)
+    return cc.check(r, g_, falsification=f)
+
+
+def test_fails_when_a_real_feeder_table_cell_drifts(tmp_path):
+    fals = (ROOT / "FALSIFICATION.md").read_text()
+    row = next(x for x in cc.v2_table_rows(cc.load_results()) if x.startswith("| EPRI J1 |"))
+    cells = row.split(" | ")
+    cells[4] = "99.9%"                                  # J1's 5%-criterion level, unmanaged
+    tampered = " | ".join(cells)
+    assert row in fals
+    errs = _check_with_falsification(tmp_path, fals.replace(row, tampered))
+    assert any("v2_table" in e for e in errs)
+
+
+def test_fails_when_the_real_feeder_sample_caveat_is_deleted(tmp_path):
+    broken = drop(FINDINGS, "Seven public circuits are not a sample of US feeders",
+                  "These circuits are typical")
+    assert any("not a sample of US feeders" in e for e in run(tmp_path, findings=broken))
+
+
+def test_fails_when_the_optimism_caveat_is_deleted_from_readme(tmp_path):
+    broken = drop(README, "optimistic next to the public circuits", "fine")
+    assert any("optimistic next to the public circuits" in e
+               for e in run(tmp_path, readme=broken))
+
+
+def test_fails_when_a_real_feeder_row_label_is_flipped(tmp_path):
+    old = "| modeled | `real_feeder_before_any_ev` |"
+    assert old in README
+    broken = README.replace(old, "| measured | `real_feeder_before_any_ev` |")
+    assert any("[label] real_feeder_before_any_ev" in e for e in run(tmp_path, readme=broken))
+
+
+def test_fails_when_the_real_circuit_direction_count_drifts(tmp_path):
+    fn = {cid: f for cid, _, f in cc.FIGURES}["v2_dir_timer"]
+    want = fn(cc.load_results())                        # "on 3 of 5 circuits, against ..."
+    broken = drop(FINDINGS, want, "on every circuit")
+    assert any("v2_dir_timer" in e for e in run(tmp_path, findings=broken))

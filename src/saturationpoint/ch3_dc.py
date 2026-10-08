@@ -43,8 +43,9 @@ def track_3_1() -> tuple[list[Result], pd.DataFrame]:
         Result("3.1", "lbnl_project_type_counts", {str(k): int(v) for k, v in counts.items()},
                "requests", MEASURED,
                "Every value of `project_type` in LBNL Queued Up through 2024. There is no "
-               "Load category: the dataset tracks generation, storage, surplus, upgrade and "
-               "replacement requests only.",
+               "Load category, by design: Queued Up covers power plants seeking transmission "
+               "interconnection (generation, storage, surplus, upgrade and replacement "
+               "requests), so this documents why 3.1 is blocked rather than finding anything.",
                inputs={"dataset": "LBNL Queued Up through 2024 (mirrored)",
                        "n_requests": int(len(df))}),
         Result("3.1", "dc_vs_generation_queue_timeline", None, "", BLOCKED,
@@ -52,10 +53,11 @@ def track_3_1() -> tuple[list[Result], pd.DataFrame]:
                "generation interconnection timing.",
                blocker="No load-side requests exist in the only public queue dataset "
                        "reachable here (see lbnl_project_type_counts: 0 of 36,441 rows are "
-                       "load). ERCOT's large-load interconnection reporting and the "
-                       "WECC/GridLab large-load assessments are the datasets that would "
-                       "unblock it; ercot.com and those report hosts are not reachable from "
-                       "this environment."),
+                       "load, by design). ERCOT's monthly Large Load Interconnection Status "
+                       "Update to its Technical Advisory Committee, which classifies "
+                       "large-load projects by study stage, is the nearest public source "
+                       "that would unblock it; ercot.com is not reachable from this "
+                       "environment."),
     ]
     return out, None
 
@@ -233,6 +235,31 @@ def track_3_6(pipeline_gw: float = 198.0) -> tuple[list[Result], pd.DataFrame]:
                inputs={"pipeline_source": "announced large-load interconnection requests, "
                                           "illustrative figure supplied as an input"}),
     ]
+    # Replicate the publisher's own headline from the same file. LBNL's Queued Up 2025
+    # edition reports that of capacity requesting interconnection 2000-2019, 13% had reached
+    # commercial operation by end-2024, 77% had withdrawn and 10% remained active.
+    c00 = df[(df.q_year >= 2000) & (df.q_year <= 2019)]
+    status = c00.q_status.astype(str).str.lower()
+    mw = pd.to_numeric(c00.mw1, errors="coerce").fillna(0.0)
+    total = float(mw.sum())
+    rep = {"operational_share_of_capacity": round(float(mw[status.eq("operational")].sum()) / total, 4),
+           "withdrawn_share_of_capacity": round(float(mw[status.eq("withdrawn")].sum()) / total, 4),
+           "active_share_of_capacity": round(float(mw[~status.isin(["operational", "withdrawn"])].sum())
+                                             / total, 4),
+           "operational_share_of_requests": round(float(status.eq("operational").mean()), 4),
+           "n_requests": int(len(c00)),
+           "lbnl_published_share_of_capacity": {"operational": 0.13, "withdrawn": 0.77,
+                                                "active": 0.10}}
+    out.append(Result(
+        "3.6", "lbnl_headline_replication", rep, "share of capacity", MEASURED,
+        "Status shares by capacity for requests submitted 2000-2019, recomputed from the same "
+        "data file, next to the shares LBNL publishes for that cohort (Queued Up: 2025 "
+        "Edition). Agreement checks this repo's ingest. The 6.3% five-year figure above is a "
+        "stricter, time-bounded counterpart of LBNL's cumulative share.",
+        scope="Capacity is the mw1 field only; hybrid projects' second and third components "
+              "are not added, so a small gap to the published shares is expected.",
+        inputs={"dataset": "LBNL Queued Up through 2024 (mirrored)",
+                "published_source": "Rand et al., Queued Up: 2025 Edition, LBNL"}))
     return out, None
 
 

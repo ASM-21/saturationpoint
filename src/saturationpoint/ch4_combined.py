@@ -204,10 +204,25 @@ def track_4_3(limit=None, ev_pen: float = 20.0) -> tuple[list[Result], pd.DataFr
         dc_mg = firm_headroom_kw(managed_state, background={"ev_pen": 100.0})
         ev_un = saturation(base_un, "ev")
         ev_mg = saturation(managed_state, "ev", profile_fn=fn)
+        # Mechanism diagnostic (post hoc, added after the literature review proposed it):
+        # where does each schedule put winter-day EV energy relative to the hours of highest
+        # aggregate heat pump load? The coordinator fills the valley of the existing feeder
+        # load and never sees heat pumps.
+        hp_w = (base_un.hp_home_kw[:, :24] * base_un.lay.homes.gas_heated[:, None]).sum(axis=0)
+        top = np.argsort(-hp_w)[:6]
+        adopt = base_un.lay.rank_ev < ev_pen / 100.0
+        un_w = base_un.ev_home_kw[adopt, :24].sum(axis=0)
+        mg_w = managed_state.ev_home_kw[:, :24].sum(axis=0)
         rows.append({"fid": spec.fid, "zone": stations[spec.station_key].zone,
                      "hp_unmanaged": hp_un.penetration, "hp_managed": hp_mg.penetration,
                      "dc_kw_unmanaged": dc_un, "dc_kw_managed": dc_mg,
-                     "ev_unmanaged": ev_un.penetration, "ev_managed": ev_mg.penetration})
+                     "ev_unmanaged": ev_un.penetration, "ev_managed": ev_mg.penetration,
+                     "ev_in_hp_peak_unmanaged": float(un_w[top].sum() / max(un_w.sum(), 1e-9)),
+                     "ev_in_hp_peak_managed": float(mg_w[top].sum() / max(mg_w.sum(), 1e-9)),
+                     "hp_peak_hour": int(np.argmax(hp_w)),
+                     "hp_bind_hour_unmanaged": int(hp_un.binding_hour),
+                     "hp_bind_hour_managed": int(hp_mg.binding_hour),
+                     "hp_bind_season_managed": hp_mg.binding_season})
     df = pd.DataFrame(rows)
     hp_test = wilcoxon_paired(df.hp_managed.values, df.hp_unmanaged.values)
     dc_test = wilcoxon_paired(df.dc_kw_managed.values, df.dc_kw_unmanaged.values)
@@ -229,6 +244,26 @@ def track_4_3(limit=None, ev_pen: float = 20.0) -> tuple[list[Result], pd.DataFr
         Result("4.3", "h1_spillover_to_point_load_headroom", dc_test.to_dict(), "kW", MODELED,
                "Same test on firm point-load headroom instead of heat pump penetration.",
                inputs={"ev_penetration_pct": ev_pen}),
+        Result("4.3", "h1_mechanism_ev_energy_in_heat_pump_peak_hours",
+               {"median_share_unmanaged": round(float(df.ev_in_hp_peak_unmanaged.median()), 4),
+                "median_share_managed": round(float(df.ev_in_hp_peak_managed.median()), 4),
+                "share_of_feeders_managed_higher": round(float(
+                    (df.ev_in_hp_peak_managed > df.ev_in_hp_peak_unmanaged).mean()), 4),
+                "modal_heat_pump_peak_hour": int(df.hp_peak_hour.mode().iloc[0]),
+                "share_hp_binding_overnight_unmanaged": round(float(
+                    df.hp_bind_hour_unmanaged.isin(range(0, 7)).mean()), 4),
+                "share_hp_binding_overnight_managed": round(float(
+                    df.hp_bind_hour_managed.isin(range(0, 7)).mean()), 4)},
+               "share", MODELED,
+               "Share of winter-design-day EV charging energy that lands in the six hours of "
+               "highest aggregate heat pump load, unmanaged versus valley-filled, and the share "
+               "of feeders whose heat pump limit binds overnight (00:00-06:59) under each. A "
+               "higher share under valley filling means the coordinator moves EV energy into "
+               "the hours heat pumps need, which would explain H1's null primary outcome.",
+               scope="Post-hoc diagnostic, not pre-registered. The coordinator is blind to heat "
+                     "pump load by construction, so this measures what a heat-pump-blind "
+                     "schedule does, not what a coordinated one would.",
+               inputs={"ev_penetration_pct": ev_pen, "peak_hours_counted": 6}),
         Result("4.3", "ev_self_benefit_from_management", ev_test.to_dict(),
                "percentage points of EV penetration", MODELED,
                "The comparison H1 has to be separated from: how much managing EV charging "

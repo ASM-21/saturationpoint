@@ -6,14 +6,17 @@ wraps lines and blockquotes add "> " prefixes, so a raw substring check silently
 matches a phrase that spans a line break; that bug hid a failed correction in an earlier
 repo of the author's and is the reason for the normalization):
 
-1. FIGURES   every number quoted in README.md / FINDINGS.md is recomputed from
-             results/*.json and must appear, formatted exactly, in the named document.
+1. FIGURES   every number quoted in README.md / FINDINGS.md / FALSIFICATION.md is
+             recomputed from results/*.json and must appear, formatted exactly, in the
+             named document. The real-feeder table in FALSIFICATION.md is rebuilt row by
+             row from results/realfeeders.json, so every cell is checked.
 2. LABELS    every findings-table row states whether its number is measured or modeled,
              and the label must match the provenance field in results/*.json.
 3. REQUIRED  the employer-independence disclaimer, the prior-art attributions and the
              load-bearing scope caveats must be present. Deleting any of them fails.
 4. FORBIDDEN overclaiming language may appear only inside a blockquote that opens with
-             "> **Not claimed" (the place the repo lists what it does not claim).
+             "> **Not claimed" (the place the repo lists what it does not claim). This
+             scan also covers LITERATURE.md.
 
     python tools/check_claims.py            # exit 0 = prose matches results
     python tools/check_claims.py --docs X   # check a different README (used by tests)
@@ -73,12 +76,99 @@ def pct(x, nd=0):
     return f"{100 * x:.{nd}f}%"
 
 
+WORDS = {0: "none", 1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six",
+         7: "seven"}
+
+
+def v2_summary(r):
+    return g(r, "real_vs_synthetic_ev_saturation", "summary")
+
+
+def v2_ev(r, key):
+    return g(r, "real_feeder_ev_saturation", key)
+
+
+def v2_tested_shares(r):
+    return {k: v["share_unmanaged"]["median"] for k, v in g(r, "real_feeder_ev_saturation").items()}
+
+
+def v2_z4(r, *path):
+    return g(r, "real_vs_synthetic_ev_saturation", "synthetic_zone4", *path)
+
+
+def v2_before_cell(b) -> str:
+    parts = []
+    n = b["service_areas_over_nameplate"]
+    if n:
+        parts.append(f"{n} service area{'s' if n != 1 else ''} over nameplate")
+    line = b["max_rated_primary_line_loading"]
+    if line is not None and line > 1.0:
+        parts.append(f"a rated primary line at {pct(line)}")
+    n = b["customer_nodes_below_0_95"]
+    if n:
+        parts.append(f"{n:,} customer node{'s' if n != 1 else ''} below 0.95 pu")
+    if not parts:
+        parts.append("within every limit; most loaded service area at "
+                     f"{pct(b['max_service_area_loading'], 1)} of nameplate")
+    return "; ".join(parts)
+
+
+def v2_table_rows(r) -> list[str]:
+    """The FALSIFICATION.md section 3 table, rebuilt from results: every cell is checked."""
+    struct = g(r, "real_feeder_structure")
+    before = g(r, "real_feeder_before_any_ev")
+    ev = g(r, "real_feeder_ev_saturation")
+    keys = [k for k in struct if k in ev] + [k for k in struct if k not in ev]
+    rows = []
+    for k in keys:
+        st, b = struct[k], before[k]
+        name = k if st["voltage_class"] == "12.47 kV" else f"{k} ({st['voltage_class']})"
+        cust = (f"{st['customers']:,}" if st["customers"] is not None
+                else f"not in the model ({st['customer_sites']:,} load points)")
+        cells = [name, cust, v2_before_cell(b)]
+        if k in ev:
+            e = ev[k]
+            cells.append(f"{e['first_unmanaged']['median']:.1f}%"
+                         if e["first_violation_defined"] else "undefined")
+            cells += [f"{e[c]['median']:.1f}%"
+                      for c in ("share_unmanaged", "share_tou_timer", "share_staggered")]
+        else:
+            cells += [f"not run ({st['note']})", "", "", ""]
+        rows.append("| " + " | ".join(cells) + " |")
+    z = g(r, "real_vs_synthetic_ev_saturation", "synthetic_zone4")
+    rows.append("| " + " | ".join([
+        f"Synthetic zone 4, median ({z['first_unmanaged']['n']} feeders)", "",
+        "every limit at 95% or less (the population's screen)",
+        f"{z['first_unmanaged']['median']:.1f}%", f"{z['share_unmanaged']['median']:.1f}%",
+        f"{z['share_tou_timer']['median']:.1f}%", f"{z['share_staggered']['median']:.1f}%"])
+        + " |")
+    return rows
+
+
+def v2_over_parts(r) -> str:
+    before = g(r, "real_feeder_before_any_ev").values()
+    over = [b for b in before if b["over_a_limit_before_any_ev"]]
+    a = sum(1 for b in over if b["service_areas_over_nameplate"])
+    v = sum(1 for b in over if b["customer_nodes_below_0_95"])
+    line = sum(1 for b in over if (b["max_rated_primary_line_loading"] or 0) > 1.0)
+    return (f"service transformers above nameplate on {WORDS[a]} of them, customers below "
+            f"0.95 pu on {WORDS[v]}, and a rated primary line on {WORDS[line]}")
+
+
+def v2_j1_first(r) -> str:
+    j1 = v2_ev(r, "EPRI J1")["first_unmanaged"]
+    n = r["real_feeder_ev_saturation"]["inputs"]["n_draws"]
+    return (f"{j1['median']:.1f}% adoption (median of {n} draws, range {j1['min']:.1f}% to "
+            f"{j1['max']:.1f}%)")
+
+
+
 # (id, documents it must appear in, function(results) -> exact string)
 FIGURES = [
     ("n_feeders", ("README.md", "FINDINGS.md"), lambda r: "300 feeders"),
     ("acn_sessions", ("README.md",), lambda r: "49,864 charging sessions"),
     # chapter 1
-    ("ev_sat_unmanaged", ("README.md", "FINDINGS.md"),
+    ("ev_sat_unmanaged", ("README.md", "FINDINGS.md", "FALSIFICATION.md"),
      lambda r: f"{g(r, 'ev_saturation_median_by_strategy', 'unmanaged'):.1f}%"),
     ("ev_sat_tou_timer", ("README.md", "FINDINGS.md"),
      lambda r: f"{g(r, 'ev_saturation_median_by_strategy', 'tou_timer'):.1f}%"),
@@ -118,7 +208,7 @@ FIGURES = [
     ("dd_method", ("FINDINGS.md", "FALSIFICATION.md"),
      lambda r: f"{g(r, 'degree_day_method_effect', 'phoenix_sky'):.2f}x"),
     # chapter 3
-    ("dc_median_mw", ("README.md", "FINDINGS.md"),
+    ("dc_median_mw", ("README.md", "FINDINGS.md", "FALSIFICATION.md"),
      lambda r: f"{g(r, 'dc_hosting_capacity_mw', 'median'):.1f} MW"),
     ("dc_p90_mw", ("FINDINGS.md",),
      lambda r: f"{g(r, 'dc_hosting_capacity_mw', 'p90'):.1f} MW"),
@@ -201,6 +291,159 @@ FIGURES = [
      lambda r: f"{g(r, 'staggered_vs_single_boundary_tou', 'median_saturation_staggered_pct'):.1f}%"),
     ("stagger_gain", ("FINDINGS.md",),
      lambda r: f"{g(r, 'staggering_capacity_gain', 'median_diff'):+.1f} points"),
+    # added after the October 2026 literature review
+    ("delay_600_peak", ("FINDINGS.md", "FALSIFICATION.md"),
+     lambda r: f"{g(r, 'randomized_delay_peak_ratio', 'delay_600s'):.2f}x"),
+    ("delay_600_ramp_cut", ("FINDINGS.md", "FALSIFICATION.md"),
+     lambda r: f"{pct(1 - g(r, 'randomized_delay_ramp_ratio', 'delay_600s'))} of the switch-on step"),
+    ("delay_600_worse", ("FINDINGS.md",),
+     lambda r: f"{pct(g(r, 'randomized_delay_share_worse', 'delay_600s'))} of feeders"),
+    ("delay_3600_peak", ("FINDINGS.md",),
+     lambda r: f"{g(r, 'randomized_delay_peak_ratio', 'delay_3600s'):.2f}x"),
+    ("delay_parity", ("FINDINGS.md", "FALSIFICATION.md"),
+     lambda r: f"{g(r, 'randomized_delay_needed_for_parity') / 3600:.0f} hours"),
+    ("fuel_propane_z5", ("FINDINGS.md",),
+     lambda r: f"{g(r, 'payback_by_displaced_fuel', 'propane', 'median_payback_yr_by_zone', '5'):.1f} years"),
+    ("fuel_oil_z5", ("FINDINGS.md",),
+     lambda r: f"{g(r, 'payback_by_displaced_fuel', 'fuel_oil', 'median_payback_yr_by_zone', '5'):.1f} years"),
+    ("fuel_resistance_z5", ("FINDINGS.md",),
+     lambda r: f"{g(r, 'payback_by_displaced_fuel', 'electric_resistance', 'median_payback_yr_by_zone', '5'):.1f} years"),
+    ("lbnl_rep_operational", ("FINDINGS.md",),
+     lambda r: pct(g(r, "lbnl_headline_replication", "operational_share_of_capacity"), 1)),
+    ("lbnl_rep_withdrawn", ("FINDINGS.md",),
+     lambda r: pct(g(r, "lbnl_headline_replication", "withdrawn_share_of_capacity"), 1)),
+    ("lbnl_rep_active", ("FINDINGS.md",),
+     lambda r: pct(g(r, "lbnl_headline_replication", "active_share_of_capacity"), 1)),
+    ("h1_mech_unmanaged", ("FINDINGS.md", "FALSIFICATION.md"),
+     lambda r: pct(g(r, "h1_mechanism_ev_energy_in_heat_pump_peak_hours", "median_share_unmanaged"), 1)),
+    ("h1_mech_managed", ("FINDINGS.md", "FALSIFICATION.md"),
+     lambda r: pct(g(r, "h1_mechanism_ev_energy_in_heat_pump_peak_hours", "median_share_managed"), 1)),
+    ("h1_mech_overnight", ("FINDINGS.md",),
+     lambda r: (f"{pct(g(r, 'h1_mechanism_ev_energy_in_heat_pump_peak_hours', 'share_hp_binding_overnight_unmanaged'))} to "
+                f"{pct(g(r, 'h1_mechanism_ev_energy_in_heat_pump_peak_hours', 'share_hp_binding_overnight_managed'))}")),
+    ("h2_convention_range", ("FINDINGS.md", "FALSIFICATION.md"),
+     lambda r: "{:.2f} to {:.2f} log points".format(
+         min(v["coef"] for v in g(r, "h2_by_balancing_convention").values()),
+         max(v["coef"] for v in g(r, "h2_by_balancing_convention").values()))),
+    ("h2_nongen", ("FINDINGS.md",),
+     lambda r: "{:.2f} (95% CI {:.2f} to {:.2f})".format(
+         *(g(r, "h2_by_bus_type", "counterparty", "at_buses_without_generation", k)
+           for k in ("coef", "ci_low", "ci_high")))),
+    ("h2_genbus", ("FINDINGS.md",),
+     lambda r: "{:.2f} (95% CI {:.2f} to {:.2f})".format(
+         *(g(r, "h2_by_bus_type", "counterparty", "at_generation_buses", k)
+           for k in ("coef", "ci_low", "ci_high")))),
+    ("h2_headroom_range", ("FINDINGS.md",),
+     lambda r: "{:.2f} to {:.2f}".format(
+         min(c["coef"] for h in g(r, "h2_by_rating_headroom").values() for c in h.values()),
+         max(c["coef"] for h in g(r, "h2_by_rating_headroom").values() for c in h.values()))),
+    ("v1_peak_below", ("FINDINGS.md",),
+     lambda r: pct(g(r, "population_vs_published_feeder_benchmarks", "peak_mw", "share_below"))),
+    ("v1_xfmr_cust_inside", ("FINDINGS.md",),
+     lambda r: pct(g(r, "population_vs_published_feeder_benchmarks",
+                     "customers_per_service_transformer", "share_inside_published_range"))),
+    ("v1_trunk_above", ("FINDINGS.md",),
+     lambda r: pct(g(r, "population_vs_published_feeder_benchmarks",
+                     "first_trunk_section_ampacity_a", "share_above"))),
+    ("rb_trunk400_dc", ("FINDINGS.md", "FALSIFICATION.md"),
+     lambda r: f"{g(r, 'robustness_by_variant', 'trunk_limit_400a', 'dc_median_mw'):.1f} MW"),
+    # real-feeder check (track V.2)
+    ("v2_over", ("README.md", "FINDINGS.md", "FALSIFICATION.md"),
+     lambda r: (f"{v2_summary(r)['circuits_over_a_limit_before_any_ev']} of "
+                f"{v2_summary(r)['circuits_total']}")),
+    ("v2_screen", ("FINDINGS.md", "FALSIFICATION.md"),
+     lambda r: ("none" if v2_summary(r)["circuits_passing_population_screen"] == 0
+                else f"{v2_summary(r)['circuits_passing_population_screen']} of "
+                     f"{v2_summary(r)['circuits_total']}")
+     + " would pass the population's screen"),
+    ("v2_over_parts", ("FINDINGS.md",), v2_over_parts),
+    ("v2_j1_first", ("FINDINGS.md", "FALSIFICATION.md"), v2_j1_first),
+    ("v2_j1_first_readme", ("README.md",),
+     lambda r: f"comes at {v2_ev(r, 'EPRI J1')['first_unmanaged']['median']:.1f}% adoption"),
+    ("v2_j1_maxarea", ("FINDINGS.md",),
+     lambda r: (f"most loaded service area is at "
+                f"{pct(g(r, 'real_feeder_before_any_ev', 'EPRI J1', 'max_service_area_loading'), 1)}"
+                f" of nameplate")),
+    ("v2_first_row", ("README.md",),
+     lambda r: (f"| {v2_ev(r, 'EPRI J1')['first_unmanaged']['median']:.1f}% vs "
+                f"{v2_z4(r, 'first_unmanaged', 'median'):.1f}% |")),
+    ("v2_z4_first", ("FINDINGS.md", "FALSIFICATION.md"),
+     lambda r: f"synthetic zone 4 median of {v2_z4(r, 'first_unmanaged', 'median'):.1f}%"),
+    ("v2_share_row", ("README.md",),
+     lambda r: (f"| {min(v2_tested_shares(r).values()):.1f}% to "
+                f"{max(v2_tested_shares(r).values()):.1f}% vs "
+                f"{v2_z4(r, 'share_unmanaged', 'median'):.1f}% |")),
+    ("v2_share_range", ("README.md",),
+     lambda r: (f"{min(v2_tested_shares(r).values()):.1f}% to "
+                f"{max(v2_tested_shares(r).values()):.1f}% against a synthetic median of "
+                f"{v2_z4(r, 'share_unmanaged', 'median'):.1f}%")),
+    ("v2_z4_share", ("FINDINGS.md",),
+     lambda r: f"synthetic zone 4 median of {v2_z4(r, 'share_unmanaged', 'median'):.1f}%"),
+    ("v2_iqr", ("FINDINGS.md", "FALSIFICATION.md"),
+     lambda r: (f"interquartile range of {v2_z4(r, 'share_unmanaged', 'p25'):.1f}% to "
+                f"{v2_z4(r, 'share_unmanaged', 'p75'):.0f}%")),
+    ("v2_inside", ("README.md", "FALSIFICATION.md"),
+     lambda r: WORDS[sum(1 for v in g(r, "real_vs_synthetic_ev_saturation", "real").values()
+                         if v["inside_synthetic_zone4_iqr"])]
+     + " of them inside the synthetic interquartile range"),
+    ("v2_levels", ("FINDINGS.md",),
+     lambda r: "J1 at {:.1f}% and Ckt24 at {:.1f}%".format(
+         *(v2_tested_shares(r)[k] for k in ("EPRI J1", "EPRI Ckt24")))),
+    ("v2_levels_m1", ("FINDINGS.md",),
+     lambda r: f"M1 at {v2_tested_shares(r)['EPRI M1']:.1f}% below it"),
+    ("v2_levels_low", ("FINDINGS.md",),
+     lambda r: "Ckt5 and IEEE 8500 at {:.1f}% and {:.1f}%".format(
+         *(v2_tested_shares(r)[k] for k in ("EPRI Ckt5", "IEEE 8500-node")))),
+    ("v2_dir_timer_readme", ("README.md",),
+     lambda r: (f"timer direction holds on {v2_summary(r)['timer_below_unmanaged']} of "
+                f"{v2_summary(r)['circuits_with_ev_test']}")),
+    ("v2_dir_stag_readme", ("README.md",),
+     lambda r: (f"staggering direction on {v2_summary(r)['staggered_above_timer']} of "
+                f"{v2_summary(r)['circuits_with_ev_test']}")),
+    ("v2_dir_timer", ("FINDINGS.md", "FALSIFICATION.md"),
+     lambda r: (f"on {v2_summary(r)['timer_below_unmanaged']} of "
+                f"{v2_summary(r)['circuits_with_ev_test']} circuits, against "
+                f"{pct(v2_z4(r, 'share_of_feeders_timer_below_unmanaged'))} of synthetic "
+                f"zone 4 feeders")),
+    ("v2_dir_stag", ("FINDINGS.md", "FALSIFICATION.md"),
+     lambda r: (f"on {v2_summary(r)['staggered_above_timer']} of "
+                f"{v2_summary(r)['circuits_with_ev_test']}, against "
+                f"{pct(v2_z4(r, 'share_of_feeders_staggered_above_timer'))}")),
+    ("v2_kva", ("FINDINGS.md",),
+     lambda r: "{} of the {} whose models carry a customer count have more installed service "
+               "transformer kVA per customer than any synthetic feeder".format(
+         WORDS[sum(1 for v in g(r, "real_feeder_structure").values()
+                   if (v["percentile_in_population"]["installed_service_kva_per_customer"]
+                       or 0) >= 100.0)],
+         WORDS[sum(1 for v in g(r, "real_feeder_structure").values()
+                   if v["installed_service_kva_per_customer"] is not None)])),
+    ("v2_peak_pct", ("FINDINGS.md",),
+     lambda r: "{:.0f}th to {:.0f}th percentile".format(
+         min(v["percentile_in_population"]["customer_peak_mw"]
+             for v in g(r, "real_feeder_structure").values()),
+         max(v["percentile_in_population"]["customer_peak_mw"]
+             for v in g(r, "real_feeder_structure").values()))),
+    ("v2_j1_span", ("FALSIFICATION.md",),
+     lambda r: "{:.1f}% to {:.1f}%".format(v2_ev(r, "EPRI J1")["share_unmanaged"]["min"],
+                                          v2_ev(r, "EPRI J1")["share_unmanaged"]["max"])),
+    ("v2_held", ("FALSIFICATION.md",),
+     lambda r: "{} of {:,} power flows".format(
+         sum(v["snapshots_with_controls_held"] for v in g(r, "real_feeder_ev_saturation").values()),
+         sum(v["snapshots"] for v in g(r, "real_feeder_ev_saturation").values()))),
+    ("v2_8500_unrated", ("FALSIFICATION.md",),
+     lambda r: pct(g(r, "real_feeder_before_any_ev", "IEEE 8500-node",
+                     "max_unrated_line_loading_at_400a"), 1)),
+    ("v1_kva_low", ("FALSIFICATION.md",),
+     lambda r: "{:.1f} kVA per customer".format(g(
+         r, "population_vs_published_feeder_benchmarks", "installed_kva_per_customer",
+         "published_range")[0])),
+    ("v2_stub", ("FALSIFICATION.md",),
+     lambda r: "no longer than {:g} length units".format(max(
+         v["longest_unitless_line_in_file_units"] for k, v in g(r, "real_feeder_structure").items()
+         if k not in ("EPRI M1", "EPRI Ckt24")))),
+    ("v2_ckt24_tie", ("FALSIFICATION.md",),
+     lambda r: "Ckt24's {:g}-unit tie".format(
+         g(r, "real_feeder_structure", "EPRI Ckt24", "longest_unitless_line_in_file_units"))),
     # falsification record
     ("fx_tau_envelope", ("FALSIFICATION.md",),
      lambda r: f"Kendall tau {g(r, 'zone_ranking_stability', 'leaky_envelope', 'kendall_tau'):.2f}"),
@@ -219,6 +462,8 @@ FIGURES = [
      lambda r: f"| {g(r, 'robustness_by_variant', 'base', 'ev_unmanaged_median'):.1f}% |"),
     ("rb_ev_span", ("FALSIFICATION.md",),
      lambda r: "{:.1f}% to {:.1f}%".format(*g(r, "robustness_level_spans", "ev_unmanaged_median"))),
+    ("rb_base_tou", ("FALSIFICATION.md",),
+     lambda r: f"| {g(r, 'robustness_by_variant', 'base', 'ev_timer_median'):.1f}% |"),
     ("rb_tou_span", ("FALSIFICATION.md",),
      lambda r: "{:.1f}% to {:.1f}%".format(*g(r, "robustness_level_spans", "ev_timer_median"))),
     ("rb_base_dc", ("FALSIFICATION.md",),
@@ -243,15 +488,22 @@ FIGURES = [
 LABELS = [
     ("dc_hosting_capacity_mw", "modeled"),
     ("ev_saturation_median_by_strategy", "modeled"),
-    ("breakeven_elec_price_by_zone", "modeled"),
-    ("generation_completion_probability", "measured"),
+    ("staggered_vs_single_boundary_tou", "modeled"),
+    ("real_feeder_before_any_ev", "modeled"),
+    ("real_feeder_ev_saturation", "modeled"),
+    ("real_vs_synthetic_ev_saturation", "modeled"),
     ("h1_spillover_to_point_load_headroom", "modeled"),
     ("h2_panel_regression", "modeled"),
-    ("staggered_vs_single_boundary_tou", "modeled"),
+    ("breakeven_elec_price_by_zone", "modeled"),
+    ("generation_completion_probability", "measured"),
     ("lbnl_project_type_counts", "measured"),
 ]
 
 REQUIRED = {
+    "LITERATURE.md": [
+        "absence is not proof", "Not yet searched", "Jones, Vining, Lave",
+        "Kauschke et al. (2025)", "Wilson, Munankarmi", "IEEE C57.91",
+    ],
     "README.md": [
         "independent personal project",
         "not affiliated with, sponsored by, endorsed by, or produced on behalf of "
@@ -262,15 +514,27 @@ REQUIRED = {
         "arXiv 2510.11476", "arXiv 2604.05376", "arXiv 2609.03030",
         "steady-state", "synthetic feeder population",
         "no git credentials", "secondary outcome", "primary one (heat pump capacity)",
+        "Jones et al. (2022)", "Kauschke et al. (2025)", "Wilson et al. (2024)",
+        "IEEE C57.91", "sensitivity bound", "against natural gas",
+        "not for the reason the pre-registration gave",
+        "first-violation levels describe the synthetic population",
+        "optimistic next to the public circuits",
     ],
     "FINDINGS.md": [
         "Edmunds et al. (2021)", "Damianakis et al. (2023)",
         "Scope conditions", "steady-state", "not a population-weighted national average",
         "identity", "BLOCKED", "nameplate", "pre-registered primary outcome",
-        "secondary outcome",
+        "secondary outcome", "Jones et al. (2022)", "Kauschke et al. (2025)",
+        "Wilson et al. (2024)", "IEEE C57.91", "sensitivity bound", "against natural gas",
+        "the pre-registered explanation was wrong", "post-hoc", "by design",
+        "a property of the synthetic population",
+        "Seven public circuits are not a sample of US feeders",
+        "less reliably than on the synthetic population",
     ],
     "FALSIFICATION.md": [
         "Rescoped in place", "nameplate-limit number", "Errors caught before publication",
+        "the pre-registered mechanism did not", "does not transfer",
+        "the synthetic levels are optimistic",
     ],
 }
 
@@ -282,10 +546,12 @@ FORBIDDEN = [
 
 
 def check(readme: Path | None = None, findings: Path | None = None,
-          results: dict | None = None, falsification: Path | None = None) -> list[str]:
+          results: dict | None = None, falsification: Path | None = None,
+          literature: Path | None = None) -> list[str]:
     docs = {"README.md": readme or ROOT / "README.md",
             "FINDINGS.md": findings or ROOT / "FINDINGS.md",
-            "FALSIFICATION.md": falsification or ROOT / "FALSIFICATION.md"}
+            "FALSIFICATION.md": falsification or ROOT / "FALSIFICATION.md",
+            "LITERATURE.md": literature or ROOT / "LITERATURE.md"}
     raw = {k: Path(v).read_text() for k, v in docs.items()}
     text = {k: norm(v) for k, v in raw.items()}
     res = results if results is not None else load_results()
@@ -300,6 +566,13 @@ def check(readme: Path | None = None, findings: Path | None = None,
         for d in where:
             if norm(want) not in text[d]:
                 errors.append(f"[figure] {cid}: '{want}' not found in {d}")
+
+    try:
+        for row in v2_table_rows(res):
+            if norm(row) not in text["FALSIFICATION.md"]:
+                errors.append(f"[figure] v2_table: row not found in FALSIFICATION.md: {row}")
+    except (KeyError, TypeError, IndexError) as exc:
+        errors.append(f"[figure] v2_table: cannot recompute from results ({exc!r})")
 
     for name, label in LABELS:
         if name not in res:

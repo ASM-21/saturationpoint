@@ -1,0 +1,132 @@
+{
+  "population_peak_vs_trunk_planning_limits": {
+    "blocker": "",
+    "inputs": {
+      "kv": 12.47,
+      "power_factor_assumed": 0.98
+    },
+    "name": "population_peak_vs_trunk_planning_limits",
+    "provenance": "modeled",
+    "scope": "",
+    "track": "V.1",
+    "units": "share of feeders",
+    "value": {
+      "median_peak_amps_at_head": 188.1,
+      "share_of_feeders_whose_peak_exceeds_400a": 0.0,
+      "share_of_feeders_whose_peak_exceeds_600a": 0.0
+    },
+    "what": "How many feeders' existing peak current at the substation already exceeds the 400 A normal and 600 A emergency planning limits utilities typically apply to a 12.47 kV main trunk. The population's trunks are sized by conductor rating (530-900 A at the head), not by those planning limits; the robustness sweep re-runs every headline with the limits imposed."
+  },
+  "population_vs_published_feeder_benchmarks": {
+    "blocker": "",
+    "inputs": {
+      "n_feeders": 300
+    },
+    "name": "population_vs_published_feeder_benchmarks",
+    "provenance": "modeled",
+    "scope": "Benchmarks are summary ranges, not distributions. Derived benchmarks are less reliable than published ones and are flagged.",
+    "track": "V.1",
+    "units": "mixed",
+    "value": {
+      "customers_per_feeder": {
+        "derived_benchmark": false,
+        "population_max": 2390.0,
+        "population_median": 1290.5,
+        "population_min": 401.0,
+        "published_range": [
+          94.0,
+          2607.0
+        ],
+        "share_above": 0.0,
+        "share_below": 0.0,
+        "share_inside_published_range": 1.0,
+        "source": "typical range across 9,734 utility feeders, Palmintier et al. 2021, Electric Power Systems Research 190:106665 (SMART-DS)"
+      },
+      "customers_per_service_transformer": {
+        "derived_benchmark": true,
+        "population_max": 9.774,
+        "population_median": 6.832,
+        "population_min": 3.795,
+        "published_range": [
+          5.2,
+          7.7
+        ],
+        "share_above": 0.3933,
+        "share_below": 0.2567,
+        "share_inside_published_range": 0.35,
+        "source": "regional means derived from published totals, Palmintier et al. 2021, Electric Power Systems Research 190:106665 (SMART-DS); includes commercial customers"
+      },
+      "first_trunk_section_ampacity_a": {
+        "derived_benchmark": false,
+        "population_max": 900.0,
+        "population_median": 670.0,
+        "population_min": 530.0,
+        "published_range": [
+          400.0,
+          600.0
+        ],
+        "share_above": 0.74,
+        "share_below": 0.0,
+        "share_inside_published_range": 0.26,
+        "source": "main feeder planned for 400 A normal and 600 A emergency, Short, Electric Power Distribution Handbook"
+      },
+      "installed_kva_per_customer": {
+        "derived_benchmark": true,
+        "population_max": 10.888,
+        "population_median": 7.488,
+        "population_min": 4.381,
+        "published_range": [
+          3.4,
+          11.8
+        ],
+        "share_above": 0.0,
+        "share_below": 0.0,
+        "share_inside_published_range": 1.0,
+        "source": "EPRI Ckt7 to Ckt5, derived, Postigo Marcos et al. 2017, Energies 10(11):1896"
+      },
+      "peak_mw": {
+        "derived_benchmark": false,
+        "population_max": 7.828,
+        "population_median": 3.982,
+        "population_min": 1.09,
+        "published_range": [
+          4.181,
+          13.793
+        ],
+        "share_above": 0.0,
+        "share_below": 0.5433,
+        "share_inside_published_range": 0.4567,
+        "source": "typical total real load per feeder, Palmintier et al. 2021, Electric Power Systems Research 190:106665 (SMART-DS)"
+      },
+      "peak_mw_vs_pnnl_1247kv": {
+        "derived_benchmark": false,
+        "population_max": 7.828,
+        "population_median": 3.982,
+        "population_min": 1.09,
+        "published_range": [
+          1.4,
+          9.4
+        ],
+        "share_above": 0.0,
+        "share_below": 0.01,
+        "share_inside_published_range": 0.99,
+        "source": "PNNL taxonomy 12.47 kV-class feeders, via Postigo Marcos et al. 2017, Energies 10(11):1896"
+      },
+      "trunk_length_km": {
+        "derived_benchmark": false,
+        "population_max": 17.881,
+        "population_median": 8.097,
+        "population_min": 2.071,
+        "published_range": [
+          0.0,
+          33.5
+        ],
+        "share_above": 0.0,
+        "share_below": 0.0,
+        "share_inside_published_range": 1.0,
+        "source": "typical three-phase MV length, 0 to 20.84 mi, Palmintier et al. 2021, Electric Power Systems Research 190:106665 (SMART-DS)"
+      }
+    },
+    "what": "Each population parameter's spread against the published range for real or utility-validated US feeders, with the share of the 300 feeders inside it."
+  }
+}

@@ -3,9 +3,13 @@
 Positioning (see LITERATURE.md): the EV-alone and EV+heat-pump hosting-capacity questions
 are an established literature, not a gap. Edmunds et al. (2021, Applied Energy) and
 Damianakis et al. (2023, Applied Energy) already run these load types on real LV networks
-and already show optimized charging raising combined hosting capacity. This chapter is a
-methods transfer to a US synthetic feeder *population* with US charging data and US TOU
-structures, and it exists to feed chapter 4, not to claim a new finding.
+and already show optimized charging raising combined hosting capacity. The TOU timer peak
+(1.1, 1.2, 1.8) is also published: Jones et al. (2022, Energy Reports) find peaks up to 20%
+higher when charging starts at the off-peak boundary on 10 US feeders, and 5% lower with
+randomized starts; Powell et al. (2022) and Bailey et al. (2024) show the same effect at
+scale and in the field. This chapter is a methods transfer to a US synthetic feeder
+*population* with US charging data, and it exists to feed chapter 4, not to claim a new
+finding.
 
 Tracks
 1.1 saturation penetration by charging strategy and feeder type
@@ -16,6 +20,8 @@ Tracks
 1.6 charger power mix sensitivity
 1.7 cross-validation against an independent 1-minute discrete-event simulator
 1.8 falsification: the rebound peak under heterogeneous driver response
+1.9 how long a randomized start delay must be to remove the timer peak, at 1-minute
+    resolution, against the 600-second default in the UK Smart Charge Points Regulations
 """
 
 from __future__ import annotations
@@ -307,5 +313,90 @@ def track_1_8(limit=None) -> list[Result]:
         Result("1.8", "rebound_peak_share_worse", share_worse, "share of feeders", MODELED,
                "Share of feeders where the TOU timer still produces a higher peak than "
                "unmanaged charging under each heterogeneity assumption."),
+    ]
+    return out, df
+
+
+def track_1_9(limit=None, pen: float = 40.0, delays_s=(0, 600, 1800, 3600, 10800)):
+    """How long a randomized start delay has to be before the timer peak goes away.
+
+    Added after the literature review. The UK Electric Vehicles (Smart Charge Points)
+    Regulations 2021 make a random delay of up to 600 s the default for home charge points.
+    That default is sized for the synchronized switch-on ramp at a tariff boundary. This
+    track asks a different question: whether a delay of that length also removes the
+    distribution-level plateau that forms when every timed vehicle then charges for hours
+    at once. It runs at 1-minute resolution in the independent discrete-event simulator
+    (xval/ev_des.py), because an hourly model cannot represent a 10-minute delay at all.
+    """
+    import pandas as pd
+
+    from .xval.ev_des import simulate_day
+
+    p = EVParams()
+    rows = []
+    for spec, st in _states(limit):
+        rng = np.random.default_rng(spec.seed)
+        fleet = evs.sample_fleet(len(st.lay.homes), rng, p)
+        mask = st.lay.rank_ev < pen / 100.0
+        base = feeder_base_kw(st)
+        runs = {"unmanaged": [], **{d: [] for d in delays_s}}     # feeder total, per day
+        ev_only = {d: [] for d in delays_s}                         # EV charging alone
+        for day in (0, 1):
+            sel = mask & fleet.plugged[:, day]
+            arr = fleet.arrival_h[sel, day]
+            en = fleet.energy_kwh[sel, day]
+            pw = fleet.power_kw[sel]
+            base_min = np.repeat(base[day * 24:(day + 1) * 24], 60)
+            runs["unmanaged"].append(base_min + simulate_day(arr, en, pw, "unmanaged"))
+            for d in delays_s:
+                strat = "tou_timer" if d == 0 else "tou_random"
+                ev = simulate_day(arr, en, pw, strat, tou_start_h=p.tou_start_h,
+                                  spread_h=d / 3600.0, seed=spec.seed)
+                ev_only[d].append(ev)
+                runs[d].append(base_min + ev)
+        peak_un = float(np.concatenate(runs["unmanaged"]).max())
+
+        def ramp(prof_days):
+            # the base load is an hourly step, so ramps are measured on EV charging alone
+            return max(float(np.max(np.diff(x))) for x in prof_days)
+
+        ramp0 = max(ramp(ev_only[delays_s[0]]), 1e-9)
+        rows.append({"fid": spec.fid,
+                     **{f"delay_{d}s": float(np.concatenate(runs[d]).max()) / peak_un
+                        for d in delays_s},
+                     **{f"ramp_{d}s": ramp(ev_only[d]) / ramp0 for d in delays_s}})
+    df = pd.DataFrame(rows)
+    cols = [c for c in df.columns if c.startswith("delay_")]
+    ramp_med = {c.replace("ramp_", "delay_"): round(float(df[c].median()), 4)
+                for c in df.columns if c.startswith("ramp_")}
+    med = {c: round(float(df[c].median()), 4) for c in cols}
+    worse = {c: round(float((df[c] > 1.0).mean()), 4) for c in cols}
+    parity = next((d for d in delays_s if med[f"delay_{d}s"] <= 1.0), None)
+    out = [
+        Result("1.9", "randomized_delay_peak_ratio", med, "peak / unmanaged peak", MODELED,
+               "Median feeder peak, at 1-minute resolution, under a TOU timer with a uniformly "
+               "random start delay of up to N seconds, divided by the unmanaged peak on the "
+               "same feeder with the same vehicles. 600 s is the UK Smart Charge Points "
+               "default delay.",
+               scope=f"{pen:.0f}% EV adoption, both design days, every driver obeys the "
+                     "timer. A delay spreads the switch-on ramp; it can only lower the "
+                     "plateau if it is comparable to the length of a charging session.",
+               inputs={"penetration_pct": pen, "delays_s": list(delays_s),
+                       "n_feeders": int(len(df))}),
+        Result("1.9", "randomized_delay_ramp_ratio", ramp_med,
+               "max 1-minute ramp / no-delay ramp", MODELED,
+               "Median largest one-minute increase in aggregate EV charging load under each "
+               "maximum delay, divided by the same quantity with no delay. This is what a "
+               "short random delay is designed to cut: the synchronized switch-on step at "
+               "the tariff boundary.",
+               scope="Measured on the same simulated vehicles as the peak ratio above.",
+               inputs={"penetration_pct": pen}),
+        Result("1.9", "randomized_delay_share_worse", worse, "share of feeders", MODELED,
+               "Share of feeders where the delayed timer still peaks above unmanaged "
+               "charging, by maximum delay."),
+        Result("1.9", "randomized_delay_needed_for_parity", parity, "seconds", MODELED,
+               "Shortest tested maximum delay at which the median feeder peak falls to or "
+               "below the unmanaged peak. null means none of the tested delays got there.",
+               inputs={"delays_tested_s": list(delays_s)}),
     ]
     return out, df

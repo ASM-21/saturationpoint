@@ -9,7 +9,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: install
-        run: pip install -e ".[dev]"
+        run: pip install -e ".[dev,validation]"
       - name: tests
         run: pytest -q
       - name: claims guard

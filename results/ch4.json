@@ -131,6 +131,27 @@
     "value": 1.0044775541467317,
     "what": "Winter-day EV charging energy divided by summer-day energy on the same feeder. The seasonal ratio itself is measured from ACN-Data month-to-month session energy; what is modeled here is how it lands on a feeder."
   },
+  "h1_mechanism_ev_energy_in_heat_pump_peak_hours": {
+    "blocker": "",
+    "inputs": {
+      "ev_penetration_pct": 20.0,
+      "peak_hours_counted": 6
+    },
+    "name": "h1_mechanism_ev_energy_in_heat_pump_peak_hours",
+    "provenance": "modeled",
+    "scope": "Post-hoc diagnostic, not pre-registered. The coordinator is blind to heat pump load by construction, so this measures what a heat-pump-blind schedule does, not what a coordinated one would.",
+    "track": "4.3",
+    "units": "share",
+    "value": {
+      "median_share_managed": 0.3847,
+      "median_share_unmanaged": 0.104,
+      "modal_heat_pump_peak_hour": 23,
+      "share_hp_binding_overnight_managed": 0.63,
+      "share_hp_binding_overnight_unmanaged": 0.0333,
+      "share_of_feeders_managed_higher": 0.65
+    },
+    "what": "Share of winter-design-day EV charging energy that lands in the six hours of highest aggregate heat pump load, unmanaged versus valley-filled, and the share of feeders whose heat pump limit binds overnight (00:00-06:59) under each. A higher share under valley filling means the coordinator moves EV energy into the hours heat pumps need, which would explain H1's null primary outcome."
+  },
   "h1_spillover_to_heat_pump_capacity": {
     "blocker": "",
     "inputs": {

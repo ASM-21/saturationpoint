@@ -224,6 +224,99 @@
     },
     "what": "How well each station descriptor predicts heat pump saturation across feeders. Climate zone is an HDD construct; the grid binds on the coldest hours, so the 99% design temperature is the better screen."
   },
+  "payback_by_displaced_fuel": {
+    "blocker": "",
+    "inputs": {
+      "elec_usd_kwh": 0.165,
+      "fuels": {
+        "electric_resistance": {
+          "eff": 1.0,
+          "kwh_per_unit": 1.0,
+          "price": null,
+          "unit": "kWh"
+        },
+        "fuel_oil": {
+          "eff": 0.85,
+          "kwh_per_unit": 40.6,
+          "price": 3.7,
+          "unit": "gal"
+        },
+        "natural_gas": {
+          "eff": 0.92,
+          "kwh_per_unit": 29.3,
+          "price": 1.45,
+          "unit": "therm"
+        },
+        "propane": {
+          "eff": 0.92,
+          "kwh_per_unit": 26.8,
+          "price": 2.6,
+          "unit": "gal"
+        }
+      },
+      "incremental_usd": 4500.0
+    },
+    "name": "payback_by_displaced_fuel",
+    "provenance": "modeled",
+    "scope": "Fuel prices are assumed US residential averages and regional prices move every number. One incremental cost is used for every fuel for comparability; real incremental costs differ by home (an oil boiler or a ductless resistance home is not a furnace-plus-AC swap).",
+    "track": "2.9",
+    "units": "years",
+    "value": {
+      "electric_resistance": {
+        "median_annual_savings_usd": 1374.0,
+        "median_payback_yr_by_zone": {
+          "1": 14.9,
+          "2": 4.8,
+          "3": 3.6,
+          "4": 3.1,
+          "5": 2.3,
+          "6": 1.9,
+          "7": 1.6
+        },
+        "share_of_stations_never_paying_back": 0.0
+      },
+      "fuel_oil": {
+        "median_annual_savings_usd": 691.0,
+        "median_payback_yr_by_zone": {
+          "1": 16.0,
+          "2": 8.4,
+          "3": 7.3,
+          "4": 6.4,
+          "5": 5.3,
+          "6": 4.4,
+          "7": 4.4
+        },
+        "share_of_stations_never_paying_back": 0.0
+      },
+      "natural_gas": {
+        "median_annual_savings_usd": 44.0,
+        "median_payback_yr_by_zone": {
+          "1": 17.2,
+          "2": 23.9,
+          "3": 73.0,
+          "4": null,
+          "5": null,
+          "6": null,
+          "7": null
+        },
+        "share_of_stations_never_paying_back": 0.421
+      },
+      "propane": {
+        "median_annual_savings_usd": 670.0,
+        "median_payback_yr_by_zone": {
+          "1": 16.0,
+          "2": 8.6,
+          "3": 7.5,
+          "4": 6.6,
+          "5": 5.5,
+          "6": 4.5,
+          "7": 4.7
+        },
+        "share_of_stations_never_paying_back": 0.0
+      }
+    },
+    "what": "Simple payback of a heat pump against each heating fuel it can displace, by climate zone, with the same incremental cost, home and TMY3 hours as track 2.1. null means it never pays back on operating cost at these prices."
+  },
   "payback_by_incentive_regime": {
     "blocker": "",
     "inputs": {
@@ -257,7 +350,7 @@
         "share_never_pays_back": 0.42105263157894735
       }
     },
-    "what": "Median payback across stations under each federal incentive regime. Section 25C was repealed for property placed in service after 31 Dec 2025 by the One Big Beautiful Bill Act (P.L. 119-21, July 2025), so the 2026 regime is the same as the pre-IRA one for most households; HEEHRA point-of-sale rebates continue where a state has stood them up."
+    "what": "Median payback across stations under each federal incentive regime. Section 25C was repealed for property placed in service after 31 Dec 2025 by the One Big Beautiful Bill Act (P.L. 119-21, July 2025), so the 2026 regime is the same as the pre-IRA one for most households; HEEHRA point-of-sale rebates continue where a state has stood them up (reported by secondary sources in 2026, not checked against a DOE primary source)."
   },
   "payback_never_stations": {
     "blocker": "",
@@ -317,7 +410,7 @@
       "6": Infinity,
       "7": Infinity
     },
-    "what": "Simple payback on the incremental cost of a heat pump over a like-for-like furnace+AC replacement, by climate zone, on real TMY3 hours."
+    "what": "Simple payback on the incremental cost of a heat pump over a like-for-like gas furnace+AC replacement, by climate zone, on real TMY3 hours. Against natural gas only; track 2.9 covers propane, fuel oil and resistance heat."
   },
   "realized_vs_rated_cop_by_zone": {
     "blocker": "",
