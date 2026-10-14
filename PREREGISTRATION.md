@@ -83,3 +83,35 @@ H1. The primary outcome was null at the median. The second literature review pro
 mechanism (valley filling moves EV energy into the overnight hours when heat pump load
 peaks), and a post-hoc diagnostic in track 4.3 tests it. FINDINGS.md claim 6 reports it.
 It explains the null; it does not change the pre-registered result.
+
+## Addendum 2, 14 October 2026 (written before track 4.8's code existed)
+
+Nothing above has been edited. Claim 6 explains H1's null primary outcome after the fact:
+the feeder-level coordinator never sees heat pump load, so it moves EV energy into the
+overnight hours when heat pumps peak. Track 4.8 turns that explanation into a test, and the
+test is fixed here, in its own commit, before the code for it was written.
+
+Design. The same 300 feeders, 20% EV penetration, vehicles and adoption order as track 4.3.
+Four schedules: unmanaged (U); the blind feeder-level valley fill of 4.3 (B); a
+heat-pump-aware feeder-level valley fill (A), which fills the valleys of existing load plus
+the heat pumps present at the penetration being tested; and the same heat-pump-aware fill
+run per service transformer, each vehicle filling the valleys of its own transformer's load
+(T). The primary outcome, test, alpha and minimum detectable effect are H1's.
+
+Predictions.
+- P1. Under A, a smaller share of feeders loses heat pump capacity relative to U than under
+  B (10% under B), and the share of winter-day EV energy in the six highest heat pump hours
+  falls below its unmanaged level (10.4%).
+- P2. Under A, the median paired change in heat pump capacity relative to U is positive and
+  the signed-rank test rejects at alpha 0.05.
+- P3. T gains heat pump capacity on at least as many feeders as A.
+
+How each outcome will be read. If P1 fails, claim 6's mechanism is not supported and claim
+6 is corrected. If P1 holds and P2 fails, coordinator blindness explains the feeders that
+lose capacity, the median null is explained by how little unmanaged charging overlaps the
+hours that bind heat pumps, and claim 6 says that. If P1 and P2 both hold, a coordinator
+that sees heat pump load reaches the pre-registered primary outcome, and claim 6 says so
+without changing H1's pre-registered result.
+
+Reported without a prediction: T's firm point-load headroom against B's, which prices
+coordinating per transformer instead of at the feeder head.
