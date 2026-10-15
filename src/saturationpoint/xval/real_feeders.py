@@ -700,6 +700,17 @@ def _circuit_job(job) -> tuple[dict, dict, dict | None]:
     bf = before_any_ev(f, base)
     if not st["ev_test"]:
         return st, bf, None
+    return st, bf, ev_tests(f, base, n_draws,
+                            lambda prof, ranks, crit: saturation(f, shape, base, prof,
+                                                                 ranks, crit))
+
+
+def ev_tests(f: RealFeeder, base, n_draws: int, sat_fn) -> dict:
+    """The V.2 strategy and criterion grid over `n_draws` independent draws.
+
+    `sat_fn(prof, ranks, criterion) -> (level, binding)` is the saturation search; V.3
+    passes its own for the native-load run, which uses the same grid.
+    """
     draws = {"first_unmanaged": [], "share_unmanaged": [], "share_tou_timer": [],
              "share_staggered": []}
     binding = {"first_unmanaged": [], "share_unmanaged": []}
@@ -708,7 +719,7 @@ def _circuit_job(job) -> tuple[dict, dict, dict | None]:
             prof, ranks = site_ev_profiles(f, d, strat)
             crits = ("first", "share") if strat == "unmanaged" else ("share",)
             for crit in crits:
-                sat, why = saturation(f, shape, base, prof, ranks, crit)
+                sat, why = sat_fn(prof, ranks, crit)
                 k = f"{crit}_{strat}"
                 draws[k].append(sat)
                 if k in binding:
@@ -728,7 +739,7 @@ def _circuit_job(job) -> tuple[dict, dict, dict | None]:
                                         < rec["share_unmanaged"]["median"])
     rec["staggered_above_timer"] = bool(rec["share_staggered"]["median"]
                                         > rec["share_tou_timer"]["median"])
-    return st, bf, rec
+    return rec
 
 
 def _figure(syn, z4, ev: dict) -> str:
@@ -736,7 +747,7 @@ def _figure(syn, z4, ev: dict) -> str:
     medians and min-max over the draws below, on one x axis."""
     from ..shared.figures import plt, save
 
-    fig, (top, bot) = plt.subplots(2, 1, figsize=(6, 4.6), sharex=True,
+    fig, (top, bot) = plt.subplots(2, 1, figsize=(6.4, 4.8), sharex=True,
                                    gridspec_kw={"height_ratios": [2.0, 1.4]})
     for df, label, color in ((syn, f"all synthetic feeders (n={len(syn)})", "0.7"),
                              (z4, f"synthetic zone 4 feeders (n={len(z4)})", "C0")):
@@ -744,7 +755,9 @@ def _figure(syn, z4, ev: dict) -> str:
         top.step(v, np.arange(1, len(v) + 1) / len(v), where="post", label=label,
                  color=color)
     top.set_ylabel("cumulative share\nof synthetic feeders")
-    top.set_title("EV saturation at >5% of service transformers overloaded, unmanaged")
+    top.set_title("Five public circuits vs the synthetic population\n"
+                  "EV saturation at >5% of service transformers overloaded, unmanaged",
+                  fontsize=9.5)
     top.legend(fontsize=7, loc="lower right")
     q25, q50, q75 = np.percentile(z4.share_unmanaged, [25, 50, 75])
     keys = sorted(ev, key=lambda k: ev[k]["share_unmanaged"]["median"])

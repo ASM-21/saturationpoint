@@ -18,3 +18,8 @@ summary statistics here are shared on that basis; nobody has yet obtained writte
 confirmation from the ACN-Data maintainers that redistributing them is acceptable. If
 you need to use them outside research, regenerate them from ACN-Data under your own
 agreement with its maintainers.
+
+Not here: the public feeder models tracks V.2 and V.3 run on (the EPRI test circuits, the
+IEEE 8500-node feeder and one NREL SMART-DS feeder) are fetched at pinned commits by
+`scripts/fetch_data.py --feeders --smartds` and never committed; NOTICE items 6 and 7 give
+their terms.

@@ -55,6 +55,95 @@
     },
     "what": "The unmanaged home-charging model measured the way two UK field trials report: after-diversity peak per vehicle as a share of the mean charger rating (Low Carbon London), and plug-in timing, plugged duration, charging duration and plug-ins per week (Electric Nation)."
   },
+  "ev_model_vs_us_field_data": {
+    "blocker": "",
+    "inputs": {
+      "n_vehicles": 2000,
+      "published": {
+        "charging_hours_mean": {
+          "source": "Schey, Scoffield & Smart, A First Look at the Impact of Electric Vehicle Charging on the Electric Grid in The EV Project, EVS26, 2012 (Q4 2011, 2,704 residential Level 2 EVSE serving Nissan LEAFs): average time drawing power per charging event",
+          "value": 2.2
+        },
+        "connected_hours_mean": {
+          "source": "Schey, Scoffield & Smart, A First Look at the Impact of Electric Vehicle Charging on the Electric Grid in The EV Project, EVS26, 2012 (Q4 2011, 2,704 residential Level 2 EVSE serving Nissan LEAFs): average time connected per charging event",
+          "value": 11.5
+        },
+        "peak_kw_per_evse_no_tou": {
+          "source": "Schey, Scoffield & Smart, A First Look at the Impact of Electric Vehicle Charging on the Electric Grid in The EV Project, EVS26, 2012 (Q4 2011, 2,704 residential Level 2 EVSE serving Nissan LEAFs): Nashville weekday peak median demand per EVSE",
+          "value": 0.65
+        },
+        "peak_kw_per_evse_tou": {
+          "source": "Schey, Scoffield & Smart, A First Look at the Impact of Electric Vehicle Charging on the Electric Grid in The EV Project, EVS26, 2012 (Q4 2011, 2,704 residential Level 2 EVSE serving Nissan LEAFs): San Francisco, PG&E EV TOU rate with off-peak from midnight, spike at 00:00 and peak at 01:00",
+          "value": 1.05
+        },
+        "session_kw": {
+          "source": "the 2011 LEAF's onboard charger rating, which caps every session",
+          "value": 3.3
+        },
+        "weekday_peak_hour_no_tou": {
+          "source": "Schey, Scoffield & Smart, A First Look at the Impact of Electric Vehicle Charging on the Electric Grid in The EV Project, EVS26, 2012 (Q4 2011, 2,704 residential Level 2 EVSE serving Nissan LEAFs): Nashville, no TOU rate, weekday demand peaks in the 20:00 hour",
+          "value": 20
+        }
+      },
+      "seed": 20261008
+    },
+    "name": "ev_model_vs_us_field_data",
+    "provenance": "modeled",
+    "scope": "The EV Project's no-TOU and TOU figures come from different cities (Nashville and San Francisco), and in San Francisco not every driver used a timer, so the TOU comparison bounds rather than matches. The model's durations are per day and the project's per event.",
+    "track": "V.1",
+    "units": "mixed",
+    "value": {
+      "field": {
+        "charging_hours_mean": 2.2,
+        "connected_hours_mean": 11.5,
+        "peak_share_of_session_kw_no_tou": 0.197,
+        "peak_share_of_session_kw_tou": 0.3182,
+        "weekday_peak_hour_no_tou": 20
+      },
+      "peak_hour_midnight_timer": {
+        "summer_day": 0,
+        "winter_day": 0
+      },
+      "peak_hour_unmanaged": {
+        "summer_day": 19,
+        "winter_day": 19
+      },
+      "peak_share_of_session_kw_midnight_timer": 0.5241,
+      "peak_share_of_session_kw_unmanaged": 0.205
+    },
+    "what": "The home-charging model next to the US EV Project's residential data: the hour unmanaged home charging peaks, the fleet's coincident peak as a share of session power with no TOU rate and with every vehicle on a midnight timer, and the connected and charging durations reported per event."
+  },
+  "hp_model_vs_field_cop": {
+    "blocker": "",
+    "inputs": {
+      "published": {
+        "+4.9C": {
+          "cop": 3.0,
+          "source": "Sager, Armstrong & Szadkowski, Cooling and Heating Season Performance Assessment of a Cold Climate Air Source Heat Pump at the Canadian Centre for Housing Technology, NRCan, 2013"
+        },
+        "-21.1C": {
+          "cop": 1.5,
+          "source": "Sager, Armstrong & Szadkowski, Cooling and Heating Season Performance Assessment of a Cold Climate Air Source Heat Pump at the Canadian Centre for Housing Technology, NRCan, 2013"
+        }
+      }
+    },
+    "name": "hp_model_vs_field_cop",
+    "provenance": "modeled",
+    "scope": "One unit of 2013 vintage in one test house; a point check of the curve, not of seasonal performance.",
+    "track": "V.1",
+    "units": "COP",
+    "value": {
+      "+4.9C": {
+        "measured_cop": 3.0,
+        "model_cop": 3.01
+      },
+      "-21.1C": {
+        "measured_cop": 1.5,
+        "model_cop": 1.77
+      }
+    },
+    "what": "The heat pump model's COP curve at the two outdoor temperatures a Canadian test-house study reported for a cold-climate air-source heat pump."
+  },
   "population_peak_vs_trunk_planning_limits": {
     "blocker": "",
     "inputs": {

@@ -66,7 +66,7 @@ PINS = [
     (("h1_spillover_to_heat_pump_capacity", "share_positive"), 0.35667, 0.001),
     (("h2_panel_regression", "coef"), 0.43306, 0.001),
     (("h2_panel_regression", "ci_low"), 0.26794, 0.001),
-    (("staggered_vs_single_boundary_tou", "median_saturation_staggered_pct"), 25.87890625, 0.01),
+    (("staggered_vs_single_boundary_tou", "median_saturation_staggered_pct"), 25.78125, 0.01),
     (("firm_headroom_gain_kw", "managed_charging"), 394.86, 0.5),
     (("cost_per_kw_firm_year", "tou_randomized_start"), 2.5, 0.05),
 ]

@@ -115,3 +115,22 @@ without changing H1's pre-registered result.
 
 Reported without a prediction: T's firm point-load headroom against B's, which prices
 coordinating per transformer instead of at the feeder head.
+
+## Outcome of addendum 2, 15 October 2026 (written after track 4.8 ran)
+
+Nothing above has been edited. Track 4.8 ran on all 300 feeders with the code committed
+after addendum 2, and each prediction was scored by the rule written there
+(`results/ch4.json`, result h1_aware_coordination_predictions).
+
+- P1 failed. Its first half held: under A, 8% of feeders lose heat pump capacity relative
+  to U, against 10% under B. Its second half did not: under A, 27.4% of winter-day EV
+  energy still falls in the six highest heat pump hours, above the unmanaged 10.4%.
+- P2 failed. The median paired change under A is +0.0 points, though the signed-rank test
+  rejects, as it did for B.
+- P3 held. T gains heat pump capacity on 57% of feeders and loses it on none; A gains on
+  36%.
+
+Under the reading rule above, claim 6's mechanism is not supported and claim 6 is
+corrected: FINDINGS.md now says the heat pump null is mostly about coordinating at the
+feeder head instead of at the service transformer, with the coordinator's blindness to
+heat pump load accounting for part of it. H1's pre-registered result is unchanged.

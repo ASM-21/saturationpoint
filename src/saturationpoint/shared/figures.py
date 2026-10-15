@@ -10,6 +10,11 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 from ..paths import FIGURES  # noqa: E402
 
+# The font is pinned to the DejaVu Sans that ships inside matplotlib, so a figure's bytes
+# depend on the matplotlib version and not on whichever system fonts a machine has (an
+# environment with another sans-serif installed drew the v1.1 figures in it).
+plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": ["DejaVu Sans"],
+                     "svg.fonttype": "path"})
 plt.rcParams.update({"figure.dpi": 130, "font.size": 9, "axes.grid": True,
                      "grid.alpha": 0.25, "axes.spines.top": False,
                      "axes.spines.right": False, "figure.autolayout": True})
@@ -74,5 +79,8 @@ def paired_scatter(x, y, title: str, xlabel: str, ylabel: str, name: str):
     ax.set_ylim(lim)
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
-    ax.set_title(title)
+    # wrapped to the narrow square axes: a single-line title ran past both edges once the
+    # font was pinned to DejaVu Sans (v1.2.0), which is wider than the font it replaced
+    import textwrap
+    ax.set_title(textwrap.fill(title, 45), fontsize=9)
     return save(fig, name)

@@ -410,3 +410,201 @@ def track_4_7(limit=None, budget_share: float = 0.25) -> tuple[list[Result], pd.
                inputs={"budget_share": budget_share, "n_feeders": int(len(df))}),
     ]
     return out, df
+
+
+def _aware_profile_fn(state: FeederState, params: EVParams, ev_pen: float, level: str):
+    """A coordinator that sees heat pump load, rebuilt at each heat pump penetration.
+
+    level "feeder": fill the valleys of existing feeder load plus the heat pumps present.
+    level "transformer": each vehicle fills the valleys of its own service transformer's
+    load (its homes, the heat pumps among them, and the vehicles already scheduled there).
+    The vehicles and adoption order are exactly 4.3's.
+    """
+    fleet = evs.sample_fleet(len(state.lay.homes), np.random.default_rng(state.spec.seed),
+                             params)
+    mask = state.lay.rank_ev < ev_pen / 100.0
+    sub = evs.Fleet(fleet.energy_kwh * mask[:, None], fleet.power_kw * mask,
+                    fleet.arrival_h, fleet.dwell_h, fleet.plugged & mask[:, None],
+                    fleet.responder)
+    gas = state.lay.homes.gas_heated
+    base_feeder = feeder_base_kw(state)
+    n_homes = len(state.lay.homes)
+    xf_of_home = np.searchsorted(state.lay.home_xfmr_start, np.arange(n_homes),
+                                 side="right") - 1
+    cache: dict[float, np.ndarray] = {}
+
+    def fn(hp_pen: float) -> np.ndarray:
+        key = round(float(hp_pen), 9)
+        if key not in cache:
+            conv = (state.lay.rank_hp < hp_pen / 100.0) & gas
+            hp = state.hp_home_kw * conv[:, None]
+            if level == "feeder":
+                cache[key] = evs.valley_fill_grouped(
+                    sub, params, (base_feeder + hp.sum(axis=0))[None, :],
+                    np.zeros(n_homes, dtype=int))
+            else:
+                cache[key] = evs.valley_fill_grouped(
+                    sub, params, state._xfmr_sum(state.base_home_kw + hp), xf_of_home)
+        return cache[key]
+
+    return fn
+
+
+def figure_4_8(df: pd.DataFrame) -> str:
+    from .shared.figures import plt, save
+
+    fig, (a, b) = plt.subplots(1, 2, figsize=(8.2, 3.4))
+    labels = ["feeder fill,\nblind (4.3)", "feeder fill,\nsees heat\npumps",
+              "per-transformer\nfill, sees\nheat pumps"]
+    gain, lose = [], []
+    for col in ("hp_blind", "hp_aware_feeder", "hp_aware_xfmr"):
+        d = df[col] - df.hp_unmanaged
+        gain.append(100 * float((d > 0).mean()))
+        lose.append(100 * float((d < 0).mean()))
+    x = np.arange(3)
+    a.bar(x - 0.18, gain, 0.36, color="C2", label="gain")
+    a.bar(x + 0.18, lose, 0.36, color="C3", label="lose")
+    for xi, (gv, lv) in enumerate(zip(gain, lose)):
+        a.annotate(f"{gv:.0f}%", (xi - 0.18, gv), ha="center", va="bottom", fontsize=7)
+        a.annotate(f"{lv:.0f}%", (xi + 0.18, lv), ha="center", va="bottom", fontsize=7)
+    a.set_xticks(x, labels, fontsize=7)
+    a.set_ylim(0, max(gain) * 1.18)
+    a.set_ylabel("% of feeders")
+    a.set_title("Heat pump capacity against unmanaged charging", fontsize=9)
+    a.legend(fontsize=7, loc="upper left")
+    shares = [100 * float(df[c].median()) for c in
+              ("ev_in_hp_peak_unmanaged", "ev_in_hp_peak_blind", "ev_in_hp_peak_aware_feeder",
+               "ev_in_hp_peak_aware_xfmr")]
+    b.bar(np.arange(4), shares, color=["0.6", "C0", "C1", "C4"])
+    for xi, v in enumerate(shares):
+        b.annotate(f"{v:.1f}%", (xi, v), ha="center", va="bottom", fontsize=7)
+    b.set_xticks(np.arange(4), ["unmanaged"] + labels, fontsize=7)
+    b.set_ylim(0, max(shares) * 1.15)
+    b.set_ylabel("% of winter EV energy (median feeder)")
+    b.set_title("EV energy in the six highest heat pump hours", fontsize=9)
+    fig.suptitle("Track 4.8: where coordination happens, at 20% EV adoption", fontsize=9.5)
+    fig.tight_layout()
+    return save(fig, "ch4_h1_aware")
+
+
+def track_4_8(limit=None, ev_pen: float = 20.0) -> tuple[list[Result], pd.DataFrame]:
+    """Does a coordinator that sees heat pump load reach H1's primary outcome?
+
+    Pre-registered in PREREGISTRATION.md (addendum 2, committed before this code existed):
+    P1 fewer feeders lose heat pump capacity than under the blind fill, and less winter EV
+    energy lands in the heat pump peak hours than under unmanaged charging; P2 the median
+    paired change in heat pump capacity is positive and significant; P3 per-transformer
+    coordination gains on at least as many feeders as feeder-level coordination.
+    """
+    from .ch1_ev import _managed_profile_fn
+
+    specs, _ = load_population(limit)
+    stations = load_stations()
+    params = EVParams()
+    rows = []
+    for spec in specs:
+        st_un = build_state(spec, stations, strategy="unmanaged")
+        st_mg = build_state(spec, stations, strategy="managed")
+        blind = _managed_profile_fn(st_mg, params)(ev_pen)
+        st_mg.ev_home_kw = blind
+        hp_un = saturation(st_un, "hp", background={"ev_pen": ev_pen})
+        hp_bl = saturation(st_mg, "hp", background={"ev_pen": 100.0})
+        fn_f = _aware_profile_fn(st_mg, params, ev_pen, "feeder")
+        fn_x = _aware_profile_fn(st_mg, params, ev_pen, "transformer")
+        hp_af = saturation(st_mg, "hp", background={"ev_pen": 100.0}, profile_fn=fn_f)
+        hp_ax = saturation(st_mg, "hp", background={"ev_pen": 100.0}, profile_fn=fn_x)
+        # point-load headroom with no heat pumps (4.3's secondary outcome): there the
+        # feeder-level aware fill is the blind fill, so only the per-transformer one differs
+        st_x = build_state(spec, stations, strategy="managed")
+        st_x.ev_home_kw = fn_x(0.0)
+        dc_bl = firm_headroom_kw(st_mg, background={"ev_pen": 100.0})
+        dc_x = firm_headroom_kw(st_x, background={"ev_pen": 100.0})
+        dc_un = firm_headroom_kw(st_un, background={"ev_pen": ev_pen})
+        # mechanism, measured as in 4.3 (the six highest hours of the all-converted heat
+        # pump load), with the aware schedules at this feeder's unmanaged heat pump level
+        hp_w = (st_un.hp_home_kw[:, :24] * st_un.lay.homes.gas_heated[:, None]).sum(axis=0)
+        top = np.argsort(-hp_w)[:6]
+        adopt = st_un.lay.rank_ev < ev_pen / 100.0
+
+        def share(prof):
+            w = prof[:, :24].sum(axis=0)
+            return float(w[top].sum() / max(w.sum(), 1e-9))
+
+        at = hp_un.penetration
+        rows.append({
+            "fid": spec.fid, "zone": stations[spec.station_key].zone,
+            "hp_unmanaged": hp_un.penetration, "hp_blind": hp_bl.penetration,
+            "hp_aware_feeder": hp_af.penetration, "hp_aware_xfmr": hp_ax.penetration,
+            "bind_hour_unmanaged": int(hp_un.binding_hour),
+            "bind_hour_aware_feeder": int(hp_af.binding_hour),
+            "dc_kw_unmanaged": dc_un, "dc_kw_blind": dc_bl, "dc_kw_aware_xfmr": dc_x,
+            "ev_in_hp_peak_unmanaged": share(st_un.ev_home_kw * adopt[:, None]),
+            "ev_in_hp_peak_blind": share(blind),
+            "ev_in_hp_peak_aware_feeder": share(fn_f(at)),
+            "ev_in_hp_peak_aware_xfmr": share(fn_x(at)),
+        })
+    df = pd.DataFrame(rows)
+    t_bl = wilcoxon_paired(df.hp_blind.values, df.hp_unmanaged.values)
+    t_af = wilcoxon_paired(df.hp_aware_feeder.values, df.hp_unmanaged.values)
+    t_ax = wilcoxon_paired(df.hp_aware_xfmr.values, df.hp_unmanaged.values)
+    t_dc = wilcoxon_paired(df.dc_kw_aware_xfmr.values, df.dc_kw_blind.values)
+    t_dcu = wilcoxon_paired(df.dc_kw_aware_xfmr.values, df.dc_kw_unmanaged.values)
+    mech = {k: round(float(df[f"ev_in_hp_peak_{k}"].median()), 4)
+            for k in ("unmanaged", "blind", "aware_feeder", "aware_xfmr")}
+    p1 = bool(t_af.share_negative < t_bl.share_negative
+              and mech["aware_feeder"] < mech["unmanaged"])
+    p2 = bool(t_af.median_diff > 0 and t_af.p_value < 0.05)
+    p3 = bool(t_ax.share_positive >= t_af.share_positive)
+    out = [
+        Result("4.8", "h1_aware_coordination_heat_pump_capacity",
+               {"blind_vs_unmanaged": t_bl.to_dict(),
+                "aware_feeder_vs_unmanaged": t_af.to_dict(),
+                "aware_transformer_vs_unmanaged": t_ax.to_dict(),
+                "median_capacity_pct": {
+                    "unmanaged": float(df.hp_unmanaged.median()),
+                    "blind": float(df.hp_blind.median()),
+                    "aware_feeder": float(df.hp_aware_feeder.median()),
+                    "aware_transformer": float(df.hp_aware_xfmr.median())},
+                "share_binding_overnight": {
+                    "unmanaged": round(float(df.bind_hour_unmanaged.isin(range(0, 7)).mean()), 4),
+                    "aware_feeder": round(float(
+                        df.bind_hour_aware_feeder.isin(range(0, 7)).mean()), 4)}},
+               "percentage points of heat pump penetration", MODELED,
+               "H1's primary outcome re-tested with coordinators that see heat pump load: "
+               "paired change in heat pump hosting capacity relative to unmanaged charging "
+               "at 20% EV, for the blind feeder-level fill of 4.3, a feeder-level fill that "
+               "sees the heat pumps present, and the same fill run per service transformer.",
+               scope="Pre-registered in PREREGISTRATION.md addendum 2 before the code was "
+                     "written; same estimator, alpha and minimum detectable effect as 4.3.",
+               inputs={"ev_penetration_pct": ev_pen, "n_feeders": int(len(df))}),
+        Result("4.8", "h1_aware_coordination_mechanism",
+               {"median_share_ev_energy_in_hp_peak_hours": mech,
+                "heat_pump_level_for_aware_schedules": "each feeder's unmanaged heat pump "
+                                                       "saturation"},
+               "share", MODELED,
+               "Share of winter-design-day EV energy in the six highest heat pump hours, "
+               "per schedule, measured as in 4.3's diagnostic.",
+               inputs={"ev_penetration_pct": ev_pen, "peak_hours_counted": 6}),
+        Result("4.8", "h1_aware_coordination_predictions",
+               {"P1_fewer_losers_and_less_ev_in_hp_peak": p1,
+                "P2_positive_significant_median": p2,
+                "P3_transformer_gains_on_at_least_as_many": p3,
+                "share_losing_blind": round(t_bl.share_negative, 4),
+                "share_losing_aware_feeder": round(t_af.share_negative, 4),
+                "share_gaining_aware_feeder": round(t_af.share_positive, 4),
+                "share_gaining_aware_transformer": round(t_ax.share_positive, 4)},
+               "outcome", MODELED,
+               "Outcome of the three predictions committed in PREREGISTRATION.md addendum 2, "
+               "each scored by the rule written there.",
+               inputs={"preregistration": "PREREGISTRATION.md, addendum 2"}),
+        Result("4.8", "transformer_coordination_point_load_headroom",
+               {"aware_transformer_vs_blind": t_dc.to_dict(),
+                "aware_transformer_vs_unmanaged": t_dcu.to_dict()},
+               "kW", MODELED,
+               "Firm point-load headroom at 20% EV with no heat pumps when charging is "
+               "coordinated per service transformer, against the feeder-level fill (the "
+               "price of coordinating per transformer instead of at the feeder head) and "
+               "against unmanaged charging. Reported without a prediction.",
+               inputs={"ev_penetration_pct": ev_pen}),
+    ]
+    return out, df

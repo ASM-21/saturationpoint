@@ -218,6 +218,9 @@ def run_ch4(limit=None):
     out += run_4_6(limit)
     r, _ = c4.track_4_7(limit)
     out += r
+    r, df8 = c4.track_4_8(limit)
+    out += r
+    _fig(c4.figure_4_8, df8)
     return out
 
 
@@ -317,6 +320,15 @@ def run_robustness(limit=None):
     return rb.results_from(summaries)
 
 
+def run_thermal(limit=None):
+    """Track R.2: transformer saturation under IEEE C57.91 thermal limits."""
+    from saturationpoint import thermal_check as tc
+
+    r, df = tc.track_r2(limit)
+    _fig(tc.figure_r2, df)
+    return r
+
+
 def run_validation(limit=None):
     """Track V.1: the population against published feeder benchmarks."""
     from saturationpoint import validation
@@ -332,12 +344,21 @@ def run_realfeeders(limit=None, feeders=None):
     return real_feeders.track_v2(root=feeders, limit=limit)
 
 
+def run_smartds(limit=None):
+    """Track V.3: the saturation metric on an NREL SMART-DS feeder (needs --smartds fetch)."""
+    from saturationpoint.xval import smartds
+
+    return smartds.track_v3(limit=limit)
+
+
 CHAPTERS = {"ch1": run_ch1, "ch2": run_ch2, "ch3": run_ch3, "ch4": run_ch4,
-            "ch5": run_ch5, "ch6": run_ch6, "validation": run_validation,
-            "robustness": run_robustness, "realfeeders": run_realfeeders}
-# `all` never runs these two: robustness is slow, and realfeeders needs the fetched feeder
-# models, so a machine without them cannot overwrite the committed V.2 results.
-NOT_IN_ALL = ("robustness", "realfeeders")
+            "ch5": run_ch5, "ch6": run_ch6, "thermal": run_thermal,
+            "validation": run_validation,
+            "robustness": run_robustness, "realfeeders": run_realfeeders,
+            "smartds": run_smartds}
+# `all` never runs these three: robustness is slow, and realfeeders and smartds need
+# fetched feeder models, so a machine without them cannot overwrite the committed results.
+NOT_IN_ALL = ("robustness", "realfeeders", "smartds")
 
 
 def main() -> int:
@@ -366,10 +387,22 @@ def main() -> int:
         blocked = sum(1 for r in results if r.provenance == "blocked")
         print(f"{name}: {len(results)} results ({blocked} blocked) "
               f"in {time.time() - t0:.1f}s -> results/{name}.json")
-    meta = {"what": args.what, "limit": args.limit,
-            "generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-            "environment": _environment()}
-    with open(RESULTS / "run_meta.json", "w") as fh:
+    # one entry per results file, so the metadata says when and with what versions each
+    # committed file was produced (a later partial run no longer erases the others)
+    meta_path = RESULTS / "run_meta.json"
+    meta = {}
+    if meta_path.exists():
+        with open(meta_path) as fh:
+            meta = json.load(fh)
+    if "targets" not in meta:
+        meta = {"targets": {}}
+    stamp = {"limit": args.limit, "invoked_as": args.what,
+             "generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+             "environment": _environment()}
+    for name in targets:
+        meta["targets"][name] = stamp
+    meta["targets"] = dict(sorted(meta["targets"].items()))
+    with open(meta_path, "w") as fh:
         json.dump(meta, fh, indent=1)
     if FIGURE_FAILURES:
         print(f"{len(FIGURE_FAILURES)} figure(s) failed to render; the committed copies "

@@ -1,13 +1,14 @@
 # Literature: what was searched, what was found, what it changed
 
 Prior work was searched after results existed, on purpose: the point is to find out which
-results are already known, not to borrow a framing. There have been three rounds. Round 1
-(September 2026) was narrow; round 2 (October 2026) went claim by claim and also looked for
-benchmarks the synthetic feeder population could be checked against; round 3 (October 2026)
-ran the searches round 2 listed as not yet done. Each entry says what
-the source shows and what it changed in this repo. A search that finds nothing is not proof
-that nothing exists, and the entries at the end say which searches came back empty and
-which were never run.
+results are already known, not to borrow a framing. There have been four rounds. Round 1
+(September 2026) was narrow; round 2 (October 2026) went claim by claim and also looked
+for benchmarks the synthetic feeder population could be checked against; round 3 (October
+2026) ran the searches round 2 listed as not yet done; round 4 (October 2026) ran the rest
+and looked for the thermal limits, field data and feeder models behind the v1.2.0 tracks.
+Each entry says what the source shows and what it changed in this repo. A search that
+finds nothing is not proof that nothing exists, and the entries at the end say which
+searches came back empty and which were never run.
 
 ## Known at scoping time
 
@@ -191,10 +192,12 @@ PNNL-18035 (the PNNL taxonomy feeders): per-feeder statistics for the PNNL and E
 circuits. The EPRI J1, K1, M1, Ckt5, Ckt7 and Ckt24 circuits and the IEEE 8500-node feeder,
 as distributed with OpenDSS in dss-extensions/electricdss-tst (BSD-3-Clause), are the real
 topologies V.2 runs on. SMART-DS itself (CC-BY-4.0, about 2,700 feeders) is the stronger
-benchmark and is not reachable from the build environment; CONTRIBUTING.md item 1 gives the
-protocol.
-Changed: V.1 and V.2 exist. Some benchmark values are derived (published totals divided by
-published counts) and are flagged as derived wherever they are used.
+benchmark; NREL's copy is not reachable from the build environment, one feeder vendored by
+a public repository is (round 4, track V.3), and CONTRIBUTING.md item 1 gives the
+protocol for the rest.
+Changed: V.1, V.2 and, since v1.2.0, V.3 exist. Some benchmark values are derived
+(published totals divided by published counts) and are flagged as derived wherever they
+are used.
 
 ## Data terms checked in round 2
 
@@ -266,6 +269,114 @@ May 2026, a regime for a gas-heated home from June 2026 with no federal incentiv
 added, and claim 4 says no federal incentive closes the gas gap. The rebate still applies
 to replacing resistance heat, which track 2.9 finds pays back fastest without it.
 
+## Round 4 (October 2026): thermal limits, US field data and the last open searches
+
+**Transformer thermal limits (claim 1 and track R.2).**
+IEEE C57.91 as its own working group compares it with IEC 60076-7 (IEEE Transformers
+Committee, "Loading Guide Comparison IEEE-IEC"): normal life expectancy corresponds to a
+continuous 110°C hottest spot, or a variable daily profile whose hottest spot stays at or
+below 120°C (clause 9.3.1); for distribution transformers, short periods above 110°C are
+allowed when the unit runs well below it for longer (8.3.1), many users accept about 4%
+loss of life per day in emergencies (8.3.4), a hottest spot above 140°C may cause gassing
+(8.2.1), and top-oil temperature alone should not be used as a loading guide (8.3.2). The
+aging acceleration factor is exp(15000/383 - 15000/(theta_H + 273)), with a 110°C
+reference. IEC 60076-7's recommended thermal characteristics for distribution
+transformers, as tabulated by Electricity North West (ENWL002 thermal monitoring report,
+Table 2-1): oil exponent 0.8, winding exponent 1.6, oil time constant 180 minutes, winding
+time constant 4 minutes; the same report found the IEC values overestimate measured
+hot-spot temperature. arXiv 1805.00630 ("A Data-Driven Residential Transformer Overloading
+Risk Assessment Method") applies the same Clause 7 equations to residential service
+transformers, with n = m = 0.8 and a 24-hour cycle repeated to steady state. A heat-run
+test of a 200 kVA naturally cooled distribution unit (Manchester Metropolitan University,
+e-space 626748) measured an oil exponent of 0.82, a loss ratio of 9.7 and an oil time
+constant of about 4.9 hours. arXiv 1801.01048 summarizes the long-time emergency range as
+a hottest spot of 120°C to 140°C with top oil at or below 110°C. Hilshey, Hines, Rezaei &
+Dowds (2013), IEEE Transactions on Smart Grid, on 25 kVA units in Vermont and Arizona:
+ambient temperature dominates EV-driven transformer aging, and holding Level 2 charging
+until after midnight raised aging (from 2.34 to 2.91 times normal in Vermont and from 9.79
+to 10.81 in Arizona) rather than lowering it.
+Changed: track R.2 implements the Clause 7 model with these exponents and time constant,
+sweeps the time constant (2 to 4 hours) and the loss ratio (2 to 9), and re-runs the EV
+and heat pump headlines under a normal-life criterion (a day's aging at most a normal
+day's, hottest spot at most 120°C) and the 140°C gassing limit. Claim 1 now gives the
+thermal level beside nameplate, and the 120% case stays only as the robustness sweep's
+bound. The measured 4.9-hour time constant lies beyond the sweep and would raise the
+thermal levels further, and ENWL's finding that the IEC values overestimate hot spots
+points the same way, so R.2's levels are if anything conservative. Claim 2 now cites
+Hilshey et al.'s after-midnight result as the timer effect seen in transformer aging.
+
+**US home-charging timing (claim 2 and the EV model).**
+Schey, Scoffield & Smart (2012), "A First Look at the Impact of Electric Vehicle Charging
+on the Electric Grid in The EV Project", EVS26, on Idaho National Laboratory data from
+2,704 residential Level 2 chargers of Nissan LEAF owners in the fourth quarter of 2011:
+without a time-of-use rate (Nashville) weekday home demand rises from about 16:00 and
+peaks in the 20:00 hour at a median 0.65 kW per charger; under PG&E's rate with off-peak
+from midnight (San Francisco) demand spikes at 00:00 and peaks at 01:00 at 1.05 kW per
+charger; vehicles stayed connected 11.5 hours per charging event and drew power for 2.2.
+INL's later report on San Diego's experimental EV rates found that drivers plugged in on
+arriving home but typically delayed the start of charging until the super off-peak period
+began at midnight, which took 78% to 85% of their charging.
+Changed: track V.1 now sets the home-charging model beside these data (result
+ev_model_vs_us_field_data). Its unmanaged fleet peaks in the 19:00 hour of the winter
+design day at 20.5% of charger power, against the 20:00 hour and 19.7% (0.65 kW of the
+LEAF's 3.3 kW) in Nashville. The same comparison exposed a bug: a fleet on a midnight
+timer peaked with unmanaged charging, because a 00:00 boundary was read as "any time after
+midnight" (FALSIFICATION.md section 4, error 19). Claim 2 now cites the field spike at a
+midnight boundary as US evidence of the synchronization it describes. The arrival times
+stay assumed, so CONTRIBUTING.md item 6 is still open.
+
+**Cold-climate heat pumps (claim 4 and track 2.2).**
+Sager, Armstrong & Szadkowski (2013), Natural Resources Canada, a cold-climate air-source
+heat pump in a side-by-side test house at the Canadian Centre for Housing Technology: COP
+from an average of 1.5 at -21.1°C to 3.0 at +4.9°C, with comfort maintained below -21°C.
+Gibb, Rosenow, Lowes & Hewitt (2023), "Coming in from the cold: Heat pump efficiency at
+low temperatures", Joule 7(9):1939-1942, doi:10.1016/j.joule.2023.08.005, reviewing seven
+field studies of about 550 heat pumps: air-source COP averaged about 2.7 between 41°F and
+14°F, standard units held about 2 on the coldest recorded days, and cold-climate units 1.5
+to 2 approaching -22°F.
+Changed: track V.1 now checks the model's COP curve at the two NRCan temperatures (result
+hp_model_vs_field_cop): 3.01 against 3.0 at +4.9°C and 1.77 against 1.5 at -21.1°C. The
+model is optimistic only in the deepest cold, the same direction as round 3's Minnesota
+comparison, so claim 4 still says cold-zone heat pump loads are if anything understated.
+
+**Coordination at the service transformer (claim 6 and track 4.8).**
+Poore, Alden & Ionel (2024), "Coordinated Controls of Residential EV Chargers Considering
+High Power Appliances", IEEE ITEC 2024: on a modified IEEE 123-bus circuit, three EVs and
+three heat pump water heaters can overload a 15 kVA service transformer around 18:00, and
+the paper proposes reducing EV charging while a water heater's resistance element runs;
+its transformer-level benefit is described, not quantified. arXiv 2508.15092 (round 2)
+found that balancing grouped by grid asset beats feeder-level control.
+Changed: track 4.8 was designed before these were read again: it measures what
+coordinating EV charging per service transformer does for space-heating heat pump
+capacity, which neither paper quantifies, and its result is the asset-level finding of
+arXiv 2508.15092 seen through a second load. Claim 6 cites it that way.
+
+**Demand-response program costs (claim 11).**
+The Brattle Group (2019), "The National Potential for Load Flexibility" (Hledik, Faruqui,
+Lee & Higham): one explicit program cost, for smart thermostats, of $27 per
+participant-year for program and equipment plus a $25 incentive, and none for managed
+charging or time-of-use rates. Berkeley Lab, "2025 California Demand Response Potential
+Study" (Alstone et al., 2017, LBNL-2001113): shed resources are screened against a $200
+per kW-year price referent, with per-technology costs in tables that were not reachable.
+Berkeley Lab (2021), the program administrator cost of saving peak demand: $153 per kW of
+first-year peak savings for efficiency programs in 2014-2018, not for demand response.
+Changed: nothing. None gives a cost per kW-year for managed charging or a randomized-start
+rate, so claim 11 stays illustrative.
+
+**SMART-DS (claim 13 and track V.3).**
+Palmintier, Mateo Domingo, Postigo Marcos, Gomez San Roman, de Cuadra, Gensollen, Elgindy
+& Duenas (2020), "SMART-DS Synthetic Electrical Network Data OpenDSS Models for SFO, GSO,
+and AUS", Open Energy Data Initiative submission 2981, NREL, Creative Commons Attribution
+4.0: synthetic feeders that NREL describes as realistic but not real. NREL's data lake is
+not reachable from the build environment. One Austin feeder (P1U,
+p1uhs19_1247--p1udt17263) and an August 2018 slice of its load shapes are vendored, with a
+sha256 manifest and a note that the model files are byte-identical to NREL's copy, by the
+public repository namana-labs/hugging-base.
+Changed: track V.3 runs the V.2 protocol on that feeder at a pinned commit, with every
+file's hash checked. It met, on one feeder, the falsification test FINDINGS.md set for
+claim 13, and claim 13 now says the public models bracket the synthetic levels. The
+byte-identity note is the mirror's and is not verified here.
+
 ## Searches that found nothing (absence is not proof)
 
 - A published US population-level median EV adoption at first violation across feeders.
@@ -276,23 +387,29 @@ to replacing resistance heat, which track 2.9 finds pays back fastest without it
 - Distribution-level flexible-connection studies reporting curtailment hours.
 - Any comparison of DFAX-allocated cost per MW for a load and a same-bus generator.
 - A published program cost per kW-year of peak reduction for residential managed charging
-  (Brattle gives a per-vehicle incentive and an avoided cost per kW-year), or any cost for
-  a randomized-start rate.
+  (Brattle gives a per-vehicle incentive and an avoided cost per kW-year; Brattle 2019 and
+  Berkeley Lab 2017 and 2021 were searched in round 4), or any cost for a randomized-start
+  rate.
+- NEEP's cold-climate heat pump field dataset: the searches found program summaries, not
+  data.
 - A primary US statistic for customers per residential service transformer or installed
   transformer kVA per customer.
 
 ## Not yet searched
 
-Each of these could still change a claim: NEEP's and Natural Resources Canada's
-cold-climate heat pump field datasets, a larger sample than Minnesota's eight homes (track
-2.2); Berkeley Lab's demand-response program cost studies (claim 11); and US home-charging
-field data, such as Idaho National Laboratory's EV Project, to replace the assumed home
-arrival times (claim 2 and the EV model).
+Each of these could still change a claim: more NREL SMART-DS feeders, which need the OEDI
+data lake (claim 13, CONTRIBUTING.md item 1); measured service-transformer loading from
+utility smart-meter studies, which would say how close real units run to nameplate at peak
+(claim 1 and track R.2); and field results from managed-charging pilots that coordinate at
+the service transformer (claim 6 and track 4.8).
 
 ## Numbers from the literature used as inputs
 
-None of the searched papers' numbers are model inputs. Every magnitude that drives a
-result is listed in the dataclass that owns it (HomeParams, EVParams, Econ, ProgramCost,
-costalloc.build_118, real_feeders.CIRCUITS) and is recorded in the `inputs` field of each
-result. The two benchmark ranges V.1 compares against are inputs to a comparison, not to a
+Every magnitude that drives a result is listed in the dataclass that owns it (HomeParams,
+EVParams, Econ, ProgramCost, ThermalParams, costalloc.build_118, real_feeders.CIRCUITS)
+and is recorded in the `inputs` field of each result. Until v1.2.0 none came from the
+searched papers. Track R.2's thermal exponents (0.8) and oil time constant (3 hours) now
+do: they are IEC 60076-7's recommended values for distribution transformers (round 4),
+recorded with their source in the inputs of each R.2 result and swept. The benchmark
+ranges and field measurements V.1 compares against are inputs to a comparison, not to a
 model.

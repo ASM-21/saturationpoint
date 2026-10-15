@@ -8,21 +8,20 @@ Blocked on data (each needs one reachable, openly licensed source):
 - 6.1 empirical H2 on real allocated interconnection costs
 
 Validation:
-- the saturation metric on NREL SMART-DS feeders (CONTRIBUTING.md item 1)
+- the saturation metric on a sample of NREL SMART-DS feeders from the OEDI data lake
+  (CONTRIBUTING.md item 1); track V.3 ran the one feeder reachable
+- H1 on public circuits, and per-transformer coordination under forecast error
+  (CONTRIBUTING.md item 2)
 - written confirmation from the ACN-Data maintainers that redistributing derived summary
   statistics is acceptable (data/derived/README.md)
 
 Literature not yet searched (LITERATURE.md lists what each could change):
-- NEEP and Natural Resources Canada cold-climate heat pump field datasets
-- Berkeley Lab demand-response program cost studies
-- US home-charging field data (for example Idaho National Laboratory's EV Project), to
-  replace the assumed home arrival times
+- measured service-transformer loading from utility smart-meter studies
+- field results from managed-charging pilots that coordinate at the service transformer
 
 Model extensions:
 - mid-line voltage regulators and capacitor banks, to remove the short-feeder bias
 - three-phase unbalanced flow for single-phase service transformers
-- transformer thermal aging (IEEE C57.91) as a fourth constraint alongside nameplate,
-  replacing the 120% sensitivity bound with a thermal criterion
+- pre-aged transformers and pad-mount enclosure temperature in track R.2
 - sub-hourly design days, using the 1.7 sharpening factor as the first correction
-- a transformer-aware and heat-pump-aware managed charging schedule
 - marginal, time-varying emissions factors in 2.4

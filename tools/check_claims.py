@@ -162,6 +162,96 @@ def v2_j1_first(r) -> str:
             f"{j1['max']:.1f}%)")
 
 
+# ---------------------------------------------------------------- v1.2.0 helpers
+R2_ROWS = (("nameplate", "Nameplate kVA (the headline)"),
+           ("pct120", "Flat 120% of nameplate"),
+           ("normal_life", "C57.91 normal life"),
+           ("gassing", "C57.91 gassing limit"))
+
+
+def r2(r, crit, *path):
+    return g(r, "saturation_under_thermal_limits", crit, *path)
+
+
+def r2_table_rows(r) -> list[str]:
+    """The FALSIFICATION.md R.2 table, rebuilt from results: every cell is checked."""
+    rows = []
+    for crit, label in R2_ROWS:
+        d = g(r, "saturation_under_thermal_limits", crit)
+        rows.append("| " + " | ".join([
+            label, f"{d['ev_unmanaged_median']:.1f}%", f"{d['ev_tou_timer_median']:.1f}%",
+            f"{d['hp_median']:.1f}%", pct(d["timer_below_unmanaged_share"]),
+            pct(d["ev_unmanaged_no_limit_by_100pct_share"]),
+            pct(d["ev_unmanaged_transformer_binding_share"])]) + " |")
+    return rows
+
+
+def h48(r, *path):
+    return g(r, "h1_aware_coordination_heat_pump_capacity", *path)
+
+
+def h48_predictions(r) -> list[str]:
+    p = g(r, "h1_aware_coordination_predictions")
+    keys = ("P1_fewer_losers_and_less_ev_in_hp_peak", "P2_positive_significant_median",
+            "P3_transformer_gains_on_at_least_as_many")
+    failed = [str(i + 1) for i, k in enumerate(keys) if not p[k]]
+    held = [str(i + 1) for i, k in enumerate(keys) if p[k]]
+
+    def phrase(nums, verb):
+        if not nums:
+            return None
+        if len(nums) == 1:
+            return f"prediction {nums[0]} {verb}"
+        return f"predictions {' and '.join(nums)} {verb}"
+    return [x for x in (phrase(failed, "failed"), phrase(held, "held")) if x]
+
+
+def nonzero_or_none(share) -> str:
+    return "none" if share == 0 else pct(share)
+
+
+V3_RUNS = (("protocol", "Baltimore profile (the V.2 protocol)"),
+           ("climate", "Houston profile (Austin's climate zone)"),
+           ("native", "its own August load shapes, summer only"))
+
+
+def v3(r, mode, *path):
+    return g(r, "smartds_ev_saturation", mode, *path)
+
+
+def v3c(r, mode, *path):
+    return g(r, "smartds_vs_synthetic", mode, *path)
+
+
+def sat_cell(v) -> str:
+    return "none by 100%" if v >= 100.0 else f"{v:.1f}%"
+
+
+def v3_table_rows(r) -> list[str]:
+    """The FALSIFICATION.md V.3 table, rebuilt from results."""
+    rows = []
+    for mode, label in V3_RUNS:
+        e, c = g(r, "smartds_ev_saturation", mode), g(r, "smartds_vs_synthetic", mode)
+        b = g(r, "smartds_before_any_ev", mode)
+        q = c["synthetic_share_unmanaged"]
+        rows.append("| " + " | ".join([
+            label, v2_before_cell(b),
+            sat_cell(e["first_unmanaged"]["median"]) if e["first_violation_defined"]
+            else "undefined",
+            sat_cell(e["share_unmanaged"]["median"]), sat_cell(e["share_tou_timer"]["median"]),
+            sat_cell(e["share_staggered"]["median"]),
+            f"{c['comparator']}: {q['p25']:.1f}% to {q['p75']:.0f}%",
+            f"{c['share_unmanaged_percentile']:.0f}th"]) + " |")
+    return rows
+
+
+def us(r, *path):
+    return g(r, "ev_model_vs_us_field_data", *path)
+
+
+def cop(r, t, k):
+    return g(r, "hp_model_vs_field_cop", t, k)
+
 
 # (id, documents it must appear in, function(results) -> exact string)
 FIGURES = [
@@ -472,7 +562,7 @@ FIGURES = [
     ("rb_held", ("FALSIFICATION.md", "README.md"),
      lambda r: (f"held in {min(v['held_in'] for v in g(r, 'robustness_direction_verdicts').values())}"
                 f" of {len(g(r, 'robustness_by_variant'))} variants")),
-    ("rb_xfmr12_ev", ("README.md", "FINDINGS.md", "FALSIFICATION.md"),
+    ("rb_xfmr12_ev", ("FALSIFICATION.md",),
      lambda r: f"{g(r, 'robustness_by_variant', 'xfmr_limit_1.2', 'ev_unmanaged_median'):.1f}%"),
     ("rb_base_ev", ("FALSIFICATION.md",),
      lambda r: f"| {g(r, 'robustness_by_variant', 'base', 'ev_unmanaged_median'):.1f}% |"),
@@ -498,6 +588,172 @@ FIGURES = [
      lambda r: f"{g(r, 'robustness_by_variant', 'resampled_population', 'stagger_gain_median'):+.1f} points"),
     ("rb_resampled_stag_share", ("FALSIFICATION.md",),
      lambda r: f"on only {pct(g(r, 'robustness_by_variant', 'resampled_population', 'stagger_share_positive'))} of feeders"),
+    # v1.2.0: the transformer limit as a temperature (track R.2)
+    ("r2_ev_normal", ("FINDINGS.md",),
+     lambda r: f"reaches {r2(r, 'normal_life', 'ev_unmanaged_median'):.1f}% EV adoption"),
+    ("r2_ev_normal_readme", ("README.md",),
+     lambda r: f"the median feeder reaches {r2(r, 'normal_life', 'ev_unmanaged_median'):.1f}%"),
+    ("r2_ev_row", ("README.md",),
+     lambda r: (f"| {r2(r, 'normal_life', 'ev_unmanaged_median'):.1f}% vs "
+                f"{r2(r, 'nameplate', 'ev_unmanaged_median'):.1f}% |")),
+    ("r2_sens_ev", ("FINDINGS.md", "FALSIFICATION.md"),
+     lambda r: "{:.1f}% to {:.1f}%".format(
+         *g(r, "thermal_parameter_sensitivity", "ev_unmanaged_median_range"))),
+    ("r2_sens_hp", ("FALSIFICATION.md",),
+     lambda r: "{:.1f}% to {:.1f}%".format(
+         *g(r, "thermal_parameter_sensitivity", "hp_median_range"))),
+    ("r2_ev_gassing", ("FINDINGS.md",),
+     lambda r: f"it reaches {r2(r, 'gassing', 'ev_unmanaged_median'):.1f}%"),
+    ("r2_ev_120", ("FINDINGS.md",),
+     lambda r: f"the earlier sensitivity bound, gives {r2(r, 'pct120', 'ev_unmanaged_median'):.1f}%"),
+    ("r2_k", ("FINDINGS.md",),
+     lambda r: ("{:.2f} per unit at saturation on the winter day and {:.2f} on the summer "
+                "day").format(*(r2(r, "normal_life", "ev_unmanaged_transformer_peak_loading_when_binding", s)
+                                for s in ("winter", "summer")))),
+    ("r2_k_fx", ("FALSIFICATION.md",),
+     lambda r: "{:.2f} per unit in winter and {:.2f} in summer".format(
+         *(r2(r, "normal_life", "ev_unmanaged_transformer_peak_loading_when_binding", s)
+           for s in ("winter", "summer")))),
+    ("r2_hp_normal", ("FINDINGS.md",),
+     lambda r: f"{r2(r, 'normal_life', 'hp_median'):.1f}% under the normal-life criterion"),
+    ("r2_timer_worse_normal", ("FINDINGS.md",),
+     lambda r: (f"worse than unmanaged charging on "
+                f"{pct(r2(r, 'normal_life', 'timer_below_unmanaged_share'))} of feeders")),
+    ("r2_timer_span", ("FINDINGS.md",),
+     lambda r: "{} to {} of feeders".format(
+         pct(min(v["timer_below_unmanaged_share"] for v in g(r, "saturation_under_thermal_limits").values())),
+         pct(max(v["timer_below_unmanaged_share"] for v in g(r, "saturation_under_thermal_limits").values())))),
+    # v1.2.0: coordination that sees heat pump load (track 4.8, pre-registered)
+    ("h48_mech_aware", ("FINDINGS.md", "FALSIFICATION.md"),
+     lambda r: pct(g(r, "h1_aware_coordination_mechanism", "median_share_ev_energy_in_hp_peak_hours",
+                     "aware_feeder"), 1) + " of winter EV energy"),
+    ("h48_losers", ("FINDINGS.md", "FALSIFICATION.md"),
+     lambda r: "from {} to {}".format(
+         pct(g(r, "h1_aware_coordination_predictions", "share_losing_blind")),
+         pct(g(r, "h1_aware_coordination_predictions", "share_losing_aware_feeder")))),
+    ("h48_aware_median", ("FINDINGS.md",),
+     lambda r: f"leaves the median at {h48(r, 'aware_feeder_vs_unmanaged', 'median_diff'):+.1f} points"),
+    ("h48_x_gain", ("FINDINGS.md",),
+     lambda r: f"gains it on {pct(h48(r, 'aware_transformer_vs_unmanaged', 'share_positive'))}"),
+    ("h48_x_gain_fx", ("FALSIFICATION.md",),
+     lambda r: (f"a per-transformer fill gains on "
+                f"{pct(h48(r, 'aware_transformer_vs_unmanaged', 'share_positive'))} and costs "
+                f"{nonzero_or_none(h48(r, 'aware_transformer_vs_unmanaged', 'share_negative'))}")),
+    ("h48_x_lose", ("FINDINGS.md",),
+     lambda r: ("costs no feeder any heat pump capacity"
+                if h48(r, "aware_transformer_vs_unmanaged", "share_negative") == 0 else
+                f"costs {pct(h48(r, 'aware_transformer_vs_unmanaged', 'share_negative'))} of "
+                f"feeders some heat pump capacity")),
+    ("h48_x_median", ("FINDINGS.md",),
+     lambda r: "by {:+.1f} points (95% CI {:.1f} to {:.1f}, p = {:.1e})".format(
+         *(h48(r, "aware_transformer_vs_unmanaged", k)
+           for k in ("median_diff", "ci_low", "ci_high", "p_value")))),
+    ("h48_x_mde", ("FINDINGS.md",),
+     lambda r: f"{h48(r, 'aware_transformer_vs_unmanaged', 'mde_units'):.1f}-point minimum detectable effect"),
+    ("h48_dc_unmanaged", ("FINDINGS.md",),
+     lambda r: (f"frees a median {g(r, 'transformer_coordination_point_load_headroom', 'aware_transformer_vs_unmanaged', 'median_diff'):+.0f} kW"
+                " of firm point-load headroom")),
+    ("h48_dc_vs_blind", ("FINDINGS.md",),
+     lambda r: "the median change is {}: {} of feeders gain and {} lose".format(
+         "zero" if g(r, "transformer_coordination_point_load_headroom", "aware_transformer_vs_blind",
+                     "median_diff") == 0
+         else f"{g(r, 'transformer_coordination_point_load_headroom', 'aware_transformer_vs_blind', 'median_diff'):+.0f} kW",
+         pct(g(r, "transformer_coordination_point_load_headroom", "aware_transformer_vs_blind", "share_positive")),
+         pct(g(r, "transformer_coordination_point_load_headroom", "aware_transformer_vs_blind", "share_negative")))),
+    ("h48_predictions_failed", ("FINDINGS.md",), lambda r: h48_predictions(r)[0]),
+    ("h48_predictions_held", ("FINDINGS.md",), lambda r: h48_predictions(r)[-1]),
+    ("h48_readme", ("README.md",),
+     lambda r: (f"lifts it on {pct(h48(r, 'aware_transformer_vs_unmanaged', 'share_positive'))} of "
+                f"feeders and lowers it on "
+                f"{nonzero_or_none(h48(r, 'aware_transformer_vs_unmanaged', 'share_negative'))}")),
+    ("h48_readme_row", ("README.md",),
+     lambda r: (f"| median {h48(r, 'aware_transformer_vs_unmanaged', 'median_diff'):+.1f} points; "
+                f"{pct(h48(r, 'aware_transformer_vs_unmanaged', 'share_positive'))} of feeders "
+                f"gain, {nonzero_or_none(h48(r, 'aware_transformer_vs_unmanaged', 'share_negative'))}"
+                f" lose |")),
+    # v1.2.0: one NREL SMART-DS feeder (track V.3)
+    ("v3_readme", ("README.md",),
+     lambda r: (f"({v3(r, 'protocol', 'share_unmanaged', 'median'):.1f}% against "
+                f"{v3c(r, 'protocol', 'synthetic_share_unmanaged', 'median'):.1f}% at more than 5% "
+                f"of service transformers)")),
+    ("v3_readme_row", ("README.md",),
+     lambda r: (f"| {v3(r, 'protocol', 'share_unmanaged', 'median'):.1f}% vs "
+                f"{v3c(r, 'protocol', 'synthetic_share_unmanaged', 'median'):.1f}% |")),
+    ("v3_levels", ("FINDINGS.md",),
+     lambda r: ("first violation at {:.1f}% adoption and the 5% criterion at {:.1f}% (medians of "
+                "{} draws)").format(v3(r, "protocol", "first_unmanaged", "median"),
+                                    v3(r, "protocol", "share_unmanaged", "median"),
+                                    r["smartds_ev_saturation"]["inputs"]["n_draws"])),
+    ("v3_pctile", ("FINDINGS.md",),
+     lambda r: f"the second at the {v3c(r, 'protocol', 'share_unmanaged_percentile'):.0f}th percentile"),
+    ("v3_climate_pctile", ("FINDINGS.md",),
+     lambda r: f"sits at the {v3c(r, 'climate', 'share_unmanaged_percentile'):.0f}th percentile"),
+    ("v3_native", ("FINDINGS.md",),
+     lambda r: ("no limit is reached by 100% adoption"
+                if v3(r, "native", "share_unmanaged", "median") >= 100.0 else
+                f"the 5% criterion is reached at {v3(r, 'native', 'share_unmanaged', 'median'):.1f}%")),
+    ("v3_customers", ("FINDINGS.md",),
+     lambda r: f"{g(r, 'smartds_structure', 'customers'):,} customers"),
+    ("v3_maxarea", ("FINDINGS.md",),
+     lambda r: (f"its most loaded transformer sits at "
+                f"{pct(g(r, 'smartds_before_any_ev', 'protocol', 'max_service_area_loading'))} of "
+                f"nameplate")),
+    ("v3_kva", ("FINDINGS.md",),
+     lambda r: ("installs more transformer kVA per customer than any synthetic feeder"
+                if g(r, "smartds_structure", "percentile_in_population",
+                     "installed_service_kva_per_customer") >= 100.0
+                else "installs less transformer kVA per customer than some synthetic feeders")),
+    ("v3_directions", ("FINDINGS.md",),
+     lambda r: ("in all three runs" if all(
+         v3(r, m, "timer_below_unmanaged") and v3(r, m, "staggered_above_timer")
+         for m, _ in V3_RUNS) else "not in every run")),
+    ("v3_test", ("FINDINGS.md",),
+     lambda r: ("On this one feeder the test is met"
+                if v3c(r, "claim_13_falsification_test", "met")
+                else "On this one feeder the test is not met")),
+    # v1.2.0: the EV model and the COP curve against US and Canadian field data (V.1)
+    ("us_peak_share", ("FINDINGS.md",),
+     lambda r: (f"close to the {pct(us(r, 'field', 'peak_share_of_session_kw_no_tou'), 1)} of charger "
+                f"power the US EV Project measured")),
+    ("us_peak_hour", ("FINDINGS.md",),
+     lambda r: (f"falls in the {us(r, 'peak_hour_unmanaged', 'winter_day')}:00 hour of the winter "
+                f"design day against the project's {us(r, 'field', 'weekday_peak_hour_no_tou')}:00 hour")),
+    ("us_connected", ("FINDINGS.md",),
+     lambda r: f"the EV Project's {us(r, 'field', 'connected_hours_mean'):.1f} hours per event"),
+    ("us_fx_row", ("FALSIFICATION.md",),
+     lambda r: (f"peaks in the {us(r, 'peak_hour_unmanaged', 'winter_day')}:00 hour at "
+                f"{pct(us(r, 'peak_share_of_session_kw_unmanaged'), 1)} of charger power; EV Project "
+                f"homes without a TOU rate peaked in the {us(r, 'field', 'weekday_peak_hour_no_tou')}:00 "
+                f"hour at {pct(us(r, 'field', 'peak_share_of_session_kw_no_tou'), 1)}")),
+    ("us_lit", ("LITERATURE.md",),
+     lambda r: (f"{pct(us(r, 'peak_share_of_session_kw_unmanaged'), 1)} of charger power, against the "
+                f"{us(r, 'field', 'weekday_peak_hour_no_tou')}:00 hour and "
+                f"{pct(us(r, 'field', 'peak_share_of_session_kw_no_tou'), 1)}")),
+    ("hp_cop_cold", ("FINDINGS.md",),
+     lambda r: (f"measured a COP of {cop(r, '-21.1C', 'measured_cop'):.1f} where the model gives "
+                f"{cop(r, '-21.1C', 'model_cop'):.2f}")),
+    ("hp_cop_mild", ("FINDINGS.md",),
+     lambda r: (f"measured {cop(r, '+4.9C', 'measured_cop'):.1f} where the model gives "
+                f"{cop(r, '+4.9C', 'model_cop'):.2f}")),
+    ("hp_cop_fx", ("FALSIFICATION.md",),
+     lambda r: (f"at -21.1°C the model gives {cop(r, '-21.1C', 'model_cop'):.2f} where a Canadian "
+                f"test house measured {cop(r, '-21.1C', 'measured_cop'):.1f}; at +4.9°C, "
+                f"{cop(r, '+4.9C', 'model_cop'):.2f} against {cop(r, '+4.9C', 'measured_cop'):.1f}")),
+    ("hp_cop_lit", ("LITERATURE.md",),
+     lambda r: (f"{cop(r, '+4.9C', 'model_cop'):.2f} against {cop(r, '+4.9C', 'measured_cop'):.1f} at "
+                f"+4.9°C and {cop(r, '-21.1C', 'model_cop'):.2f} against "
+                f"{cop(r, '-21.1C', 'measured_cop'):.1f} at -21.1°C")),
+    # v1.2.0: the midnight boundary fix (FALSIFICATION.md error 19)
+    ("fx19_stag", ("FALSIFICATION.md",),
+     lambda r: (f"from 25.9% to "
+                f"{g(r, 'staggered_vs_single_boundary_tou', 'median_saturation_staggered_pct'):.1f}% and "
+                f"the median paired gain from +6.4 to "
+                f"{g(r, 'staggering_capacity_gain', 'median_diff'):+.1f} points")),
+    ("fx19_rb", ("FALSIFICATION.md",),
+     lambda r: f"from +10.5 to {g(r, 'robustness_by_variant', 'base', 'stagger_gain_median'):+.1f} points"),
+    ("fx19_v2", ("FALSIFICATION.md",),
+     lambda r: (f"beats the timer on {v2_summary(r)['staggered_above_timer']} of "
+                f"{v2_summary(r)['circuits_with_ev_test']} circuits instead of 4 of 5")),
 ]
 
 # findings-table rows: (result name, label that must precede it in the README table row)
@@ -513,6 +769,9 @@ LABELS = [
     ("breakeven_elec_price_by_zone", "modeled"),
     ("generation_completion_probability", "measured"),
     ("lbnl_project_type_counts", "measured"),
+    ("saturation_under_thermal_limits", "modeled"),
+    ("smartds_vs_synthetic", "modeled"),
+    ("h1_aware_coordination_heat_pump_capacity", "modeled"),
 ]
 
 REQUIRED = {
@@ -520,6 +779,8 @@ REQUIRED = {
         "absence is not proof", "Not yet searched", "Jones, Vining, Lave",
         "Kauschke et al. (2025)", "Wilson, Munankarmi", "IEEE C57.91",
         "Program Notice 26-2", "Electric Nation", "Low Carbon London",
+        "Round 4", "Schey, Scoffield & Smart (2012)", "Hilshey, Hines", "Gibb, Rosenow",
+        "Palmintier", "is not verified here",
     ],
     "README.md": [
         "independent personal project",
@@ -535,8 +796,10 @@ REQUIRED = {
         "IEEE C57.91", "sensitivity bound", "against natural gas",
         "not for the reason the pre-registration gave",
         "first-violation levels describe the synthetic population",
-        "optimistic next to the public circuits",
+        "the public models bracket every saturation level",
         "a position on a pending regulatory proceeding",
+        "Schey, Scoffield & Smart (2012)", "Hilshey et al. (2013)", "normal-life",
+        "pre-registered follow-up",
     ],
     "FINDINGS.md": [
         "Edmunds et al. (2021)", "Damianakis et al. (2023)",
@@ -551,11 +814,16 @@ REQUIRED = {
         "Electric Nation",
         "less reliably than on the synthetic population",
         "takes no position in those or any other pending proceedings",
+        "Schey, Scoffield & Smart, 2012", "Hilshey et al. (2013)",
+        "PREREGISTRATION.md, addendum 2", "the explanation was not supported as stated",
+        "SMART-DS is itself synthetic", "the public models bracket",
+        "conservative planning number",
     ],
     "FALSIFICATION.md": [
         "Rescoped in place", "nameplate-limit number", "Errors caught before publication",
         "the pre-registered mechanism did not", "does not transfer",
-        "the synthetic levels are optimistic",
+        "the synthetic levels are optimistic", "falsification test",
+        "SMART-DS is itself synthetic", "Found during v1.2.0",
     ],
 }
 
@@ -594,6 +862,29 @@ def check(readme: Path | None = None, findings: Path | None = None,
                 errors.append(f"[figure] v2_table: row not found in FALSIFICATION.md: {row}")
     except (KeyError, TypeError, IndexError) as exc:
         errors.append(f"[figure] v2_table: cannot recompute from results ({exc!r})")
+
+    for fn_rows, label in ((r2_table_rows, "r2_table"), (v3_table_rows, "v3_table")):
+        try:
+            for row in fn_rows(res):
+                if norm(row) not in text["FALSIFICATION.md"]:
+                    errors.append(f"[figure] {label}: row not found in FALSIFICATION.md: {row}")
+        except (KeyError, TypeError, IndexError) as exc:
+            errors.append(f"[figure] {label}: cannot recompute from results ({exc!r})")
+
+    # track R.2 changes only the transformer test: its nameplate column must be chapter 1's
+    # and chapter 2's numbers exactly
+    try:
+        pairs = ((r2(res, "nameplate", "ev_unmanaged_median"),
+                  g(res, "ev_saturation_median_by_strategy", "unmanaged")),
+                 (r2(res, "nameplate", "ev_tou_timer_median"),
+                  g(res, "ev_saturation_median_by_strategy", "tou_timer")),
+                 (r2(res, "nameplate", "hp_median"),
+                  g(res, "saturation_alone_vs_stacked", "hp_alone_median")))
+        for a, b in pairs:
+            if a != b:
+                errors.append(f"[consistency] R.2 nameplate column {a} != chapter value {b}")
+    except (KeyError, TypeError) as exc:
+        errors.append(f"[consistency] R.2: cannot compare ({exc!r})")
 
     for name, label in LABELS:
         if name not in res:

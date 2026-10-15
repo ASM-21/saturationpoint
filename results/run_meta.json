@@ -1,16 +1,180 @@
 {
- "what": "validation",
- "limit": null,
- "generated": "2026-10-08T21:30:59Z",
- "environment": {
-  "python": "3.13.16",
-  "numpy": "2.4.6",
-  "scipy": "1.18.1",
-  "pandas": "2.3.3",
-  "matplotlib": "3.11.2",
-  "statsmodels": "0.15.0",
-  "pandapower": "3.5.4",
-  "opendssdirect.py": "0.9.4",
-  "dss-python": "0.15.7"
+ "targets": {
+  "ch1": {
+   "limit": null,
+   "invoked_as": "all",
+   "generated": "2026-10-15T04:28:50Z",
+   "environment": {
+    "python": "3.13.16",
+    "numpy": "2.4.6",
+    "scipy": "1.18.1",
+    "pandas": "2.3.3",
+    "matplotlib": "3.11.2",
+    "statsmodels": "0.15.0",
+    "pandapower": "3.5.4",
+    "opendssdirect.py": "0.9.4",
+    "dss-python": "0.15.7"
+   }
+  },
+  "ch2": {
+   "limit": null,
+   "invoked_as": "all",
+   "generated": "2026-10-15T04:28:50Z",
+   "environment": {
+    "python": "3.13.16",
+    "numpy": "2.4.6",
+    "scipy": "1.18.1",
+    "pandas": "2.3.3",
+    "matplotlib": "3.11.2",
+    "statsmodels": "0.15.0",
+    "pandapower": "3.5.4",
+    "opendssdirect.py": "0.9.4",
+    "dss-python": "0.15.7"
+   }
+  },
+  "ch3": {
+   "limit": null,
+   "invoked_as": "all",
+   "generated": "2026-10-15T04:28:50Z",
+   "environment": {
+    "python": "3.13.16",
+    "numpy": "2.4.6",
+    "scipy": "1.18.1",
+    "pandas": "2.3.3",
+    "matplotlib": "3.11.2",
+    "statsmodels": "0.15.0",
+    "pandapower": "3.5.4",
+    "opendssdirect.py": "0.9.4",
+    "dss-python": "0.15.7"
+   }
+  },
+  "ch4": {
+   "limit": null,
+   "invoked_as": "all",
+   "generated": "2026-10-15T04:28:50Z",
+   "environment": {
+    "python": "3.13.16",
+    "numpy": "2.4.6",
+    "scipy": "1.18.1",
+    "pandas": "2.3.3",
+    "matplotlib": "3.11.2",
+    "statsmodels": "0.15.0",
+    "pandapower": "3.5.4",
+    "opendssdirect.py": "0.9.4",
+    "dss-python": "0.15.7"
+   }
+  },
+  "ch5": {
+   "limit": null,
+   "invoked_as": "all",
+   "generated": "2026-10-15T04:28:50Z",
+   "environment": {
+    "python": "3.13.16",
+    "numpy": "2.4.6",
+    "scipy": "1.18.1",
+    "pandas": "2.3.3",
+    "matplotlib": "3.11.2",
+    "statsmodels": "0.15.0",
+    "pandapower": "3.5.4",
+    "opendssdirect.py": "0.9.4",
+    "dss-python": "0.15.7"
+   }
+  },
+  "ch6": {
+   "limit": null,
+   "invoked_as": "all",
+   "generated": "2026-10-15T04:28:50Z",
+   "environment": {
+    "python": "3.13.16",
+    "numpy": "2.4.6",
+    "scipy": "1.18.1",
+    "pandas": "2.3.3",
+    "matplotlib": "3.11.2",
+    "statsmodels": "0.15.0",
+    "pandapower": "3.5.4",
+    "opendssdirect.py": "0.9.4",
+    "dss-python": "0.15.7"
+   }
+  },
+  "realfeeders": {
+   "limit": null,
+   "invoked_as": "realfeeders",
+   "generated": "2026-10-15T04:35:48Z",
+   "environment": {
+    "python": "3.13.16",
+    "numpy": "2.4.6",
+    "scipy": "1.18.1",
+    "pandas": "2.3.3",
+    "matplotlib": "3.11.2",
+    "statsmodels": "0.15.0",
+    "pandapower": "3.5.4",
+    "opendssdirect.py": "0.9.4",
+    "dss-python": "0.15.7"
+   }
+  },
+  "robustness": {
+   "limit": null,
+   "invoked_as": "robustness",
+   "generated": "2026-10-15T04:15:59Z",
+   "environment": {
+    "python": "3.13.16",
+    "numpy": "2.4.6",
+    "scipy": "1.18.1",
+    "pandas": "2.3.3",
+    "matplotlib": "3.11.2",
+    "statsmodels": "0.15.0",
+    "pandapower": "3.5.4",
+    "opendssdirect.py": "0.9.4",
+    "dss-python": "0.15.7"
+   }
+  },
+  "smartds": {
+   "limit": null,
+   "invoked_as": "smartds",
+   "generated": "2026-10-15T04:37:33Z",
+   "environment": {
+    "python": "3.13.16",
+    "numpy": "2.4.6",
+    "scipy": "1.18.1",
+    "pandas": "2.3.3",
+    "matplotlib": "3.11.2",
+    "statsmodels": "0.15.0",
+    "pandapower": "3.5.4",
+    "opendssdirect.py": "0.9.4",
+    "dss-python": "0.15.7"
+   }
+  },
+  "thermal": {
+   "limit": null,
+   "invoked_as": "all",
+   "generated": "2026-10-15T04:28:50Z",
+   "environment": {
+    "python": "3.13.16",
+    "numpy": "2.4.6",
+    "scipy": "1.18.1",
+    "pandas": "2.3.3",
+    "matplotlib": "3.11.2",
+    "statsmodels": "0.15.0",
+    "pandapower": "3.5.4",
+    "opendssdirect.py": "0.9.4",
+    "dss-python": "0.15.7"
+   }
+  },
+  "validation": {
+   "limit": null,
+   "invoked_as": "all",
+   "generated": "2026-10-15T04:28:50Z",
+   "environment": {
+    "python": "3.13.16",
+    "numpy": "2.4.6",
+    "scipy": "1.18.1",
+    "pandas": "2.3.3",
+    "matplotlib": "3.11.2",
+    "statsmodels": "0.15.0",
+    "pandapower": "3.5.4",
+    "opendssdirect.py": "0.9.4",
+    "dss-python": "0.15.7"
+   }
+  }
  }
 }

@@ -73,6 +73,8 @@ class FeederState:
     v_min_service: float = V_MIN_SERVICE_PU
     extra_ev: dict = field(default_factory=dict)
     amp_cap: float | None = None   # planning cap on branch ampacity (A); robustness only
+    thermal: object | None = None  # a shared.thermal.ThermalCriterion: replaces the
+                                   # nameplate test with C57.91 hot-spot and aging (R.2)
 
     # ---------------------------------------------------------------- construction
     @classmethod
@@ -154,7 +156,12 @@ def evaluate(state: FeederState, ev_pen: float = 0.0, hp_pen: float = 0.0,
     v_node = np.abs(v)                                              # (48, n_nodes)
     v_service = v_node[:, state.lay.xfmr_node - 1] - spec.lv_drop_pu * u_x.T
     u_volt_mat = (1.0 - v_service) / (1.0 - state.v_min_service)
-    u_x_mat = u_x.T / state.xfmr_limit
+    if state.thermal is None:
+        u_x_mat = u_x.T / state.xfmr_limit
+    else:
+        from .thermal import utilization
+        u_x_mat = np.vstack([utilization(u_x[:, sl], state.temps[sl], state.thermal)[0]
+                             for sl in (WINTER, SUMMER)])
 
     u_line, u_xfmr, u_volt = float(u_line_mat.max()), float(u_x_mat.max()), float(u_volt_mat.max())
     share_over = float((u_x_mat.max(axis=0) > 1.0).mean())
@@ -175,7 +182,10 @@ def evaluate(state: FeederState, ev_pen: float = 0.0, hp_pen: float = 0.0,
         detail={"node_kw_peak": float(p_node.sum(axis=0).max()), "season": by_season,
                 "u_hour": np.maximum(np.maximum(u_line_mat.max(axis=1), u_x_mat.max(axis=1)),
                                      u_volt_mat.max(axis=1)),
-                "xfmr_share_over": share_over},
+                "xfmr_share_over": share_over,
+                "xfmr_k_max": float(u_x.max()),
+                "xfmr_k_max_season": "winter" if int(np.argmax(u_x.max(axis=0))) < 24
+                                     else "summer"},
     )
 
 

@@ -55,3 +55,14 @@ in data/derived/README.md:
    LICENSES/electricdss-tst-BSD-3-Clause.txt (copied verbatim from the upstream repository).
    The circuit files are NOT redistributed: scripts/fetch_data.py --feeders fetches them
    at a pinned commit. Only statistics computed from them appear in results/realfeeders.json.
+
+7. NREL SMART-DS, used by track V.3. B. Palmintier, C. Mateo Domingo, F. E. Postigo
+   Marcos, T. Gomez San Roman, F. de Cuadra, N. Gensollen, T. Elgindy and P. Duenas,
+   "SMART-DS Synthetic Electrical Network Data OpenDSS Models for SFO, GSO, and AUS", Open
+   Energy Data Initiative (OEDI) submission 2981, National Renewable Energy Laboratory,
+   2020. Creative Commons Attribution 4.0 International. Used: the AUS P1U feeder
+   p1uhs19_1247--p1udt17263 and an August 2018 slice of its load shapes, as vendored by
+   the public repository namana-labs/hugging-base (commit 9d0b983673), because NREL's data
+   lake was not reachable from the build environment. The files are NOT redistributed:
+   scripts/fetch_data.py --smartds fetches them at the pinned commit and checks each
+   file's sha256. Only statistics computed from them appear in results/smartds.json.

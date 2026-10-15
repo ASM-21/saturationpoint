@@ -222,9 +222,9 @@ def test_fails_when_the_real_feeder_sample_caveat_is_deleted(tmp_path):
     assert any("not a sample of US feeders" in e for e in run(tmp_path, findings=broken))
 
 
-def test_fails_when_the_optimism_caveat_is_deleted_from_readme(tmp_path):
-    broken = drop(README, "optimistic next to the public circuits", "fine")
-    assert any("optimistic next to the public circuits" in e
+def test_fails_when_the_bracket_caveat_is_deleted_from_readme(tmp_path):
+    broken = drop(README, "the public models bracket every saturation level", "all is fine")
+    assert any("the public models bracket every saturation level" in e
                for e in run(tmp_path, readme=broken))
 
 
@@ -279,3 +279,54 @@ def test_ship_check_history_mode_allows_contributor_signoffs_outside_release(tmp
     run("git", *ident, "commit", "-q", "-m", "fix typo\n\nSigned-off-by: A Person <a@b.org>")
     assert ship("--history") == 0                 # CI on a contributor's pull request
     assert ship("--history", "--release") == 1    # a release keeps messages clean
+
+
+# ---------------------------------------------------------------- v1.2.0 tracks
+
+def test_fails_when_a_thermal_table_cell_drifts(tmp_path):
+    fals = (ROOT / "FALSIFICATION.md").read_text()
+    row = next(x for x in cc.r2_table_rows(cc.load_results())
+               if x.startswith("| C57.91 normal life |"))
+    cells = row.split(" | ")
+    cells[1] = "99.9%"                                  # the normal-life EV median
+    assert row in fals
+    errs = _check_with_falsification(tmp_path, fals.replace(row, " | ".join(cells)))
+    assert any("r2_table" in e for e in errs)
+
+
+def test_fails_when_a_smartds_table_cell_drifts(tmp_path):
+    fals = (ROOT / "FALSIFICATION.md").read_text()
+    row = cc.v3_table_rows(cc.load_results())[0]
+    cells = row.split(" | ")
+    cells[3] = "12.3%"                                  # the protocol run's 5% level
+    assert row in fals
+    errs = _check_with_falsification(tmp_path, fals.replace(row, " | ".join(cells)))
+    assert any("v3_table" in e for e in errs)
+
+
+def test_fails_when_the_thermal_nameplate_column_disagrees_with_chapter_1(tmp_path):
+    import copy
+
+    res = copy.deepcopy(cc.load_results())
+    res["saturation_under_thermal_limits"]["value"]["nameplate"]["ev_unmanaged_median"] += 1.0
+    r, f = tmp_path / "README.md", tmp_path / "FINDINGS.md"
+    r.write_text(README)
+    f.write_text(FINDINGS)
+    assert any("[consistency] R.2" in e for e in cc.check(r, f, results=res))
+
+
+def test_fails_when_the_4_8_outcome_is_misreported(tmp_path):
+    want = {cid: f for cid, _, f in cc.FIGURES}["h48_predictions_failed"](cc.load_results())
+    broken = drop(FINDINGS, want, "every prediction held")
+    assert any("h48_predictions_failed" in e for e in run(tmp_path, findings=broken))
+
+
+def test_fails_when_the_smartds_test_outcome_is_flipped(tmp_path):
+    want = {cid: f for cid, _, f in cc.FIGURES}["v3_test"](cc.load_results())
+    broken = drop(FINDINGS, want, "On this one feeder the test is not met")
+    assert any("v3_test" in e for e in run(tmp_path, findings=broken))
+
+
+def test_fails_when_the_4_8_preregistration_pointer_is_deleted(tmp_path):
+    broken = drop(FINDINGS, "PREREGISTRATION.md, addendum 2", "the notes")
+    assert any("addendum 2" in e for e in run(tmp_path, findings=broken))

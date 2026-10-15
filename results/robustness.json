@@ -49,8 +49,8 @@
         "h1_dc_median_kw": 208.740234375,
         "h1_dc_share_positive": 0.67,
         "n": 100,
-        "stagger_gain_median": 8.69140625,
-        "stagger_share_positive": 0.66,
+        "stagger_gain_median": 8.0078125,
+        "stagger_share_positive": 0.7,
         "timer_worse_share": 0.62
       },
       "base": {
@@ -62,8 +62,8 @@
         "h1_dc_median_kw": 252.685546875,
         "h1_dc_share_positive": 0.68,
         "n": 100,
-        "stagger_gain_median": 10.546875,
-        "stagger_share_positive": 0.66,
+        "stagger_gain_median": 8.203125,
+        "stagger_share_positive": 0.7,
         "timer_worse_share": 0.6
       },
       "dc_at_feeder_end": {
@@ -75,8 +75,8 @@
         "h1_dc_median_kw": 131.8359375,
         "h1_dc_share_positive": 0.63,
         "n": 100,
-        "stagger_gain_median": 10.546875,
-        "stagger_share_positive": 0.66,
+        "stagger_gain_median": 8.203125,
+        "stagger_share_positive": 0.7,
         "timer_worse_share": 0.6
       },
       "dc_at_substation": {
@@ -88,8 +88,8 @@
         "h1_dc_median_kw": 230.712890625,
         "h1_dc_share_positive": 0.67,
         "n": 100,
-        "stagger_gain_median": 10.546875,
-        "stagger_share_positive": 0.66,
+        "stagger_gain_median": 8.203125,
+        "stagger_share_positive": 0.7,
         "timer_worse_share": 0.6
       },
       "ev_14kwh": {
@@ -101,8 +101,8 @@
         "h1_dc_median_kw": 161.1328125,
         "h1_dc_share_positive": 0.59,
         "n": 100,
-        "stagger_gain_median": 7.6171875,
-        "stagger_share_positive": 0.62,
+        "stagger_gain_median": 7.03125,
+        "stagger_share_positive": 0.69,
         "timer_worse_share": 0.58
       },
       "ev_8kwh": {
@@ -115,7 +115,7 @@
         "h1_dc_share_positive": 0.69,
         "n": 100,
         "stagger_gain_median": 12.890625,
-        "stagger_share_positive": 0.76,
+        "stagger_share_positive": 0.77,
         "timer_worse_share": 0.73
       },
       "resampled_population": {
@@ -128,7 +128,7 @@
         "h1_dc_share_positive": 0.69,
         "n": 100,
         "stagger_gain_median": 2.63671875,
-        "stagger_share_positive": 0.56,
+        "stagger_share_positive": 0.6,
         "timer_worse_share": 0.6
       },
       "trunk_limit_400a": {
@@ -140,8 +140,8 @@
         "h1_dc_median_kw": 241.69921875,
         "h1_dc_share_positive": 0.67,
         "n": 100,
-        "stagger_gain_median": 10.546875,
-        "stagger_share_positive": 0.66,
+        "stagger_gain_median": 8.203125,
+        "stagger_share_positive": 0.7,
         "timer_worse_share": 0.6
       },
       "trunk_limit_600a": {
@@ -153,8 +153,8 @@
         "h1_dc_median_kw": 261.8408203125,
         "h1_dc_share_positive": 0.68,
         "n": 100,
-        "stagger_gain_median": 10.546875,
-        "stagger_share_positive": 0.66,
+        "stagger_gain_median": 8.203125,
+        "stagger_share_positive": 0.7,
         "timer_worse_share": 0.6
       },
       "xfmr_limit_1.2": {
@@ -166,8 +166,8 @@
         "h1_dc_median_kw": 439.453125,
         "h1_dc_share_positive": 0.89,
         "n": 100,
-        "stagger_gain_median": 17.96875,
-        "stagger_share_positive": 0.79,
+        "stagger_gain_median": 20.41015625,
+        "stagger_share_positive": 0.81,
         "timer_worse_share": 0.83
       }
     },
@@ -217,8 +217,8 @@
         "h1_dc_median_kw": 252.685546875,
         "h1_dc_share_positive": 0.68,
         "n": 100,
-        "stagger_gain_median": 10.546875,
-        "stagger_share_positive": 0.66,
+        "stagger_gain_median": 8.203125,
+        "stagger_share_positive": 0.7,
         "timer_worse_share": 0.6
       }
     },
@@ -246,7 +246,7 @@
       ],
       "stagger_gain_median": [
         2.63671875,
-        17.96875
+        20.41015625
       ]
     },
     "what": "Range of each headline LEVEL across the variants: the honest error bar on the numbers the README quotes from the base case."

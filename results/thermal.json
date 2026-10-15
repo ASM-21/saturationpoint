@@ -1,0 +1,161 @@
+{
+  "saturation_under_thermal_limits": {
+    "blocker": "",
+    "inputs": {
+      "ambient": "the station's hourly TMY3 dry-bulb temperature on each design day",
+      "exponents": "n = m = 0.8 (IEC 60076-7 ONAN distribution transformers: x 0.8, y 1.6, as tabulated in Electricity North West, ENWL002 thermal monitoring report, Table 2-1)",
+      "gassing": "hottest spot <= 140 C (C57.91 clause 8.2.1), no daily aging limit",
+      "loss_ratio": "R = 5 (ASSUMED; swept 2 to 9)",
+      "model": "IEEE C57.91-2011 Clause 7 exponential equations; aging acceleration exp(15000/383 - 15000/(TH + 273)), 110 C reference",
+      "n_feeders": 300,
+      "normal_life": "daily F_EQA <= 1 and hottest spot <= 120 C",
+      "oil_time_constant_h": "3 (IEC 60076-7: 180 min, same source)",
+      "rated_rises_c": "top oil 55, hottest spot over top oil 25: the 80 C hottest-spot rise of the 65 C average-rise convention (ASSUMED)"
+    },
+    "name": "saturation_under_thermal_limits",
+    "provenance": "modeled",
+    "scope": "One thermal parameter set for every transformer, hourly load and hourly ambient, each design day repeated to its daily steady state. No transformer is assumed pre-aged, and real units differ from the assumed rises and time constant.",
+    "track": "R.2",
+    "units": "% of households (EV) / % of gas-heated homes (heat pumps)",
+    "value": {
+      "gassing": {
+        "ev_tou_timer_median": 54.39453125,
+        "ev_unmanaged_median": 97.75390625,
+        "ev_unmanaged_no_limit_by_100pct_share": 0.49,
+        "ev_unmanaged_transformer_binding_share": 0.1373,
+        "ev_unmanaged_transformer_peak_loading_when_binding": {
+          "summer": 1.24184340845744,
+          "winter": 1.320311046507668
+        },
+        "ev_unmanaged_winter_binding_share": 0.5621,
+        "hp_median": 40.13671875,
+        "hp_no_limit_by_100pct_share": 0.2967,
+        "hp_transformer_binding_share": 0.1374,
+        "hp_transformer_peak_loading_when_binding": {
+          "summer": null,
+          "winter": 1.5290925184419475
+        },
+        "hp_winter_binding_share": 1.0,
+        "timer_below_unmanaged_share": 0.6833
+      },
+      "nameplate": {
+        "ev_tou_timer_median": 15.234375,
+        "ev_unmanaged_median": 22.4609375,
+        "ev_unmanaged_no_limit_by_100pct_share": 0.0667,
+        "ev_unmanaged_transformer_binding_share": 0.8357,
+        "ev_unmanaged_transformer_peak_loading_when_binding": {
+          "summer": 0.9371838588851407,
+          "winter": 0.9449627042602107
+        },
+        "ev_unmanaged_winter_binding_share": 0.6429,
+        "hp_median": 21.77734375,
+        "hp_no_limit_by_100pct_share": 0.2533,
+        "hp_transformer_binding_share": 0.6964,
+        "hp_transformer_peak_loading_when_binding": {
+          "summer": null,
+          "winter": 0.9470881133155379
+        },
+        "hp_winter_binding_share": 1.0,
+        "timer_below_unmanaged_share": 0.6267
+      },
+      "normal_life": {
+        "ev_tou_timer_median": 47.75390625,
+        "ev_unmanaged_median": 78.7109375,
+        "ev_unmanaged_no_limit_by_100pct_share": 0.38,
+        "ev_unmanaged_transformer_binding_share": 0.3656,
+        "ev_unmanaged_transformer_peak_loading_when_binding": {
+          "summer": 1.2137046591668628,
+          "winter": 1.4987595575901693
+        },
+        "ev_unmanaged_winter_binding_share": 0.4516,
+        "hp_median": 38.57421875,
+        "hp_no_limit_by_100pct_share": 0.2967,
+        "hp_transformer_binding_share": 0.1943,
+        "hp_transformer_peak_loading_when_binding": {
+          "summer": null,
+          "winter": 1.3900228102593803
+        },
+        "hp_winter_binding_share": 1.0,
+        "timer_below_unmanaged_share": 0.6733
+      },
+      "pct120": {
+        "ev_tou_timer_median": 29.19921875,
+        "ev_unmanaged_median": 54.39453125,
+        "ev_unmanaged_no_limit_by_100pct_share": 0.2033,
+        "ev_unmanaged_transformer_binding_share": 0.6527,
+        "ev_unmanaged_transformer_peak_loading_when_binding": {
+          "summer": 1.1089015593280798,
+          "winter": 1.1392927890732656
+        },
+        "ev_unmanaged_winter_binding_share": 0.6109,
+        "hp_median": 33.30078125,
+        "hp_no_limit_by_100pct_share": 0.2933,
+        "hp_transformer_binding_share": 0.434,
+        "hp_transformer_peak_loading_when_binding": {
+          "summer": null,
+          "winter": 1.122257985253718
+        },
+        "hp_winter_binding_share": 1.0,
+        "timer_below_unmanaged_share": 0.7733
+      }
+    },
+    "what": "Median saturation on the 300-feeder population with the service-transformer test set four ways: nameplate, 120% of nameplate, the IEEE C57.91 normal-life criterion and the C57.91 gassing limit, each with lines and voltage tested as everywhere else; with the season and element that bind, the peak transformer loading each criterion allows at saturation, and how often the single-boundary TOU timer saturates below unmanaged charging under each."
+  },
+  "thermal_parameter_sensitivity": {
+    "blocker": "",
+    "inputs": {
+      "variants": {
+        "r_loss_2": {
+          "r_loss": 2.0
+        },
+        "r_loss_9": {
+          "r_loss": 9.0
+        },
+        "tau_2h": {
+          "tau_to_h": 2.0
+        },
+        "tau_4h": {
+          "tau_to_h": 4.0
+        }
+      }
+    },
+    "name": "thermal_parameter_sensitivity",
+    "provenance": "modeled",
+    "scope": "",
+    "track": "R.2",
+    "units": "% of households / % of gas-heated homes",
+    "value": {
+      "ev_unmanaged_median_range": [
+        69.04296875,
+        86.328125
+      ],
+      "hp_median_range": [
+        37.5,
+        39.84375
+      ],
+      "runs": {
+        "base": {
+          "ev_unmanaged_median": 78.7109375,
+          "hp_median": 38.57421875
+        },
+        "r_loss_2": {
+          "ev_unmanaged_median": 73.6328125,
+          "hp_median": 39.84375
+        },
+        "r_loss_9": {
+          "ev_unmanaged_median": 78.7109375,
+          "hp_median": 37.5
+        },
+        "tau_2h": {
+          "ev_unmanaged_median": 69.04296875,
+          "hp_median": 37.5
+        },
+        "tau_4h": {
+          "ev_unmanaged_median": 86.328125,
+          "hp_median": 39.2578125
+        }
+      }
+    },
+    "what": "The normal-life criterion re-run with the oil time constant at 2 h and 4 h and the loss ratio at 2 and 9."
+  }
+}

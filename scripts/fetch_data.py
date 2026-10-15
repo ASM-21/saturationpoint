@@ -70,32 +70,47 @@ def get(url: str, dest: Path) -> None:
     urllib.request.urlretrieve(url, dest)
 
 
-def fetch_feeders(dest: Path) -> None:
-    """Sparse, blob-less checkout of the pinned electricdss-tst commit (needs git)."""
+def sparse_checkout(dest: Path, repo_url: str, commit: str, paths) -> None:
+    """Sparse, blob-less checkout of one pinned commit (needs git)."""
     import subprocess
 
-    from saturationpoint.xval.real_feeders import PINNED_COMMIT, REPO_URL, SPARSE_PATHS
-
     def git(*a, capture=False):
-        return subprocess.run(["git", "-C", str(dest), *a], check=True, text=True,
-                              capture_output=capture)
+        return subprocess.run(["git", "-C", str(dest), "-c", "gc.auto=0", *a], check=True,
+                              text=True, capture_output=capture)
 
     if (dest / ".git").exists():
         head = git("rev-parse", "HEAD", capture=True).stdout.strip()
-        if head == PINNED_COMMIT:
+        if head == commit:
             print(f"  have {dest.name} @ {head[:10]}")
             return
-        raise SystemExit(f"{dest} is a checkout of {head[:10]}, not {PINNED_COMMIT[:10]}; "
+        raise SystemExit(f"{dest} is a checkout of {head[:10]}, not {commit[:10]}; "
                          f"move it aside and re-run")
     dest.mkdir(parents=True, exist_ok=True)
     git("init", "-q")
-    git("remote", "add", "origin", REPO_URL)
+    git("remote", "add", "origin", repo_url)
     git("config", "core.sparseCheckout", "true")
     (dest / ".git" / "info").mkdir(parents=True, exist_ok=True)
-    (dest / ".git" / "info" / "sparse-checkout").write_text("\n".join(SPARSE_PATHS) + "\n")
-    print(f"  get  {REPO_URL} @ {PINNED_COMMIT[:10]} (sparse)")
-    git("fetch", "-q", "--depth", "1", "--filter=blob:none", "origin", PINNED_COMMIT)
+    (dest / ".git" / "info" / "sparse-checkout").write_text("\n".join(paths) + "\n")
+    print(f"  get  {repo_url} @ {commit[:10]} (sparse)")
+    git("fetch", "-q", "--depth", "1", "--filter=blob:none", "origin", commit)
     git("checkout", "-q", "FETCH_HEAD")
+
+
+def fetch_feeders(dest: Path) -> None:
+    """The EPRI test circuits and the IEEE 8500-node feeder at the pinned commit."""
+    from saturationpoint.xval.real_feeders import PINNED_COMMIT, REPO_URL, SPARSE_PATHS
+
+    sparse_checkout(dest, REPO_URL, PINNED_COMMIT, SPARSE_PATHS)
+
+
+def fetch_smartds(dest: Path) -> None:
+    """One NREL SMART-DS feeder and its August load-shape slice, from the public GitHub
+    repository that vendors them, at a pinned commit; every file's sha256 is checked."""
+    from saturationpoint.xval.smartds import MIRROR_COMMIT, MIRROR_PATHS, MIRROR_URL, verify
+
+    sparse_checkout(dest, MIRROR_URL, MIRROR_COMMIT, MIRROR_PATHS)
+    verify(dest)
+    print("  sha256 of every SMART-DS file matches the pinned manifest")
 
 
 def main() -> int:
@@ -105,12 +120,18 @@ def main() -> int:
                     help="fetch the public OpenDSS feeder models track V.2 runs on")
     ap.add_argument("--feeders-dest", default=None,
                     help="where to put them (default data/raw/electricdss-tst)")
+    ap.add_argument("--smartds", action="store_true",
+                    help="fetch the NREL SMART-DS feeder track V.3 runs on")
     args = ap.parse_args()
 
-    if args.feeders:
-        print("Public feeder models (dss-extensions/electricdss-tst):")
-        fetch_feeders(Path(args.feeders_dest) if args.feeders_dest
-                      else RAW / "electricdss-tst")
+    if args.feeders or args.smartds:
+        if args.feeders:
+            print("Public feeder models (dss-extensions/electricdss-tst):")
+            fetch_feeders(Path(args.feeders_dest) if args.feeders_dest
+                          else RAW / "electricdss-tst")
+        if args.smartds:
+            print("NREL SMART-DS feeder (GitHub mirror, pinned, sha256-checked):")
+            fetch_smartds(RAW / "smart-ds")
         return 0
 
     print("TMY3 weather (NREL/OpenStudio-HPXML):")

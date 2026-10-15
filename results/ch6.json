@@ -342,9 +342,9 @@
     "units": "ratio / % penetration",
     "value": {
       "median_peak_ratio_single_over_unmanaged": 1.0764665419066848,
-      "median_peak_ratio_staggered_over_unmanaged": 0.9282731088110788,
+      "median_peak_ratio_staggered_over_unmanaged": 0.9146062805691546,
       "median_saturation_single_pct": 15.234375,
-      "median_saturation_staggered_pct": 25.87890625,
+      "median_saturation_staggered_pct": 25.78125,
       "median_saturation_unmanaged_pct": 22.4609375
     },
     "what": "Feeder peak and EV saturation penetration under a single off-peak boundary, under four staggered boundaries carrying the same prices, and under no signal at all."
@@ -359,21 +359,21 @@
     "units": "percentage points of EV penetration",
     "value": {
       "alpha": 0.05,
-      "ci_high": 9.27734375,
-      "ci_low": 2.9296875,
+      "ci_high": 8.7890625,
+      "ci_low": 5.36865234375,
       "mde_dz": 0.16552268361614336,
-      "mde_units": 2.932139977056372,
-      "mean_diff": 13.618489583333334,
-      "median_diff": 6.4453125,
-      "median_nonzero": 16.40625,
+      "mde_units": 2.6558912287490104,
+      "mean_diff": 13.410807291666666,
+      "median_diff": 7.421875,
+      "median_nonzero": 12.890625,
       "n": 300,
-      "n_nonzero": 203,
-      "p_value": 8.614513327855251e-32,
+      "n_nonzero": 216,
+      "p_value": 1.1610375860560804e-36,
       "power": 0.8,
-      "sd_diff": 17.71442990772294,
-      "share_negative": 0.03,
-      "share_positive": 0.6466666666666666,
-      "statistic": 520.5
+      "sd_diff": 16.045481928677372,
+      "share_negative": 0.006666666666666667,
+      "share_positive": 0.7133333333333334,
+      "statistic": 88.0
     },
     "what": "Paired gain in EV hosting capacity from staggering the boundary, same feeders, same prices, same responder share."
   }

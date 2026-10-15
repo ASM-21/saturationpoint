@@ -96,6 +96,74 @@ def ev_model_vs_field_trials(seed: int = 20261008) -> dict:
     return out
 
 
+# what the US EV Project measured at home (Idaho National Laboratory), as published
+INL = ("Schey, Scoffield & Smart, A First Look at the Impact of Electric Vehicle Charging on "
+       "the Electric Grid in The EV Project, EVS26, 2012 (Q4 2011, 2,704 residential Level 2 "
+       "EVSE serving Nissan LEAFs)")
+US_FIELD = {
+    "weekday_peak_hour_no_tou": (20, f"{INL}: Nashville, no TOU rate, weekday demand peaks in "
+                                     f"the 20:00 hour"),
+    "peak_kw_per_evse_no_tou": (0.65, f"{INL}: Nashville weekday peak median demand per EVSE"),
+    "peak_kw_per_evse_tou": (1.05, f"{INL}: San Francisco, PG&E EV TOU rate with off-peak "
+                                   f"from midnight, spike at 00:00 and peak at 01:00"),
+    "session_kw": (3.3, "the 2011 LEAF's onboard charger rating, which caps every session"),
+    "connected_hours_mean": (11.5, f"{INL}: average time connected per charging event"),
+    "charging_hours_mean": (2.2, f"{INL}: average time drawing power per charging event"),
+}
+# what a Canadian side-by-side test house measured (Natural Resources Canada)
+NRCAN = ("Sager, Armstrong & Szadkowski, Cooling and Heating Season Performance Assessment of a "
+         "Cold Climate Air Source Heat Pump at the Canadian Centre for Housing Technology, "
+         "NRCan, 2013")
+HP_FIELD = {-21.1: (1.5, NRCAN), 4.9: (3.0, NRCAN)}
+
+
+def ev_model_vs_us_field_data(seed: int = 20261008, n: int = 2000) -> dict:
+    """The repo's home-charging model next to the EV Project's US home-charging data.
+
+    The EV Project's vehicles charged at 3.3 kW and the model's mix averages about 7.5 kW,
+    so demand is compared as a share of the session power, not in kW.
+    """
+    import numpy as np
+
+    from .shared import evsessions as evs
+
+    p = evs.EVParams()
+    f = evs.sample_fleet(n, np.random.default_rng(seed), p)
+    un = evs.charging_profiles(f, "unmanaged", p)
+    timer = evs.charging_profiles(f, "tou_timer", evs.EVParams(tou_start_h=0.0),
+                                  rng=np.random.default_rng(seed))
+    kw = float(f.power_kw.mean())
+    tot_un, tot_t = un.sum(axis=0), timer.sum(axis=0)
+    out = {
+        "peak_hour_unmanaged": {"winter_day": int(np.argmax(tot_un[:24])),
+                                "summer_day": int(np.argmax(tot_un[24:]))},
+        "peak_share_of_session_kw_unmanaged": round(float(tot_un.max() / n / kw), 4),
+        "peak_share_of_session_kw_midnight_timer": round(float(tot_t.max() / n / kw), 4),
+        "peak_hour_midnight_timer": {"winter_day": int(np.argmax(tot_t[:24])),
+                                     "summer_day": int(np.argmax(tot_t[24:]))},
+    }
+    sess = US_FIELD["session_kw"][0]
+    out["field"] = {
+        "peak_share_of_session_kw_no_tou": round(US_FIELD["peak_kw_per_evse_no_tou"][0] / sess, 4),
+        "peak_share_of_session_kw_tou": round(US_FIELD["peak_kw_per_evse_tou"][0] / sess, 4),
+        "weekday_peak_hour_no_tou": US_FIELD["weekday_peak_hour_no_tou"][0],
+        "connected_hours_mean": US_FIELD["connected_hours_mean"][0],
+        "charging_hours_mean": US_FIELD["charging_hours_mean"][0],
+    }
+    return out
+
+
+def hp_model_vs_field_cop() -> dict:
+    import numpy as np
+
+    from .shared.loads import hp_cop
+
+    t = np.array(sorted(HP_FIELD), dtype=float)
+    model = hp_cop(t, HomeParams())
+    return {f"{tc:+.1f}C": {"model_cop": round(float(m), 2), "measured_cop": HP_FIELD[tc][0]}
+            for tc, m in zip(t, model)}
+
+
 def population_stats(limit=None) -> list[dict]:
     specs, _ = load_population(limit)
     stations = load_stations()
@@ -155,6 +223,26 @@ def track_v1(limit=None):
                inputs={"published": {k: {"value": v, "source": src}
                                      for k, (v, src) in FIELD_TRIALS.items()},
                        "seed": 20261008}),
+        Result("V.1", "ev_model_vs_us_field_data", ev_model_vs_us_field_data(), "mixed",
+               MODELED,
+               "The home-charging model next to the US EV Project's residential data: the "
+               "hour unmanaged home charging peaks, the fleet's coincident peak as a share of "
+               "session power with no TOU rate and with every vehicle on a midnight timer, "
+               "and the connected and charging durations reported per event.",
+               scope="The EV Project's no-TOU and TOU figures come from different cities "
+                     "(Nashville and San Francisco), and in San Francisco not every driver "
+                     "used a timer, so the TOU comparison bounds rather than matches. The "
+                     "model's durations are per day and the project's per event.",
+               inputs={"published": {k: {"value": v, "source": src}
+                                     for k, (v, src) in US_FIELD.items()},
+                       "seed": 20261008, "n_vehicles": 2000}),
+        Result("V.1", "hp_model_vs_field_cop", hp_model_vs_field_cop(), "COP", MODELED,
+               "The heat pump model's COP curve at the two outdoor temperatures a Canadian "
+               "test-house study reported for a cold-climate air-source heat pump.",
+               scope="One unit of 2013 vintage in one test house; a point check of the curve, "
+                     "not of seasonal performance.",
+               inputs={"published": {f"{k:+.1f}C": {"cop": v[0], "source": v[1]}
+                                     for k, v in HP_FIELD.items()}}),
         Result("V.1", "population_peak_vs_trunk_planning_limits", planning, "share of feeders",
                MODELED,
                "How many feeders' existing peak current at the substation already exceeds the "

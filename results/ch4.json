@@ -131,6 +131,128 @@
     "value": 1.0044775541467317,
     "what": "Winter-day EV charging energy divided by summer-day energy on the same feeder. The seasonal ratio itself is measured from ACN-Data month-to-month session energy; what is modeled here is how it lands on a feeder."
   },
+  "h1_aware_coordination_heat_pump_capacity": {
+    "blocker": "",
+    "inputs": {
+      "ev_penetration_pct": 20.0,
+      "n_feeders": 300
+    },
+    "name": "h1_aware_coordination_heat_pump_capacity",
+    "provenance": "modeled",
+    "scope": "Pre-registered in PREREGISTRATION.md addendum 2 before the code was written; same estimator, alpha and minimum detectable effect as 4.3.",
+    "track": "4.8",
+    "units": "percentage points of heat pump penetration",
+    "value": {
+      "aware_feeder_vs_unmanaged": {
+        "alpha": 0.05,
+        "ci_high": 0.0,
+        "ci_low": 0.0,
+        "mde_dz": 0.16552268361614336,
+        "mde_units": 3.4112500904236422,
+        "mean_diff": 5.457682291666667,
+        "median_diff": 0.0,
+        "median_nonzero": 3.7109375,
+        "n": 300,
+        "n_nonzero": 133,
+        "p_value": 5.462709961916899e-11,
+        "power": 0.8,
+        "sd_diff": 20.6089583366986,
+        "share_negative": 0.08,
+        "share_positive": 0.36333333333333334,
+        "statistic": 1536.0
+      },
+      "aware_transformer_vs_unmanaged": {
+        "alpha": 0.05,
+        "ci_high": 1.7578125,
+        "ci_low": 0.390625,
+        "mde_dz": 0.16552268361614336,
+        "mde_units": 3.9508989384653987,
+        "mean_diff": 10.985026041666666,
+        "median_diff": 1.3671875,
+        "median_nonzero": 6.8359375,
+        "n": 300,
+        "n_nonzero": 172,
+        "p_value": 5.514204855732078e-30,
+        "power": 0.8,
+        "sd_diff": 23.869229595308887,
+        "share_negative": 0.0,
+        "share_positive": 0.5733333333333334,
+        "statistic": 0.0
+      },
+      "blind_vs_unmanaged": {
+        "alpha": 0.05,
+        "ci_high": 0.0,
+        "ci_low": 0.0,
+        "mde_dz": 0.16552268361614336,
+        "mde_units": 3.547428130816218,
+        "mean_diff": 5.04296875,
+        "median_diff": 0.0,
+        "median_nonzero": 3.3203125,
+        "n": 300,
+        "n_nonzero": 138,
+        "p_value": 9.52378395744865e-09,
+        "power": 0.8,
+        "sd_diff": 21.431673613043323,
+        "share_negative": 0.10333333333333333,
+        "share_positive": 0.3566666666666667,
+        "statistic": 2095.5
+      },
+      "median_capacity_pct": {
+        "aware_feeder": 7.421875,
+        "aware_transformer": 15.4296875,
+        "blind": 7.6171875,
+        "unmanaged": 1.46484375
+      },
+      "share_binding_overnight": {
+        "aware_feeder": 0.6,
+        "unmanaged": 0.0333
+      }
+    },
+    "what": "H1's primary outcome re-tested with coordinators that see heat pump load: paired change in heat pump hosting capacity relative to unmanaged charging at 20% EV, for the blind feeder-level fill of 4.3, a feeder-level fill that sees the heat pumps present, and the same fill run per service transformer."
+  },
+  "h1_aware_coordination_mechanism": {
+    "blocker": "",
+    "inputs": {
+      "ev_penetration_pct": 20.0,
+      "peak_hours_counted": 6
+    },
+    "name": "h1_aware_coordination_mechanism",
+    "provenance": "modeled",
+    "scope": "",
+    "track": "4.8",
+    "units": "share",
+    "value": {
+      "heat_pump_level_for_aware_schedules": "each feeder's unmanaged heat pump saturation",
+      "median_share_ev_energy_in_hp_peak_hours": {
+        "aware_feeder": 0.2739,
+        "aware_xfmr": 0.212,
+        "blind": 0.3847,
+        "unmanaged": 0.104
+      }
+    },
+    "what": "Share of winter-design-day EV energy in the six highest heat pump hours, per schedule, measured as in 4.3's diagnostic."
+  },
+  "h1_aware_coordination_predictions": {
+    "blocker": "",
+    "inputs": {
+      "preregistration": "PREREGISTRATION.md, addendum 2"
+    },
+    "name": "h1_aware_coordination_predictions",
+    "provenance": "modeled",
+    "scope": "",
+    "track": "4.8",
+    "units": "outcome",
+    "value": {
+      "P1_fewer_losers_and_less_ev_in_hp_peak": false,
+      "P2_positive_significant_median": false,
+      "P3_transformer_gains_on_at_least_as_many": true,
+      "share_gaining_aware_feeder": 0.3633,
+      "share_gaining_aware_transformer": 0.5733,
+      "share_losing_aware_feeder": 0.08,
+      "share_losing_blind": 0.1033
+    },
+    "what": "Outcome of the three predictions committed in PREREGISTRATION.md addendum 2, each scored by the rule written there."
+  },
   "h1_mechanism_ev_energy_in_heat_pump_peak_hours": {
     "blocker": "",
     "inputs": {
@@ -281,6 +403,56 @@
     "units": "utilization units",
     "value": 9.306888593130225e-10,
     "what": "Largest absolute disagreement in any constraint utilization between the vectorized evaluator used by every chapter and an independently written per-hour recomputation of the same stacked scenario. The first version of this check reported a relative difference and blew up on feeders whose voltage utilization is negative (service voltage above 1.0 pu); the independent script had also clamped it at zero. Both were fixed."
+  },
+  "transformer_coordination_point_load_headroom": {
+    "blocker": "",
+    "inputs": {
+      "ev_penetration_pct": 20.0
+    },
+    "name": "transformer_coordination_point_load_headroom",
+    "provenance": "modeled",
+    "scope": "",
+    "track": "4.8",
+    "units": "kW",
+    "value": {
+      "aware_transformer_vs_blind": {
+        "alpha": 0.05,
+        "ci_high": 0.0,
+        "ci_low": 0.0,
+        "mde_dz": 0.16552268361614336,
+        "mde_units": 351.1707923857072,
+        "mean_diff": 762.02392578125,
+        "median_diff": 0.0,
+        "median_nonzero": 3.662109375,
+        "n": 300,
+        "n_nonzero": 165,
+        "p_value": 3.299616387584767e-05,
+        "power": 0.8,
+        "sd_diff": 2121.5871124956657,
+        "share_negative": 0.25333333333333335,
+        "share_positive": 0.2966666666666667,
+        "statistic": 4301.0
+      },
+      "aware_transformer_vs_unmanaged": {
+        "alpha": 0.05,
+        "ci_high": 651.85546875,
+        "ci_low": 452.2705078125,
+        "mde_dz": 0.16552268361614336,
+        "mde_units": 417.712846246967,
+        "mean_diff": 1509.09423828125,
+        "median_diff": 540.1611328125,
+        "median_nonzero": 681.15234375,
+        "n": 300,
+        "n_nonzero": 255,
+        "p_value": 1.4046223940215384e-43,
+        "power": 0.8,
+        "sd_diff": 2523.5988030236817,
+        "share_negative": 0.0,
+        "share_positive": 0.85,
+        "statistic": 0.0
+      }
+    },
+    "what": "Firm point-load headroom at 20% EV with no heat pumps when charging is coordinated per service transformer, against the feeder-level fill (the price of coordinating per transformer instead of at the feeder head) and against unmanaged charging. Reported without a prediction."
   },
   "which_load_saturates_first": {
     "blocker": "",

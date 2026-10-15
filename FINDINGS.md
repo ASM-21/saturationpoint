@@ -1,11 +1,11 @@
 # SaturationPoint: findings
 
-Version 1.1.1, tag `findings-2026-10` (the first release is `findings-2026-09`). Every
+Version 1.2.0, tag `findings-2026-10` (the first release is `findings-2026-09`). Every
 number below is recomputed from `results/*.json` by `tools/check_claims.py`, and the build
 fails if the prose drifts. Each claim says whether its number is measured (computed
 directly from a public dataset) or modeled (the output of a model this repo implements).
-Where the October 2026 literature review or the real-feeder check changed a claim, the
-claim says what changed.
+Where a literature search, a check against public feeder models, the transformer thermal
+check or a bug fix changed a claim, the claim says what changed.
 
 ## Scope conditions (apply to every claim)
 
@@ -14,41 +14,58 @@ claim says what changed.
   from a stated parameter box and kept only if every limit sits at 95% or less at today's
   load. Draws that fail are mostly long, high-impedance feeders a real utility would fix
   with a mid-line regulator the model does not have, so the population skews short.
-- The population sits inside published US ranges on customers per feeder, trunk length
-  and installed transformer kVA per customer, but it is lighter than the typical
-  utility-validated feeder and has more headroom than seven public utility-derived
-  circuits, so its saturation levels are optimistic, and first-violation levels are a
-  property of the synthetic population rather than of real feeders (claim 13).
+- The population sits inside published US ranges on customers per feeder, trunk length and
+  installed transformer kVA per customer, but it is lighter than the typical
+  utility-validated feeder. Seven public utility-derived circuits have far less headroom
+  and one NREL SMART-DS feeder about the same, so first-violation levels are a property of
+  the synthetic population rather than of real feeders, and the public models bracket them
+  (claim 13).
 - "Saturation" means a steady-state limit: branch ampacity, service-transformer nameplate,
-  or service voltage below ANSI Range A (0.95 pu). It never means protection, transformer
-  aging, flicker, unbalance, or dynamic and ride-through behaviour.
+  or service voltage below ANSI Range A (0.95 pu). Track R.2 replaces nameplate with the
+  IEEE C57.91 hottest-spot and daily-aging limits as an alternative criterion, and says so
+  wherever it is quoted. Saturation never means protection, flicker, unbalance, or dynamic
+  and ride-through behaviour.
 - Time resolution is hourly over two real TMY3 design days per feeder (the station's
   coldest and hottest day). Claim 3 measures what that hides.
 - EV charging energy and power distributions come from ACN-Data, which is workplace and
   campus charging; home arrival times are an assumption, stress-tested in claim 2.
-  Measured the way two UK field trials report (track V.1), the model's after-diversity
-  peak across 2,000 vehicles is 20.5% of the mean charger rating, inside Low Carbon
-  London's under 30%, and vehicles stay plugged in for 13.5 hours on average, in line with
-  Electric Nation's over 12. Its sessions are longer and more frequent than Electric
-  Nation's UK drivers' (3.0 hours and 4.5 plug-ins a week, against 1.5 hours and about
-  three); the model's daily energy is an assumed US figure, and claim 12 varies it.
+  Measured the way field trials report (track V.1), the model's after-diversity peak
+  across 2,000 vehicles is 20.5% of the mean charger rating, inside Low Carbon London's
+  under 30% and close to the 19.7% of charger power the US EV Project measured at homes
+  without a TOU rate in 2011, and it falls in the 19:00 hour of the winter design day
+  against the project's 20:00 hour. Vehicles stay plugged in for 13.5 hours on average, in
+  line with Electric Nation's over 12 and the EV Project's 11.5 hours per event. Sessions
+  are longer and more frequent than Electric Nation's UK drivers' (3.0 hours and 4.5
+  plug-ins a week, against 1.5 hours and about three); the model's daily energy is an
+  assumed US figure, and claim 12 varies it.
 - Money numbers use stated average prices, not a population-weighted national average,
   and every assumption sits in the `inputs` field of the result that uses it.
 
 ## The argument
 
-**1. The distributed loads saturate the synthetic feeders at modest adoption, and on
-different equipment than the point load.** (modeled) With unmanaged charging and
-transformers held to nameplate, the median feeder hits its first steady-state limit at
-22.5% EV adoption. Allowing 120% of nameplate, the analyst choice that moves this number
-most, gives 52.9% on the robustness sweep's 100 feeders, but that case is a sensitivity
-bound, not a planning limit: IEEE C57.91 sets above-nameplate loading by winding
-hottest-spot temperature and loss of life, not by a fixed percentage, and the literature
-review found no utility planning rule of that form. Heat pumps alone saturate the median
-feeder at 21.8% of gas-heated homes, and by climate zone the spread runs from 100.0% (zone
-1, no heating load to add) down to 0.4% (zone 7). Service transformers bind first for
-both. A concentrated point load behaves differently: sited 60% of the way down the trunk,
-the median feeder hosts 3.1 MW firm (1.9 MW to 9.1 MW across siting and the other analyst
+**1. With service transformers held to nameplate, the distributed loads saturate the
+synthetic feeders at modest adoption, on different equipment than the point load.**
+(modeled) With unmanaged charging and transformers held to nameplate, the median feeder
+hits its first steady-state limit at 22.5% EV adoption. Nameplate is a planning
+convention, not a thermal limit: IEEE C57.91 limits the winding hottest-spot temperature
+and the insulation aging it causes, which depend on how long a load lasts and how hot the
+air is, and the literature review found no utility planning rule that allows a fixed
+percentage above nameplate. Track R.2 states the transformer limit that way, with the
+standard's thermal model, assumed parameters and each station's design-day air
+temperature. Under its normal-life criterion (a day's insulation aging no more than a
+normal day's, and a hottest spot no higher than 120°C) the median feeder reaches 78.7% EV
+adoption, 69.0% to 86.3% across the oil time constants and loss ratios tried; at the 140°C
+hottest spot above which the standard warns of gassing it reaches 97.8%. A flat 120% of
+nameplate, the earlier sensitivity bound, gives 54.4%. Where a transformer still binds
+under the normal-life criterion it is carrying a median 1.50 per unit at saturation on the
+winter day and 1.21 on the summer day: evening peaks are short and winter air is cold. The
+nameplate level is therefore a conservative planning number, and every saturation level in
+this repo is quoted at nameplate unless it says otherwise. Heat pumps alone saturate the
+median feeder at 21.8% of gas-heated homes at nameplate and 38.6% under the normal-life
+criterion, and by climate zone the nameplate spread runs from 100.0% (zone 1, no heating
+load to add) down to 0.4% (zone 7). Service transformers bind first for both at nameplate.
+A concentrated point load behaves differently: sited 60% of the way down the trunk, the
+median feeder hosts 3.1 MW firm (1.9 MW to 9.1 MW across siting and the other analyst
 choices, and 2.5 MW if every primary branch is held to a 400 A planning limit), the 90th
 percentile 9.8 MW, the largest 12.8 MW, and voltage, not current, binds on 79% of feeders.
 Only 10% of feeders can host 10 MW and 0% can host 25 MW, which is what first principles
@@ -63,19 +80,25 @@ synchronization, not about TOU.** (modeled) With every driver obeying one off-pe
 boundary, median saturation falls from 22.5% to 15.2%; the timer is worse than doing
 nothing on 63% of feeders, and at 40% adoption the feeder peak is 1.14x the unmanaged
 peak. This replicates Jones et al. (2022) on a feeder population; they find peaks up to
-20% higher on 10 US feeders when most charging starts at the off-peak boundary.
-Feeder-level valley filling is best at the median (38.2%) but is worse than unmanaged on
-13% of feeders, because it flattens the feeder head without seeing the service transformer
-it lands on, consistent with the finding in arXiv 2508.15092 that balancing grouped by
-grid asset beats feeder-level control. Falsification (1.8) breaks the synchronization:
-with 30% of drivers responding the timer peak drops to 0.97x unmanaged, and spreading
-timer settings over a two-hour window centred on the boundary takes it to about parity.
-Track 1.9, added after the review found the UK Smart Charge Points Regulations' 600-second
-default random delay, asks how much spread is needed at 1-minute resolution: a delay of up
-to 600 seconds removes 87% of the switch-on step it was designed for but leaves the peak
-at 1.19x unmanaged, still worse on 93% of feeders; a delay of up to an hour leaves it at
-1.13x; parity takes a spread of about 3 hours, comparable to a charging session, because
-the plateau is the problem, not the ramp. On public utility-derived circuits the timer
+20% higher on 10 US feeders when most charging starts at the off-peak boundary. The effect
+is in US field data too: in the EV Project, home charging under a rate whose off-peak
+period started at midnight spiked at 00:00 and peaked at 01:00, while homes without one
+peaked in the 20:00 hour (Schey, Scoffield & Smart, 2012), and Hilshey et al. (2013) found
+that holding Level 2 charging until after midnight raised service transformer aging rather
+than lowering it. With the transformer limit stated as a C57.91 temperature (track R.2)
+the timer is worse than unmanaged charging on 67% of feeders. Feeder-level valley filling
+is best at the median (38.2%) but is worse than unmanaged on 13% of feeders, because it
+flattens the feeder head without seeing the service transformer it lands on, consistent
+with the finding in arXiv 2508.15092 that balancing grouped by grid asset beats
+feeder-level control. Falsification (1.8) breaks the synchronization: with 30% of drivers
+responding the timer peak drops to 0.97x unmanaged, and spreading timer settings over a
+two-hour window centred on the boundary takes it to about parity. Track 1.9, added after
+the review found the UK Smart Charge Points Regulations' 600-second default random delay,
+asks how much spread is needed at 1-minute resolution: a delay of up to 600 seconds
+removes 87% of the switch-on step it was designed for but leaves the peak at 1.19x
+unmanaged, still worse on 93% of feeders; a delay of up to an hour leaves it at 1.13x;
+parity takes a spread of about 3 hours, comparable to a charging session, because the
+plateau is the problem, not the ramp. On public utility-derived circuits the timer
 direction holds on 3 of 5 (claim 13).
 
 **3. The hourly model understates the synchronized peak, so claim 2 is conservative.**
@@ -102,11 +125,14 @@ at zero heat pumps; that is consistent with Waite & Modi (2020) on cold-weather 
 with the finding that peak heating demand moves differently from average heating demand.
 The model's realized seasonal COP in zones 6 and 7 (2.5 and 2.2) is at or above the 1.8 to
 2.3 measured on cold-climate units in Minnesota homes (LITERATURE.md), so cold-zone heat
-pump loads are if anything understated. The early-replacement ratio of 3.11 in track 2.6
-is an identity (full cost over incremental cost), not a finding; the zone-varying payback
-gap in years is what the track reports. A method note from the degree-day cross-check
-(2.7): the hourly and daily min/max methods differ by 1.26x in Phoenix on the same TMY3
-file, more than the two independent data sources disagree.
+pump loads are if anything understated. A Canadian test house points the same way at the
+cold end: at -21.1°C a cold-climate unit measured a COP of 1.5 where the model gives 1.77,
+and at +4.9°C it measured 3.0 where the model gives 3.01 (track V.1). The
+early-replacement ratio of 3.11 in track 2.6 is an identity (full cost over incremental
+cost), not a finding; the zone-varying payback gap in years is what the track reports. A
+method note from the degree-day cross-check (2.7): the hourly and daily min/max methods
+differ by 1.26x in Phoenix on the same TMY3 file, more than the two independent data
+sources disagree.
 
 **5. Loads co-occur without always interacting, but the tail interacts hard.** (modeled)
 Most of the time the two distributed loads stress different equipment in different
@@ -121,39 +147,57 @@ anything else is added, and 71% have under 0.25 MW of point-load headroom left. 
 two-load part of this is a replication of Edmunds et al. (2021) and Damianakis et al.
 (2023).
 
-**6. H1: managing EV charging frees capacity for the other loads, strongly for firm point
-load and only in a minority of feeders for heat pumps, and a post-hoc diagnostic shows
-why.** (modeled; pre-registered in PREREGISTRATION.md) At 20% EV adoption, valley-filled
-instead of unmanaged, firm point-load headroom rises by a median +331 kW (95% CI 220 to
-403 kW), above the pre-registered minimum detectable effect of 318 kW. For heat pumps the
-typical feeder does not change (median +0.0 points, 95% CI 0.0 to 0.0); the effect is
-concentrated: 36% of feeders gain, 10% lose, the rest are unchanged, and the signed-rank
-test on the changes gives p = 9.5e-09 against a minimum detectable effect of 3.5 points.
-Two falsifications: at each feeder's own adversarial worst-case mix (4.7) the heat pump
-spillover stays at median +0.0 points with 16% of feeders gaining, and with the
+**6. H1: managing EV charging frees capacity for the other loads: strongly for firm point
+load, and for heat pumps only in a minority of feeders unless charging is coordinated per
+service transformer.** (modeled; pre-registered in PREREGISTRATION.md) At 20% EV adoption,
+valley-filled instead of unmanaged, firm point-load headroom rises by a median +331 kW
+(95% CI 220 to 403 kW), above the pre-registered minimum detectable effect of 318 kW. For
+heat pumps the typical feeder does not change (median +0.0 points, 95% CI 0.0 to 0.0); the
+effect is concentrated: 36% of feeders gain, 10% lose, the rest are unchanged, and the
+signed-rank test on the changes gives p = 9.5e-09 against a minimum detectable effect of
+3.5 points. Two falsifications: at each feeder's own adversarial worst-case mix (4.7) the
+heat pump spillover stays at median +0.0 points with 16% of feeders gaining, and with the
 flexibility delivered as a TOU rate with a randomized start and 60% response instead of a
 central controller (6.3) it stays at median +0.0 points with 27% of feeders gaining. The
 spillover survives both, in a smaller minority of feeders. Heat pump capacity was the
 pre-registered primary outcome and point-load headroom the secondary outcome, so the
 strong result here is on the secondary outcome and is reported that way. Why the primary
-is null: the literature review proposed that valley filling moves EV energy into the cold
-overnight hours when heat pump load peaks, and a post-hoc diagnostic in 4.3 bears that
-out. The share of winter-day EV energy landing in the six hours of highest heat pump load
-rises from 10.4% under unmanaged charging to 38.5% under valley filling, and the share of
-feeders whose heat pump limit binds overnight goes from 3% to 63%. The coordinator never
-sees heat pump load, so it frees the evening and fills the night. The search found no
-published quantification of this cross-load spillover. The independent recomputation of
-the stacked evaluator (4.6) agrees to 9e-10.
+is null was first explained post-hoc: valley filling moves winter EV energy into the hours
+when heat pump load peaks (10.4% of it under unmanaged charging, 38.5% under valley
+filling, track 4.3), and the share of feeders whose heat pump limit binds overnight goes
+from 3% to 63%, because the coordinator never sees heat pump load. Track 4.8 tested that
+explanation with predictions committed before its code was written (PREREGISTRATION.md,
+addendum 2), and the explanation was not supported as stated. A feeder-level coordinator
+that sees the heat pumps still puts 27.4% of winter EV energy into their peak hours, cuts
+the share of feeders that lose heat pump capacity only from 10% to 8%, and leaves the
+median at +0.0 points (predictions 1 and 2 failed). What reaches the primary outcome is
+where the coordination happens: the same valley fill run per service transformer, each
+vehicle seeing only its own transformer's load, costs no feeder any heat pump capacity,
+gains it on 57%, and lifts the median by +1.4 points (95% CI 0.4 to 1.8, p = 5.5e-30),
+significant but below the 4.0-point minimum detectable effect (prediction 3 held). Against
+unmanaged charging it frees a median +540 kW of firm point-load headroom, where the
+feeder-level fill frees +331 kW, though compared feeder by feeder with the feeder-level
+fill the median change is zero: 30% of feeders gain and 25% lose. The heat pump null is
+therefore mostly about coordinating at the feeder head instead of at the asset that binds,
+the result of arXiv 2508.15092 seen through a second load: seeing heat pump load at the
+feeder head changes little, and coordinating per transformer changes a great deal. The
+per-transformer fill also sees heat pump load, and a per-transformer fill blind to it was
+not run, so blindness may still account for part of the gap. The search found no published
+quantification of this cross-load spillover. The independent recomputation of the stacked
+evaluator (4.6) agrees to 9e-10.
 
 **7. A rate-design change with no hardware beats a single boundary and beats doing
 nothing.** (modeled) Staggering the off-peak start across four customer groups, same
-prices, raises median EV saturation from 15.2% (single boundary) to 25.9%, above the
+prices, raises median EV saturation from 15.2% (single boundary) to 25.8%, above the
 unmanaged 22.5%, and cuts the feeder peak below the unmanaged one. The median paired gain
-is +6.4 points, significant and above its minimum detectable effect (track 6.2); it is
-the least stable level in the robustness sweep, +2.6 points on a resampled population.
-Staggered TOU segments are a published tariff design (Kauschke et al. (2025), on an
-Australian network); what this track adds is a US population-scale measurement, and
-claim 13 re-tests the direction on real circuits.
+is +7.4 points, significant and above its minimum detectable effect (track 6.2); it is the
+least stable level in the robustness sweep, +2.6 points on a resampled population. These
+numbers changed in v1.2.0 when a bug was fixed: the fourth group's midnight boundary had
+been read as "any time after midnight", so that group charged on arrival, and the median
+gain was +6.4 points with the bug in place (FALSIFICATION.md section 4). Staggered TOU
+segments are a published tariff design (Kauschke et al. (2025), on an Australian network);
+what this track adds is a US population-scale measurement, and claim 13 re-tests the
+direction on real circuits.
 
 **8. H2: under distribution-factor cost allocation a load is allocated more upgrade cost
 per MW than a generator of the same size at the same bus, but the pre-registered
@@ -222,10 +266,13 @@ depends on the metric.
 (modeled) Flipping the transformer loading limit, the voltage floor, the siting of the
 point load, the daily EV energy, the population seed and the trunk planning limit moves
 the quoted levels a long way (see the spans in FALSIFICATION.md) but never reverses a
-direction the argument relies on.
+direction the argument relies on. Stating the transformer limit as a C57.91 temperature
+instead (track R.2) more than triples the median EV level and leaves the timer direction
+in place: the timer is worse than unmanaged charging on 63% to 77% of feeders across the
+four transformer criteria.
 
-**13. Checked against real feeders, the synthetic levels are optimistic, the
-first-violation level is a property of the synthetic population, and the strategy
+**13. Checked against public feeder models, the first-violation level is a property of the
+synthetic population, the public models bracket the synthetic levels, and the strategy
 directions mostly carry over.** (structure measured, saturation modeled) Track V.1
 compares the population with published benchmarks. It sits inside the published ranges for
 customers per feeder, trunk length and installed transformer kVA per customer, and inside
@@ -243,23 +290,38 @@ serve allocated peaks at the 66th to 100th percentile of the population. And the
 closer to their limits: 6 of 7 are already over a steady-state limit before any EV
 (service transformers above nameplate on four of them, customers below 0.95 pu on four,
 and a rated primary line on one), and none would pass the population's screen. IEEE C57.91
-allows service transformers above nameplate at peak within thermal limits, so a screen
-that keeps every element at 95% of its rating is stricter than the way these circuits are
-loaded. The first-violation level is therefore undefined on six of the seven, and on the
-seventh, EPRI J1, whose most loaded service area is at 95.3% of nameplate before any EV,
-it is 0.6% adoption (median of 12 draws, range 0.0% to 3.9%) against a synthetic zone 4
-median of 19.8%. Counted at more than 5% of service transformers overloaded, which ignores
-elements already over before any EV, the five circuits that model individual customers all
-saturate below the synthetic zone 4 median of 63.6%: J1 at 47.5% and Ckt24 at 46.1% inside
-the synthetic interquartile range of 36.5% to 100%, M1 at 25.6% below it, and Ckt5 and
-IEEE 8500 at 2.7% and 0.4%, where unmanaged charging takes customers below 0.95 pu almost
-at once. The strategy directions carry over, less reliably than on the synthetic
-population: under the same criterion the single-boundary timer saturates below unmanaged
-charging on 3 of 5 circuits, against 89% of synthetic zone 4 feeders, and staggering beats
-the timer on 4 of 5, against 95%. The exceptions are Ckt5 and IEEE 8500, where every
-strategy's median is below 10%. Sitting inside published ranges (V.1) did not make the
-population representative of these circuits; NREL's SMART-DS feeders are the larger test
-(CONTRIBUTING.md item 1).
+allows service transformers above nameplate at peak within thermal limits (track R.2), so
+a screen that keeps every element at 95% of its rating is stricter than the way these
+circuits are loaded. The first-violation level is therefore undefined on six of the seven,
+and on the seventh, EPRI J1, whose most loaded service area is at 95.3% of nameplate
+before any EV, it is 0.6% adoption (median of 12 draws, range 0.0% to 3.9%) against a
+synthetic zone 4 median of 19.8%. Counted at more than 5% of service transformers
+overloaded, which ignores elements already over before any EV, the five circuits that
+model individual customers all saturate below the synthetic zone 4 median of 63.6%: J1 at
+47.5% and Ckt24 at 46.1% inside the synthetic interquartile range of 36.5% to 100%, M1 at
+25.6% below it, and Ckt5 and IEEE 8500 at 2.7% and 0.4%, where unmanaged charging takes
+customers below 0.95 pu almost at once. The strategy directions carry over, less reliably
+than on the synthetic population: under the same criterion the single-boundary timer
+saturates below unmanaged charging on 3 of 5 circuits, against 89% of synthetic zone 4
+feeders, and staggering beats the timer on 5 of 5, against 94%; the timer exceptions are
+Ckt5 and IEEE 8500. Track V.3 then ran the test this file set for claim 13 in v1.1.0 on
+one NREL SMART-DS feeder (Austin, 1,010 customers), the only full SMART-DS feeder
+reachable from the build environment. SMART-DS is itself synthetic, generated by NREL to
+match utility statistics, so it is kept out of the seven-circuit tallies. Within every
+limit before any EV, under the same protocol it reaches its first violation at 33.6%
+adoption and the 5% criterion at 56.2% (medians of 12 draws), both inside the synthetic
+zone 4 interquartile ranges, the second at the 47th percentile; with Austin's climate
+(Houston's weather) against the synthetic zone 2 feeders it sits at the 49th percentile,
+and on its own load shapes, summer only, no limit is reached by 100% adoption. The timer
+and staggering directions hold in all three runs. On this one feeder the test is met, and
+the synthetic levels are not simply optimistic: the public models bracket them. The
+clearest difference between the two kinds of public model is how heavily their service
+transformers are loaded at peak. The SMART-DS feeder installs more transformer kVA per
+customer than any synthetic feeder and its most loaded transformer sits at 71% of
+nameplate at the feeder's allocated peak (80% on its own load shapes), while four of the
+utility-derived circuits already run transformers above nameplate. None of these public
+models says which kind a given utility's feeders resemble, and sitting inside published
+ranges (V.1) did not settle it either.
 
 ## Blocked
 
@@ -272,6 +334,10 @@ of 6.1. Each record in results/ states what data would unblock it.
 
 The program's lead result (claim 6) is falsified if a charging schedule a real aggregator
 could run, on real feeders, removes the point-load spillover. CONTRIBUTING.md item 2 is
-that test. Claim 13 is falsified, in the direction of making the synthetic levels usable,
-if the saturation metric run on SMART-DS feeders (CONTRIBUTING.md item 1) lands inside
-the synthetic population's interquartile range.
+that test; track 4.8 ran a per-transformer schedule on the synthetic feeders, and it
+enlarged the spillover rather than removing it. Claim 13 was to be falsified, in the
+direction of making the synthetic levels usable, if the saturation metric run on SMART-DS
+feeders landed inside the synthetic population's interquartile range. On the one SMART-DS
+feeder reachable it did (track V.3), and claim 13 now says the public models bracket the
+synthetic levels; more SMART-DS feeders (CONTRIBUTING.md item 1) would show which way the
+bracket leans.

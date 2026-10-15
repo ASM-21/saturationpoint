@@ -52,7 +52,10 @@ class Saturation:
 
 def _eval(state: FeederState, load_type: str, x: float, bg: dict, profile_fn=None):
     kw = dict(bg)
-    if load_type == "ev" and profile_fn is not None:
+    # profile_fn(x) returns the EV schedule at x: for "ev", a coordinated schedule rebuilt
+    # at each EV penetration; for "hp", a schedule that sees the heat pumps present at x
+    # (track 4.8). Nothing else passes one.
+    if profile_fn is not None and load_type in ("ev", "hp"):
         kw["ev_kw"] = profile_fn(x)
     if load_type == "ev":
         kw["ev_pen"] = x

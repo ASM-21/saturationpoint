@@ -128,9 +128,9 @@
         },
         "first_violation_defined": false,
         "share_staggered": {
-          "max": 87.109375,
-          "median": 74.8046875,
-          "min": 60.9375
+          "max": 93.75,
+          "median": 86.5234375,
+          "min": 78.90625
         },
         "share_tou_timer": {
           "max": 28.515625,
@@ -143,7 +143,7 @@
           "median": 46.09375,
           "min": 23.4375
         },
-        "snapshots": 2267,
+        "snapshots": 2325,
         "snapshots_with_controls_held": 0,
         "staggered_above_timer": true,
         "timer_below_unmanaged": true
@@ -157,8 +157,8 @@
         },
         "first_violation_defined": false,
         "share_staggered": {
-          "max": 43.75,
-          "median": 9.765625,
+          "max": 46.875,
+          "median": 17.578125,
           "min": 0.0
         },
         "share_tou_timer": {
@@ -172,7 +172,7 @@
           "median": 2.734375,
           "min": 0.0
         },
-        "snapshots": 1405,
+        "snapshots": 1453,
         "snapshots_with_controls_held": 0,
         "staggered_above_timer": true,
         "timer_below_unmanaged": false
@@ -186,9 +186,9 @@
         },
         "first_violation_defined": true,
         "share_staggered": {
-          "max": 96.09375,
-          "median": 68.5546875,
-          "min": 25.0
+          "max": 100.0,
+          "median": 71.2890625,
+          "min": 57.03125
         },
         "share_tou_timer": {
           "max": 42.1875,
@@ -201,8 +201,8 @@
           "median": 47.4609375,
           "min": 4.296875
         },
-        "snapshots": 2363,
-        "snapshots_with_controls_held": 4,
+        "snapshots": 2335,
+        "snapshots_with_controls_held": 11,
         "staggered_above_timer": true,
         "timer_below_unmanaged": true
       },
@@ -215,9 +215,9 @@
         },
         "first_violation_defined": false,
         "share_staggered": {
-          "max": 53.515625,
-          "median": 40.4296875,
-          "min": 30.859375
+          "max": 55.859375,
+          "median": 45.703125,
+          "min": 34.765625
         },
         "share_tou_timer": {
           "max": 20.703125,
@@ -230,7 +230,7 @@
           "median": 25.5859375,
           "min": 8.984375
         },
-        "snapshots": 1983,
+        "snapshots": 1952,
         "snapshots_with_controls_held": 0,
         "staggered_above_timer": true,
         "timer_below_unmanaged": true
@@ -244,8 +244,8 @@
         },
         "first_violation_defined": false,
         "share_staggered": {
-          "max": 7.03125,
-          "median": 0.78125,
+          "max": 16.40625,
+          "median": 3.90625,
           "min": 0.0
         },
         "share_tou_timer": {
@@ -259,9 +259,9 @@
           "median": 0.390625,
           "min": 0.0
         },
-        "snapshots": 911,
+        "snapshots": 1163,
         "snapshots_with_controls_held": 1,
-        "staggered_above_timer": false,
+        "staggered_above_timer": true,
         "timer_below_unmanaged": false
       }
     },
@@ -534,7 +534,7 @@
           "EPRI J1"
         ],
         "over_a_limit_before_any_ev": 4,
-        "staggered_above_timer": 4,
+        "staggered_above_timer": 5,
         "timer_below_unmanaged": 3
       },
       "synthetic_all": {
@@ -544,12 +544,12 @@
           "p25": 8.30078125,
           "p75": 47.314453125
         },
-        "share_of_feeders_staggered_above_timer": 0.93,
+        "share_of_feeders_staggered_above_timer": 0.94,
         "share_of_feeders_timer_below_unmanaged": 0.8633333333333333,
         "share_staggered": {
-          "median": 71.58203125,
+          "median": 71.2890625,
           "n": 300,
-          "p25": 39.453125,
+          "p25": 40.966796875,
           "p75": 100.0
         },
         "share_tou_timer": {
@@ -572,12 +572,12 @@
           "p25": 7.32421875,
           "p75": 41.650390625
         },
-        "share_of_feeders_staggered_above_timer": 0.9545454545454546,
+        "share_of_feeders_staggered_above_timer": 0.9393939393939394,
         "share_of_feeders_timer_below_unmanaged": 0.8939393939393939,
         "share_staggered": {
-          "median": 69.82421875,
+          "median": 68.45703125,
           "n": 66,
-          "p25": 41.943359375,
+          "p25": 40.869140625,
           "p75": 100.0
         },
         "share_tou_timer": {

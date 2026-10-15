@@ -147,6 +147,7 @@ def charging_profiles(fleet: Fleet, strategy: str, p: EVParams,
         if base_kw is None:
             raise ValueError("managed charging needs the feeder base profile")
         return _valley_fill(fleet, p, np.asarray(base_kw, dtype=float))
+    boundary = evening_boundary(p.tou_start_h)
     for day in range(2):
         for i in range(n):
             if not fleet.plugged[i, day]:
@@ -155,14 +156,25 @@ def charging_profiles(fleet: Fleet, strategy: str, p: EVParams,
             if strategy == "unmanaged" or not fleet.responder[i]:
                 start = arr
             elif strategy == "tou_timer":
-                start = p.tou_start_h
+                start = boundary
                 if p.timer_jitter_h:
                     start += rng.uniform(-p.timer_jitter_h, p.timer_jitter_h)
                 start = max(start, arr)
             else:  # tou_random
-                start = max(p.tou_start_h + rng.uniform(0.0, p.spread_h), arr)
+                start = max(boundary + rng.uniform(0.0, p.spread_h), arr)
             _place(out[i], day, start, fleet.power_kw[i], fleet.energy_kwh[i, day])
     return out
+
+
+def evening_boundary(tou_start_h: float) -> float:
+    """The off-peak boundary as a time after the evening's arrivals.
+
+    Arrivals fall between 13:00 and 23:30, so a boundary before noon is the next morning's:
+    00:00 means midnight, 24.0 here, and `_place` wraps it onto the same cyclic design day.
+    Read literally, max(0.0, arrival) started a midnight group on arrival; until v1.2.0
+    that made one of the four staggered groups unmanaged (FALSIFICATION.md section 4).
+    """
+    return float(tou_start_h) + (24.0 if tou_start_h < 12.0 else 0.0)
 
 
 def _valley_fill(fleet: Fleet, p: EVParams, base_kw: np.ndarray) -> np.ndarray:
@@ -173,8 +185,22 @@ def _valley_fill(fleet: Fleet, p: EVParams, base_kw: np.ndarray) -> np.ndarray:
     1.1 finds it can still overload an individual service transformer.
     """
     n = len(fleet.power_kw)
+    return valley_fill_grouped(fleet, p, np.asarray(base_kw, dtype=float)[None, :],
+                               np.zeros(n, dtype=int))
+
+
+def valley_fill_grouped(fleet: Fleet, p: EVParams, base_by_group: np.ndarray,
+                        group: np.ndarray) -> np.ndarray:
+    """Valley filling in which each vehicle sees only its own group's load.
+
+    With one group this is the feeder-level fill above. With one group per service
+    transformer (track 4.8) each vehicle fills the valleys of its own transformer's load,
+    including the vehicles already scheduled there: balancing grouped by grid asset rather
+    than at the feeder head.
+    """
+    n = len(fleet.power_kw)
     out = np.zeros((n, 48))
-    total = base_kw.copy()
+    total = np.array(base_by_group, dtype=float)
     for day in range(2):
         order = np.argsort(-fleet.energy_kwh[:, day])
         off = day * 24
@@ -190,9 +216,10 @@ def _valley_fill(fleet: Fleet, p: EVParams, base_kw: np.ndarray) -> np.ndarray:
             w = int(min(24, max(np.ceil(fleet.dwell_h[i, day]), np.ceil(need / cap))))
             hours = (np.floor(fleet.arrival_h[i, day]).astype(int) + np.arange(w)) % 24
             hours = np.unique(hours)
-            rank = np.argsort(total[off + hours], kind="stable")
+            g = group[i]
+            rank = np.argsort(total[g, off + hours], kind="stable")
             ordered = hours[rank]
             alloc = np.clip(need - cap * np.arange(len(ordered)), 0.0, cap)
             out[i, off + ordered] = alloc
-            total[off + ordered] += alloc
+            total[g, off + ordered] += alloc
     return out

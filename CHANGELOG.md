@@ -3,6 +3,52 @@
 Numbers live in `results/` and are quoted, checked, in README.md, FINDINGS.md and
 FALSIFICATION.md; this file only says what changed and where to look.
 
+## 1.2.0 (15 October 2026), tags `v1.2.0` and `findings-2026-10`
+
+Three new tracks, literature round 4, and a bug that had been in every earlier tag. Every
+result outside the staggered TOU comparisons reproduced byte for byte under the new code
+before the bug was fixed.
+
+Changed claims
+- Claim 1: the nameplate limit now sits beside the IEEE C57.91 thermal limits (track R.2),
+  and nameplate is called a conservative planning number.
+- Claim 2: US field evidence for the timer effect (the EV Project's spike at a midnight
+  boundary; Hilshey et al. on transformer aging) and the timer direction under the thermal
+  limits.
+- Claim 4: the COP curve is checked against a Canadian cold-climate test house.
+- Claim 6: track 4.8, pre-registered before its code existed, did not support the post-hoc
+  explanation of the heat pump null as stated; coordinating per service transformer is
+  what reaches the primary outcome.
+- Claim 7: the staggering numbers changed with the fix below.
+- Claim 12: the timer direction holds under every transformer criterion.
+- Claim 13: track V.3 met, on one NREL SMART-DS feeder, the falsification test set for
+  this claim in v1.1.0; the public models now bracket the synthetic levels.
+- Scope conditions: the EV model is set beside the US EV Project's home-charging data, and
+  R.2 is named as an alternative saturation criterion.
+
+Added
+- Track R.2 (`thermal_check.py`, `shared/thermal.py`): the C57.91 Clause 7 thermal model,
+  a normal-life and a gassing criterion, and a parameter sweep.
+- Track 4.8 (`ch4_combined.track_4_8`, `evsessions.valley_fill_grouped`), with its
+  predictions committed in PREREGISTRATION.md (addendum 2) before the code, and the
+  outcome recorded after it ran.
+- Track V.3 (`xval/smartds.py`, `fetch_data.py --smartds`): one SMART-DS feeder, every
+  file checked against a pinned sha256 manifest.
+- Track V.1 results `ev_model_vs_us_field_data` and `hp_model_vs_field_cop`.
+- LITERATURE.md round 4.
+- Claims guard: the R.2 and V.3 tables are rebuilt cell by cell, and R.2's nameplate
+  column must equal chapters 1 and 2.
+
+Fixed
+- A TOU boundary before noon (the staggered group at 00:00) was read as "any time after
+  midnight", so that group charged on arrival; the staggered-tariff helper had the same
+  reading (FALSIFICATION.md error 19). Results in tracks 6.2, R.1, V.2 and V.3 changed.
+- Figures are pinned to the DejaVu Sans font that ships with matplotlib, so their bytes no
+  longer depend on the fonts a machine has installed; the two titles the wider font
+  pushed past the figure edge now fit, and the track 4.8 labels no longer overlap.
+- `run_meta.json` keeps one entry per results file, so a partial run no longer erases the
+  record of how the others were produced.
+
 ## 1.1.1 (8 October 2026), tags `v1.1.1` and `findings-2026-10`
 
 The searches the October literature review had left undone (LITERATURE.md, round 3), and
