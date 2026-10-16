@@ -232,14 +232,12 @@ tools/               check_claims.py, check_ships.py
 results/  figures/   generated; every number in the prose comes from results/
 ```
 
-## Status and the one blocker
+## Status
 
-Version 1.2.0, built, tested and tagged `v1.2.0` and `findings-2026-10` locally (`v1.0.0`
-and `findings-2026-09` mark the first release; CHANGELOG.md lists the changes). It is not
-yet on GitHub because the build environment has no git credentials; the repository is
-committed with the correct author identity and needs only a push to
-https://github.com/ASM-21/saturationpoint. Four research tracks are blocked on data that
-is not publicly reachable; each is listed in FINDINGS.md with what would unblock it.
+Version 1.2.0, tagged `v1.2.0` and `findings-2026-10` (`v1.0.0` and `findings-2026-09`
+mark the first release; CHANGELOG.md lists the changes). Four research tracks are blocked
+on data that is not publicly reachable; each is listed in FINDINGS.md with what would
+unblock it, and ROADMAP.md lists the rest of the open work.
 
 ## Citation and licence
 

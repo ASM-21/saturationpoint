@@ -12,8 +12,6 @@ Validation:
   (CONTRIBUTING.md item 1); track V.3 ran the one feeder reachable
 - H1 on public circuits, and per-transformer coordination under forecast error
   (CONTRIBUTING.md item 2)
-- written confirmation from the ACN-Data maintainers that redistributing derived summary
-  statistics is acceptable (data/derived/README.md)
 
 Literature not yet searched (LITERATURE.md lists what each could change):
 - measured service-transformer loading from utility smart-meter studies

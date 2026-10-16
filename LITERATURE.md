@@ -206,7 +206,7 @@ states the data is for educational and research purposes; the static mirror carr
 licence file and defers to those terms. LBNL Queued Up: no licence text was found on the
 pages retrieved. Changed: data/derived/README.md now states, file by file, that the data is
 not covered by the code's Apache-2.0 licence, and NOTICE marks the ACN quantiles research
-use only. Written confirmation from the ACN-Data maintainers has not been sought yet.
+use only. Written confirmation from the ACN-Data maintainers has not been sought.
 
 ## Round 3 (October 2026): the searches round 2 left undone
 

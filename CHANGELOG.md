@@ -48,6 +48,7 @@ Fixed
   pushed past the figure edge now fit, and the track 4.8 labels no longer overlap.
 - `run_meta.json` keeps one entry per results file, so a partial run no longer erases the
   record of how the others were produced.
+- README's status section describes the published repository instead of a local build.
 
 ## 1.1.1 (8 October 2026), tags `v1.1.1` and `findings-2026-10`
 

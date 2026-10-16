@@ -791,7 +791,7 @@ REQUIRED = {
         "Gillingham & Palmer (2014)", "Synapse",
         "arXiv 2510.11476", "arXiv 2604.05376", "arXiv 2609.03030",
         "steady-state", "synthetic feeder population",
-        "no git credentials", "secondary outcome", "primary one (heat pump capacity)",
+        "blocked on data that is not publicly reachable", "secondary outcome", "primary one (heat pump capacity)",
         "Jones et al. (2022)", "Kauschke et al. (2025)", "Wilson et al. (2024)",
         "IEEE C57.91", "sensitivity bound", "against natural gas",
         "not for the reason the pre-registration gave",

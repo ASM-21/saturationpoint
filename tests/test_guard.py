@@ -102,8 +102,9 @@ def test_fails_when_scope_caveat_deleted(tmp_path):
 
 
 def test_fails_when_blocker_statement_deleted(tmp_path):
-    broken = drop(README, "no git credentials", "some constraints")
-    assert any("no git credentials" in e for e in run(tmp_path, readme=broken))
+    broken = drop(README, "blocked on data that is not publicly reachable", "pending")
+    assert any("blocked on data that is not publicly reachable" in e
+               for e in run(tmp_path, readme=broken))
 
 
 def test_fails_when_the_rescope_is_deleted(tmp_path):
