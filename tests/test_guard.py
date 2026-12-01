@@ -80,6 +80,28 @@ def test_fails_when_a_quoted_number_drifts(tmp_path):
     assert any("dc_median_mw" in e for e in run(tmp_path, readme=broken))
 
 
+def _check_with_brief(tmp_path, brief_text):
+    b = tmp_path / "brief.md"
+    b.write_text(brief_text)
+    r, f = tmp_path / "README.md", tmp_path / "FINDINGS.md"
+    r.write_text(README)
+    f.write_text(FINDINGS)
+    return cc.check(r, f, brief=b)
+
+
+def test_fails_when_a_practitioner_brief_number_drifts(tmp_path):
+    brief = (ROOT / cc.BRIEF).read_text()
+    want = {cid: f for cid, _, f in cc.FIGURES}["ev_sat_tou_timer"](cc.load_results())
+    assert want in brief
+    errs = _check_with_brief(tmp_path, brief.replace(want, "99.9%"))
+    assert any("ev_sat_tou_timer" in e and cc.BRIEF in e for e in errs)
+
+
+def test_fails_on_overclaim_in_the_practitioner_brief(tmp_path):
+    brief = (ROOT / cc.BRIEF).read_text() + "\nThis proves staggering works.\n"
+    assert any("[forbidden]" in e and cc.BRIEF in e for e in _check_with_brief(tmp_path, brief))
+
+
 def test_fails_when_h2_coefficient_loses_its_interval(tmp_path):
     res = cc.load_results()
     ci = (f"95% CI {cc.g(res, 'h2_panel_regression', 'ci_low'):.2f} to "

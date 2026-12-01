@@ -6,9 +6,9 @@ wraps lines and blockquotes add "> " prefixes, so a raw substring check silently
 matches a phrase that spans a line break; that bug hid a failed correction in an earlier
 repo of the author's and is the reason for the normalization):
 
-1. FIGURES   every number quoted in README.md / FINDINGS.md / FALSIFICATION.md is
-             recomputed from results/*.json and must appear, formatted exactly, in the
-             named document. The real-feeder table in FALSIFICATION.md is rebuilt row by
+1. FIGURES   every number quoted in README.md / FINDINGS.md / FALSIFICATION.md and
+             docs/practitioner-brief.md is recomputed from results/*.json and must
+             appear, formatted exactly, in the named document. The real-feeder table in FALSIFICATION.md is rebuilt row by
              row from results/realfeeders.json, so every cell is checked.
 2. LABELS    every findings-table row states whether its number is measured or modeled,
              and the label must match the provenance field in results/*.json.
@@ -16,7 +16,7 @@ repo of the author's and is the reason for the normalization):
              load-bearing scope caveats must be present. Deleting any of them fails.
 4. FORBIDDEN overclaiming language may appear only inside a blockquote that opens with
              "> **Not claimed" (the place the repo lists what it does not claim). This
-             scan also covers LITERATURE.md.
+             scan also covers LITERATURE.md and both files under docs/.
 
     python tools/check_claims.py            # exit 0 = prose matches results
     python tools/check_claims.py --docs X   # check a different README (used by tests)
@@ -253,18 +253,22 @@ def cop(r, t, k):
     return g(r, "hp_model_vs_field_cop", t, k)
 
 
+# the practitioner brief quotes a few headline numbers; each is checked like the README's
+BRIEF = "docs/practitioner-brief.md"
+POSITIONING = "docs/academic-positioning.md"
+
 # (id, documents it must appear in, function(results) -> exact string)
 FIGURES = [
     ("n_feeders", ("README.md", "FINDINGS.md"), lambda r: "300 feeders"),
     ("acn_sessions", ("README.md",), lambda r: "49,864 charging sessions"),
     # chapter 1
-    ("ev_sat_unmanaged", ("README.md", "FINDINGS.md", "FALSIFICATION.md"),
+    ("ev_sat_unmanaged", ("README.md", "FINDINGS.md", "FALSIFICATION.md", BRIEF),
      lambda r: f"{g(r, 'ev_saturation_median_by_strategy', 'unmanaged'):.1f}%"),
-    ("ev_sat_tou_timer", ("README.md", "FINDINGS.md"),
+    ("ev_sat_tou_timer", ("README.md", "FINDINGS.md", BRIEF),
      lambda r: f"{g(r, 'ev_saturation_median_by_strategy', 'tou_timer'):.1f}%"),
     ("ev_sat_managed", ("FINDINGS.md",),
      lambda r: f"{g(r, 'ev_saturation_median_by_strategy', 'managed'):.1f}%"),
-    ("tou_worse_share", ("README.md", "FINDINGS.md"),
+    ("tou_worse_share", ("README.md", "FINDINGS.md", BRIEF),
      lambda r: pct(g(r, "tou_timer_worse_than_unmanaged_share"))),
     ("vf_worse_share", ("FINDINGS.md",),
      lambda r: pct(g(r, "valley_fill_worse_than_unmanaged_share"))),
@@ -285,7 +289,7 @@ FIGURES = [
      lambda r: f"{g(r, 'hp_saturation_by_zone', '1'):.1f}%"),
     ("be_price_z3", ("FINDINGS.md",),
      lambda r: f"${g(r, 'breakeven_elec_price_by_zone', '3'):.3f}/kWh"),
-    ("be_price_z5", ("README.md", "FINDINGS.md"),
+    ("be_price_z5", ("README.md", "FINDINGS.md", BRIEF),
      lambda r: f"${g(r, 'breakeven_elec_price_by_zone', '5'):.3f}/kWh"),
     ("be_price_z7", ("FINDINGS.md",),
      lambda r: f"${g(r, 'breakeven_elec_price_by_zone', '7'):.3f}/kWh"),
@@ -298,7 +302,7 @@ FIGURES = [
     ("dd_method", ("FINDINGS.md", "FALSIFICATION.md"),
      lambda r: f"{g(r, 'degree_day_method_effect', 'phoenix_sky'):.2f}x"),
     # chapter 3
-    ("dc_median_mw", ("README.md", "FINDINGS.md", "FALSIFICATION.md"),
+    ("dc_median_mw", ("README.md", "FINDINGS.md", "FALSIFICATION.md", BRIEF),
      lambda r: f"{g(r, 'dc_hosting_capacity_mw', 'median'):.1f} MW"),
     ("dc_p90_mw", ("FINDINGS.md",),
      lambda r: f"{g(r, 'dc_hosting_capacity_mw', 'p90'):.1f} MW"),
@@ -310,16 +314,16 @@ FIGURES = [
      lambda r: pct(g(r, "share_of_feeders_hosting_size", "10MW"))),
     ("dc_voltage_binding", ("FINDINGS.md",),
      lambda r: pct(g(r, "dc_binding_constraint_mix", "voltage"))),
-    ("completion_5yr", ("README.md", "FINDINGS.md"),
+    ("completion_5yr", ("README.md", "FINDINGS.md", BRIEF),
      lambda r: pct(g(r, "generation_completion_probability", "within_5_years"), 1)),
-    ("curtail_f30_hours", ("FINDINGS.md",),
+    ("curtail_f30_hours", ("FINDINGS.md", BRIEF),
      lambda r: f"about {g(r, 'curtailment_hours_per_design_day', 'f30'):.0f} of the 24 hours"),
     ("lbnl_rows", ("README.md", "FINDINGS.md"),
      lambda r: f"{sum(g(r, 'lbnl_project_type_counts').values()):,}"),
     # chapter 4
     ("hp_first_share", ("FINDINGS.md",),
      lambda r: pct(g(r, "which_load_saturates_first", "hp"))),
-    ("baseline_violated", ("README.md", "FINDINGS.md"),
+    ("baseline_violated", ("README.md", "FINDINGS.md", BRIEF),
      lambda r: pct(g(r, "baseline_scenario_already_violated_share"))),
     ("dc_zeroed", ("FINDINGS.md",),
      lambda r: pct(g(r, "dc_capacity_zeroed_share"))),
@@ -329,7 +333,7 @@ FIGURES = [
      lambda r: f"{g(r, 'saturation_alone_vs_stacked', 'no_interaction_joint_median'):.1f}%"),
     ("shrink_p90", ("FINDINGS.md",),
      lambda r: pct(g(r, "capacity_shrinkage_from_co_occurrence", "hp_shrink_p90"))),
-    ("h1_dc_median", ("README.md", "FINDINGS.md"),
+    ("h1_dc_median", ("README.md", "FINDINGS.md", BRIEF),
      lambda r: f"{g(r, 'h1_spillover_to_point_load_headroom', 'median_diff'):+.0f} kW"),
     ("h1_dc_ci", ("FINDINGS.md",),
      lambda r: (f"95% CI {g(r, 'h1_spillover_to_point_load_headroom', 'ci_low'):.0f} to "
@@ -363,21 +367,21 @@ FIGURES = [
      lambda r: f"{g(r, 'firm_headroom_gain_kw', 'tou_randomized_start'):+.0f} kW"),
     ("flex_hp_kw", ("FINDINGS.md",),
      lambda r: f"{g(r, 'firm_headroom_gain_kw', 'hp_preheat'):+.0f} kW"),
-    ("flex_tou_cost", ("FINDINGS.md",),
+    ("flex_tou_cost", ("FINDINGS.md", BRIEF),
      lambda r: f"${g(r, 'cost_per_kw_firm_year', 'tou_randomized_start'):.1f} per kW-year"),
-    ("flex_managed_cost", ("FINDINGS.md",),
+    ("flex_managed_cost", ("FINDINGS.md", BRIEF),
      lambda r: f"${g(r, 'cost_per_kw_firm_year', 'managed_charging'):.1f} per kW-year"),
     ("metric_same_winner", ("FINDINGS.md",),
      lambda r: pct(g(r, "metric_choice_agreement", "share_of_feeders_same_winner"))),
     # chapter 6
-    ("h2_coef", ("README.md", "FINDINGS.md"),
+    ("h2_coef", ("README.md", "FINDINGS.md", BRIEF),
      lambda r: f"{g(r, 'h2_panel_regression', 'coef'):.2f} log points"),
-    ("h2_ci", ("README.md", "FINDINGS.md"),
+    ("h2_ci", ("README.md", "FINDINGS.md", BRIEF),
      lambda r: (f"95% CI {g(r, 'h2_panel_regression', 'ci_low'):.2f} to "
                 f"{g(r, 'h2_panel_regression', 'ci_high'):.2f}")),
     ("stagger_single", ("README.md", "FINDINGS.md"),
      lambda r: f"{g(r, 'staggered_vs_single_boundary_tou', 'median_saturation_single_pct'):.1f}%"),
-    ("stagger_stag", ("README.md", "FINDINGS.md"),
+    ("stagger_stag", ("README.md", "FINDINGS.md", BRIEF),
      lambda r: f"{g(r, 'staggered_vs_single_boundary_tou', 'median_saturation_staggered_pct'):.1f}%"),
     ("stagger_gain", ("FINDINGS.md",),
      lambda r: f"{g(r, 'staggering_capacity_gain', 'median_diff'):+.1f} points"),
@@ -819,6 +823,8 @@ REQUIRED = {
         "SMART-DS is itself synthetic", "the public models bracket",
         "conservative planning number",
     ],
+    BRIEF: ["synthetic feeder population", "measured", "position on any pending regulatory"
+            " proceeding"],
     "FALSIFICATION.md": [
         "Rescoped in place", "nameplate-limit number", "Errors caught before publication",
         "the pre-registered mechanism did not", "does not transfer",
@@ -836,11 +842,13 @@ FORBIDDEN = [
 
 def check(readme: Path | None = None, findings: Path | None = None,
           results: dict | None = None, falsification: Path | None = None,
-          literature: Path | None = None) -> list[str]:
+          literature: Path | None = None, brief: Path | None = None) -> list[str]:
     docs = {"README.md": readme or ROOT / "README.md",
             "FINDINGS.md": findings or ROOT / "FINDINGS.md",
             "FALSIFICATION.md": falsification or ROOT / "FALSIFICATION.md",
-            "LITERATURE.md": literature or ROOT / "LITERATURE.md"}
+            "LITERATURE.md": literature or ROOT / "LITERATURE.md",
+            BRIEF: brief or ROOT / BRIEF,
+            POSITIONING: ROOT / POSITIONING}
     raw = {k: Path(v).read_text() for k, v in docs.items()}
     text = {k: norm(v) for k, v in raw.items()}
     res = results if results is not None else load_results()

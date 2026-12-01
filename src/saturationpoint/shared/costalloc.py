@@ -1,8 +1,9 @@
 """Network-upgrade cost allocation, applied to load as well as generation.
 
 This is a re-implementation of the allocation mechanics used in the author's `queuetax`
-repo (unpublished, so nothing is imported): DC shift factors, a distribution-factor
-threshold, and pro-rata cost sharing among the requests that contribute to a constraint.
+repo (public at https://github.com/ASM-21/queuetax; it is a separate package, so nothing
+is imported): DC shift factors, a distribution-factor threshold, and pro-rata cost sharing
+among the requests that contribute to a constraint.
 
 What is real and what is not, stated here so chapter 6 cannot blur it:
   * the *mechanics* (DFAX threshold, MW-impact pro-rata, cost causation) follow published
