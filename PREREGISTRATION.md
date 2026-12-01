@@ -181,3 +181,18 @@ P3 means claim 11's ordering is conditional on full response and claim 11 says s
 Reported without a prediction: the lowest s at which managed charging releases more firm
 headroom than the randomized start at full response, and the share of feeders whose gain
 is positive at s = 1.0 and still positive at s = 0.429.
+
+## Outcome of addendum 3, 1 December 2026 (written after track 5.6 ran)
+
+Nothing above has been edited. Track 5.6 ran on all 300 feeders with the code committed
+after addendum 3, and each prediction was scored by the rule written there
+(`results/ch5.json`, result delivered_flexibility_predictions).
+
+- P1 failed. Managed charging keeps 30.5% of its full-response gain at s = 0.429, 12.4
+  points below proportional, so it derates faster than its response share.
+- P2 failed. The randomized start keeps 43.4%, about proportional; its 95% interval runs
+  from 17.3% to 69.9%, so its lower end is not above 0.429.
+- P3 held. The randomized start is cheaper per kW-firm-year at all three anchors.
+
+Under the reading rule above, FINDINGS.md claim 11 now says that the measured realisation
+discounts managed charging more than the randomized start, and that its ordering holds.

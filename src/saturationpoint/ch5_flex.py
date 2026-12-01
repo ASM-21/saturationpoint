@@ -233,3 +233,215 @@ def track_5_5(limit=None, precomputed=None) -> tuple[list[Result], pd.DataFrame]
                inputs={"n_feeders": "as run"}),
     ]
     return out, d
+
+
+# --- 5.6 delivered flexibility ---------------------------------------------------------
+# Pre-registered in PREREGISTRATION.md, addendum 3 (1 December 2026), before this code.
+SHARE_GRID = tuple(round(0.1 * i, 1) for i in range(11))
+BOOTSTRAP_5_6 = 2_000
+SEED_5_6 = 20261201
+PROGRAMS_5_6 = ("tou_randomized_start", "managed_charging")
+
+
+def load_realisation() -> dict:
+    """Residential DR realisation from phantomload (tools/build_dr_realisation.py)."""
+    import json
+
+    from .paths import DERIVED
+
+    with open(DERIVED / "dr_realisation_residential.json") as fh:
+        return json.load(fh)
+
+
+def realisation_shares() -> tuple[float, ...]:
+    a = load_realisation()["anchors"]
+    return tuple(sorted(set(SHARE_GRID) | {a["low"], a["mean"], a["high"]}))
+
+
+def partial_managed_profile(state: FeederState, share: float, ev_pen: float) -> np.ndarray:
+    """Managed charging when only `share` of the enrolled vehicles follow the coordinator.
+
+    Non-responders charge on arrival. Responders valley-fill around the existing load plus
+    the non-responders' charging (the coordinator sees what it does not control). At
+    share 1.0 this is exactly ch1's _managed_profile_fn, which tests/test_model.py pins.
+    """
+    from .shared import evsessions as evs
+    from .shared.feeder_state import feeder_base_kw
+
+    params = EVParams(responder_share=share)
+    rng = np.random.default_rng(state.spec.seed)
+    fleet = evs.sample_fleet(len(state.lay.homes), rng, params)
+    mask = state.lay.rank_ev < ev_pen / 100.0
+
+    def sub(keep):
+        return evs.Fleet(fleet.energy_kwh * keep[:, None], fleet.power_kw * keep,
+                         fleet.arrival_h, fleet.dwell_h, fleet.plugged & keep[:, None],
+                         fleet.responder)
+
+    non = mask & ~fleet.responder
+    resp = mask & fleet.responder
+    unm = evs.charging_profiles(sub(non), "unmanaged", params, rng=rng)
+    base = feeder_base_kw(state) + unm.sum(axis=0)
+    vf = evs.charging_profiles(sub(resp), "managed", params, base_kw=base, rng=rng)
+    return unm + vf
+
+
+def _feeder_5_6(job) -> dict:
+    """Firm headroom for one feeder at every responder share. Top level for spawn."""
+    fid, shares, p = job
+    specs, _ = load_population(None)
+    spec = next(s for s in specs if s.fid == fid)
+    stations = load_stations()
+    st0 = FeederState.build(spec, stations[spec.station_key], p)
+    attach_hp(st0)
+    attach_ev(st0, "unmanaged", EVParams())
+    row = {"fid": fid, "n_homes": len(st0.lay.homes),
+           "none_firm_kw": firm_headroom_kw(st0, background=dict(BASE_SCENARIO))}
+    for s in shares:
+        st = FeederState.build(spec, stations[spec.station_key], p)
+        attach_hp(st)
+        attach_ev(st, "tou_random", EVParams(responder_share=s))
+        row[f"tou_randomized_start@{s}"] = firm_headroom_kw(
+            st, background=dict(BASE_SCENARIO))
+        st = FeederState.build(spec, stations[spec.station_key], p)
+        attach_hp(st)
+        attach_ev(st, "managed", EVParams())
+        st.ev_home_kw = partial_managed_profile(st, s, BASE_SCENARIO["ev_pen"])
+        row[f"managed_charging@{s}"] = firm_headroom_kw(
+            st, background={"ev_pen": 100.0, "hp_pen": BASE_SCENARIO["hp_pen"]})
+    return row
+
+
+def sweep_5_6(limit=None, shares=None, p=None, n_workers: int | None = None) -> pd.DataFrame:
+    """Per-feeder firm headroom for both programs across responder shares."""
+    import concurrent.futures as cf
+    import multiprocessing as mp
+    import os
+
+    p = p or HomeParams()
+    shares = tuple(shares or realisation_shares())
+    specs, _ = load_population(limit)
+    jobs = [(s.fid, shares, p) for s in specs]
+    workers = n_workers or max(1, (os.cpu_count() or 1))
+    if workers > 1 and len(jobs) > 1:
+        with cf.ProcessPoolExecutor(workers, mp_context=mp.get_context("spawn")) as pool:
+            rows = list(pool.map(_feeder_5_6, jobs, chunksize=4))
+    else:
+        rows = [_feeder_5_6(j) for j in jobs]
+    return pd.DataFrame(rows)
+
+
+def _gain(df: pd.DataFrame, prog: str, s: float) -> np.ndarray:
+    return (df[f"{prog}@{s}"] - df["none_firm_kw"]).to_numpy(float)
+
+
+def _retained_ci(df: pd.DataFrame, prog: str, s: float, rng) -> tuple[float, float]:
+    g_s, g_1 = _gain(df, prog, s), _gain(df, prog, 1.0)
+    n = len(df)
+    draws = []
+    for _ in range(BOOTSTRAP_5_6):
+        ix = rng.integers(0, n, n)
+        den = g_1[ix].mean()
+        if den > 0:
+            draws.append(g_s[ix].mean() / den)
+    lo, hi = np.percentile(draws, [2.5, 97.5])
+    return float(lo), float(hi)
+
+
+def _crossing(xs, ys, target) -> float | None:
+    """Lowest x at which ys first reaches target, interpolated on the grid."""
+    for i in range(len(xs)):
+        if ys[i] >= target:
+            if i == 0:
+                return float(xs[0])
+            x0, x1, y0, y1 = xs[i - 1], xs[i], ys[i - 1], ys[i]
+            return float(x0 + (target - y0) * (x1 - x0) / (y1 - y0))
+    return None
+
+
+def track_5_6(limit=None, costs: ProgramCost | None = None, precomputed=None
+              ) -> tuple[list[Result], pd.DataFrame]:
+    """Chapter 5's programs discounted by measured demand response realisation."""
+    costs = costs or ProgramCost()
+    df = precomputed if precomputed is not None else sweep_5_6(limit)
+    real = load_realisation()
+    a = real["anchors"]
+    shares = sorted(float(c.split("@")[1]) for c in df.columns
+                    if c.startswith("managed_charging@"))
+    rng = np.random.default_rng(SEED_5_6)
+    n_dev = float(df.n_homes.median() * BASE_SCENARIO["ev_pen"] / 100.0)
+    unit = {"managed_charging": costs.managed_charging_usd_per_ev_year,
+            "tou_randomized_start": costs.tou_randomization_usd_per_ev_year}
+
+    curve, cost = {}, {}
+    for prog in PROGRAMS_5_6:
+        curve[prog] = {str(s): float(_gain(df, prog, s).mean()) for s in shares}
+        cost[prog] = {str(s): (round(unit[prog] * n_dev / g, 1) if g > 0 else None)
+                      for s, g in ((s, curve[prog][str(s)]) for s in shares)}
+
+    retained, ci = {}, {}
+    for prog in PROGRAMS_5_6:
+        full = curve[prog]["1.0"]
+        retained[prog] = {str(s): (curve[prog][str(s)] / full if full > 0 else None)
+                          for s in (a["low"], a["mean"], a["high"])}
+        ci[prog] = _retained_ci(df, prog, a["mean"], rng)
+
+    m_ret = retained["managed_charging"][str(a["mean"])]
+    t_lo = ci["tou_randomized_start"][0]
+    order = {str(s): (cost["tou_randomized_start"][str(s)] is not None
+                      and (cost["managed_charging"][str(s)] is None
+                           or cost["tou_randomized_start"][str(s)]
+                           < cost["managed_charging"][str(s)]))
+             for s in (a["low"], a["mean"], a["high"])}
+    predictions = {
+        "P1_managed_proportional": bool(m_ret is not None and abs(m_ret - a["mean"]) <= 0.10),
+        "P2_tou_less_than_proportional": bool(t_lo > a["mean"]),
+        "P3_ordering_holds_at_anchors": bool(all(order.values())),
+    }
+    m_curve = [curve["managed_charging"][str(s)] for s in shares]
+    beat_tou = _crossing(shares, m_curve, curve["tou_randomized_start"]["1.0"])
+    keep = {}
+    for prog in PROGRAMS_5_6:
+        pos1 = _gain(df, prog, 1.0) > 0
+        posm = _gain(df, prog, a["mean"]) > 0
+        keep[prog] = float((pos1 & posm).sum() / pos1.sum()) if pos1.any() else None
+
+    assumption = ("Residential DR realisation (EIA-861 actual over potential peak savings, "
+                  "via phantomload) is read as the share of enrolled vehicles that follow "
+                  "the signal. It is measured on mostly air-conditioner and water heater "
+                  "programs, not EV programs.")
+    inputs = {"n_feeders": int(len(df)), "scenario": BASE_SCENARIO, "shares": shares,
+              "anchors": a, "phantomload_commit": real["phantomload_commit"],
+              "costs": {k: unit[k] for k in PROGRAMS_5_6}, "bootstrap": BOOTSTRAP_5_6}
+    out = [
+        Result("5.6", "firm_gain_by_responder_share", curve, "kW (population mean)",
+               MODELED,
+               "Mean firm headroom released per feeder by each program as the share of "
+               "enrolled vehicles that respond falls from 1.0 to 0.0.",
+               scope=f"Scenario: {BASE_SCENARIO}. Non-responders charge on arrival.",
+               inputs=inputs),
+        Result("5.6", "retained_gain_at_measured_realisation",
+               {"retained": retained, "ci95_at_mean": ci}, "fraction of full-response gain",
+               MODELED,
+               "Share of each program's full-response firm headroom gain that survives at "
+               "phantomload's lowest, mean and highest residential realisation, with a "
+               "feeder bootstrap interval at the mean.",
+               scope=assumption, inputs=inputs),
+        Result("5.6", "cost_per_kw_firm_year_by_responder_share", cost, "$/kW-firm-year",
+               MODELED,
+               "Program cost per kW of firm headroom when every enrolled vehicle is paid "
+               "for and only the responders deliver. null means no headroom on average.",
+               scope="Program costs are ASSUMED, as in 5.2.", inputs=inputs),
+        Result("5.6", "delivered_flexibility_predictions",
+               {"predictions": predictions, "ordering_by_anchor": order,
+                "managed_share_to_beat_full_tou": (round(beat_tou, 3)
+                                                   if beat_tou is not None else None),
+                "feeders_keeping_a_positive_gain": keep},
+               "pass / fail", MODELED,
+               "Pre-registered predictions P1 to P3 (PREREGISTRATION.md addendum 3), the "
+               "responder share managed charging needs to beat a fully obeyed randomized "
+               "start, and the share of feeders with a positive gain at full response that "
+               "keep one at the mean realisation.",
+               scope=assumption, inputs=inputs),
+    ]
+    return out, df

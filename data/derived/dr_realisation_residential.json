@@ -1,0 +1,27 @@
+{
+  "what": "EIA-861 residential actual over potential peak demand savings, national",
+  "source": "phantomload.tracks.t1_utilization.utilization_table",
+  "phantomload_repository": "https://github.com/ASM-21/phantomload",
+  "phantomload_commit": "81dee9f2fca2086605f0f3a29781e75f5ce3939b",
+  "by_year": {
+    "2013": 0.482793,
+    "2014": 0.387657,
+    "2015": 0.394117,
+    "2016": 0.343031,
+    "2017": 0.440196,
+    "2018": 0.443612,
+    "2019": 0.386376,
+    "2020": 0.410545,
+    "2021": 0.440666,
+    "2022": 0.50957,
+    "2023": 0.422261,
+    "2024": 0.492994
+  },
+  "anchors": {
+    "mean": 0.429,
+    "low": 0.343,
+    "low_year": 2016,
+    "high": 0.51,
+    "high_year": 2022
+  }
+}

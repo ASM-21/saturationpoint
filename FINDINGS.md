@@ -262,6 +262,27 @@ The two currencies agree on the population ranking but name the same best interv
 only 52% of feeders that have a strict winner under both, so a feeder-level program choice
 depends on the metric.
 
+Discounted by how much enrolled demand response actually shows up (track 5.6,
+pre-registered in PREREGISTRATION.md addendum 3), the ordering holds and most of managed
+charging's lead disappears. The author's phantomload repository
+(https://github.com/ASM-21/phantomload) measures residential realisation, EIA-861 actual
+over potential peak savings, at 42.9% on average from 2013 to 2024 (34.3% in
+2016 to 51.0% in 2022). Read as the share of enrolled vehicles that
+follow the signal, which is an assumption because those programs are mostly
+air-conditioner and water heater control, managed charging keeps 31% of its firm
+headroom gain (95% CI 14% to 49%) and the randomized start 43% (17% to 70%).
+Managed charging's gain grows faster than linearly in the response share, so the measured
+realisation costs it more than proportionally; the randomized start loses about in
+proportion, with a curve noisy enough between neighbouring shares that its interval is the
+wider of the two. At 42.9% response the two release about the same headroom, +120 kW
+against +111 kW, and because every enrolled vehicle is paid for, managed charging costs
+$64.3 per kW-firm-year against $5.8 for the randomized start. Managed charging needs
+65.9% of enrolled vehicles to respond before it releases more headroom than a fully
+obeyed randomized start. Of the feeders where a program helps at full response, 86% (managed)
+and 87% (randomized start) still gain at the measured realisation. Both pre-registered
+shape predictions failed (managed charging proportional, the randomized start less than
+proportional); the ordering prediction held at all three measured years.
+
 **12. Every headline direction survives every analyst choice; the levels do not.**
 (modeled) Flipping the transformer loading limit, the voltage floor, the siting of the
 point load, the daily EV energy, the population seed and the trunk planning limit moves

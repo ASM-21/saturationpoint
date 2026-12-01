@@ -3,6 +3,16 @@
 Numbers live in `results/` and are quoted, checked, in README.md, FINDINGS.md and
 FALSIFICATION.md; this file only says what changed and where to look.
 
+## Unreleased
+
+New track 5.6 (pre-registered, PREREGISTRATION.md addendum 3): chapter 5's two EV
+programs re-run with only part of the enrolled fleet responding, anchored on measured
+residential demand response realisation from the phantomload repository
+(`data/derived/dr_realisation_residential.json`, `tools/build_dr_realisation.py`).
+FINDINGS.md claim 11 gains a paragraph; FALSIFICATION.md gains a row; figure
+`ch5_delivered_flexibility.png`. Every earlier chapter 5 result is unchanged, and the
+full-response column reproduces tracks 5.1 and 5.2 exactly (tests pin both).
+
 ## 1.2.0 (15 October 2026), tags `v1.2.0` and `findings-2026-10`
 
 Three new tracks, literature round 4, and a bug that had been in every earlier tag. Every

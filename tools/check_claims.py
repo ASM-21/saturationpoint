@@ -367,6 +367,33 @@ FIGURES = [
      lambda r: f"${g(r, 'cost_per_kw_firm_year', 'tou_randomized_start'):.1f} per kW-year"),
     ("flex_managed_cost", ("FINDINGS.md",),
      lambda r: f"${g(r, 'cost_per_kw_firm_year', 'managed_charging'):.1f} per kW-year"),
+    # track 5.6: chapter 5 discounted by phantomload's measured residential realisation
+    ("dr_real_mean", ("FINDINGS.md", "FALSIFICATION.md"),
+     lambda r: f"{100 * r['retained_gain_at_measured_realisation']['inputs']['anchors']['mean']:.1f}%"),
+    ("dr_real_range", ("FINDINGS.md",),
+     lambda r: (lambda a: f"{100 * a['low']:.1f}% in {a['low_year']} to "
+                          f"{100 * a['high']:.1f}% in {a['high_year']}")(
+         r["retained_gain_at_measured_realisation"]["inputs"]["anchors"])),
+    ("dr_managed_retained", ("FINDINGS.md", "FALSIFICATION.md"),
+     lambda r: (lambda ci: f"keeps {pct(g(r, 'retained_gain_at_measured_realisation', 'retained', 'managed_charging', '0.429'))} of its firm "
+                           f"headroom gain (95% CI {pct(ci[0])} to {pct(ci[1])})")(
+         g(r, "retained_gain_at_measured_realisation", "ci95_at_mean", "managed_charging"))),
+    ("dr_tou_retained", ("FINDINGS.md",),
+     lambda r: (lambda ci: f"randomized start {pct(g(r, 'retained_gain_at_measured_realisation', 'retained', 'tou_randomized_start', '0.429'))} "
+                           f"({pct(ci[0])} to {pct(ci[1])})")(
+         g(r, "retained_gain_at_measured_realisation", "ci95_at_mean", "tou_randomized_start"))),
+    ("dr_gains_at_mean", ("FINDINGS.md",),
+     lambda r: f"{g(r, 'firm_gain_by_responder_share', 'managed_charging', '0.429'):+.0f} kW "
+               f"against {g(r, 'firm_gain_by_responder_share', 'tou_randomized_start', '0.429'):+.0f} kW"),
+    ("dr_costs_at_mean", ("FINDINGS.md", "FALSIFICATION.md"),
+     lambda r: f"${g(r, 'cost_per_kw_firm_year_by_responder_share', 'managed_charging', '0.429'):.1f} per kW-firm-year against "
+               f"${g(r, 'cost_per_kw_firm_year_by_responder_share', 'tou_randomized_start', '0.429'):.1f}"),
+    ("dr_beat_full_tou", ("FINDINGS.md",),
+     lambda r: f"{100 * g(r, 'delivered_flexibility_predictions', 'managed_share_to_beat_full_tou'):.1f}% of enrolled vehicles"),
+    ("dr_keep_positive", ("FINDINGS.md",),
+     lambda r: (lambda k: f"{pct(k['managed_charging'])} (managed) and "
+                          f"{pct(k['tou_randomized_start'])} (randomized start)")(
+         g(r, "delivered_flexibility_predictions", "feeders_keeping_a_positive_gain"))),
     ("metric_same_winner", ("FINDINGS.md",),
      lambda r: pct(g(r, "metric_choice_agreement", "share_of_feeders_same_winner"))),
     # chapter 6
