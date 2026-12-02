@@ -276,6 +276,20 @@ def run_ch5(limit=None):
     out += r
     r, _ = c5.track_5_5(limit, precomputed=pre)
     out += r
+    r, df6 = c5.track_5_6(limit)
+    out += r
+    a = c5.load_realisation()["anchors"]
+    shares = sorted(float(c.split("@")[1]) for c in df6.columns
+                    if c.startswith("managed_charging@"))
+    _fig(F.curves, shares,
+         {"managed charging": [float((df6[f"managed_charging@{s}"]
+                                      - df6.none_firm_kw).mean()) for s in shares],
+          "randomized start": [float((df6[f"tou_randomized_start@{s}"]
+                                      - df6.none_firm_kw).mean()) for s in shares]},
+         "Firm headroom released when only some enrolled EVs respond",
+         "share of enrolled vehicles that respond", "kW per feeder (mean)",
+         "ch5_delivered_flexibility", band=(a["low"], a["high"]),
+         band_label="measured residential DR realisation")
     return out
 
 

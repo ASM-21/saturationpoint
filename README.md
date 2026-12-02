@@ -219,7 +219,7 @@ src/saturationpoint/
   ch2_hp.py          heat pumps (2.1-2.9)
   ch3_dc.py          data-center-scale point load (3.1-3.8)
   ch4_combined.py    three loads together, H1 (4.1-4.8)
-  ch5_flex.py        flexibility in one currency (5.1-5.5)
+  ch5_flex.py        flexibility in one currency (5.1-5.6)
   ch6_policy.py      cost allocation H2, rate design, closing falsification (6.1-6.3, 6.1b)
   robustness.py      every headline re-run across the analyst choices it rests on (R.1)
   thermal_check.py   the transformer limit as a C57.91 temperature (R.2)
@@ -228,7 +228,7 @@ src/saturationpoint/
                      independent stacking recomputation), real_feeders.py (the saturation
                      metric on public OpenDSS circuits, V.2) and smartds.py (V.3)
 scripts/             fetch_data.py, build_derived.py, run_all.py
-tools/               check_claims.py, check_ships.py
+tools/               check_claims.py, check_ships.py, build_dr_realisation.py
 results/  figures/   generated; every number in the prose comes from results/
 ```
 

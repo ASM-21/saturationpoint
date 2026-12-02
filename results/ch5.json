@@ -36,6 +36,226 @@
     },
     "what": "Annualized program cost per kW of firm feeder headroom released, by intervention, using the population-mean kW released per feeder. null means the intervention released no firm headroom on average (or removed some), so cost per kW is undefined rather than infinite-and-plotted."
   },
+  "cost_per_kw_firm_year_by_responder_share": {
+    "blocker": "",
+    "inputs": {
+      "anchors": {
+        "high": 0.51,
+        "high_year": 2022,
+        "low": 0.343,
+        "low_year": 2016,
+        "mean": 0.429
+      },
+      "bootstrap": 2000,
+      "costs": {
+        "managed_charging": 60.0,
+        "tou_randomized_start": 5.0
+      },
+      "n_feeders": 300,
+      "phantomload_commit": "81dee9f2fca2086605f0f3a29781e75f5ce3939b",
+      "scenario": {
+        "ev_pen": 10.0,
+        "hp_pen": 10.0
+      },
+      "shares": [
+        0.0,
+        0.1,
+        0.2,
+        0.3,
+        0.343,
+        0.4,
+        0.429,
+        0.5,
+        0.51,
+        0.6,
+        0.7,
+        0.8,
+        0.9,
+        1.0
+      ]
+    },
+    "name": "cost_per_kw_firm_year_by_responder_share",
+    "provenance": "modeled",
+    "scope": "Program costs are ASSUMED, as in 5.2.",
+    "track": "5.6",
+    "units": "$/kW-firm-year",
+    "value": {
+      "managed_charging": {
+        "0.0": null,
+        "0.1": 1384.9,
+        "0.2": 303.4,
+        "0.3": 128.7,
+        "0.343": 93.6,
+        "0.4": 66.1,
+        "0.429": 64.3,
+        "0.5": 42.2,
+        "0.51": 42.0,
+        "0.6": 36.9,
+        "0.7": 26.9,
+        "0.8": 22.9,
+        "0.9": 21.7,
+        "1.0": 19.6
+      },
+      "tou_randomized_start": {
+        "0.0": null,
+        "0.1": 27.8,
+        "0.2": 14.8,
+        "0.3": 8.8,
+        "0.343": 10.2,
+        "0.4": 5.8,
+        "0.429": 5.8,
+        "0.5": 3.7,
+        "0.51": 3.4,
+        "0.6": 3.5,
+        "0.7": 3.0,
+        "0.8": 2.7,
+        "0.9": 2.7,
+        "1.0": 2.5
+      }
+    },
+    "what": "Program cost per kW of firm headroom when every enrolled vehicle is paid for and only the responders deliver. null means no headroom on average."
+  },
+  "delivered_flexibility_predictions": {
+    "blocker": "",
+    "inputs": {
+      "anchors": {
+        "high": 0.51,
+        "high_year": 2022,
+        "low": 0.343,
+        "low_year": 2016,
+        "mean": 0.429
+      },
+      "bootstrap": 2000,
+      "costs": {
+        "managed_charging": 60.0,
+        "tou_randomized_start": 5.0
+      },
+      "n_feeders": 300,
+      "phantomload_commit": "81dee9f2fca2086605f0f3a29781e75f5ce3939b",
+      "scenario": {
+        "ev_pen": 10.0,
+        "hp_pen": 10.0
+      },
+      "shares": [
+        0.0,
+        0.1,
+        0.2,
+        0.3,
+        0.343,
+        0.4,
+        0.429,
+        0.5,
+        0.51,
+        0.6,
+        0.7,
+        0.8,
+        0.9,
+        1.0
+      ]
+    },
+    "name": "delivered_flexibility_predictions",
+    "provenance": "modeled",
+    "scope": "Residential DR realisation (EIA-861 actual over potential peak savings, via phantomload) is read as the share of enrolled vehicles that follow the signal. It is measured on mostly air-conditioner and water heater programs, not EV programs.",
+    "track": "5.6",
+    "units": "pass / fail",
+    "value": {
+      "feeders_keeping_a_positive_gain": {
+        "managed_charging": 0.8601398601398601,
+        "tou_randomized_start": 0.873015873015873
+      },
+      "managed_share_to_beat_full_tou": 0.659,
+      "ordering_by_anchor": {
+        "0.343": true,
+        "0.429": true,
+        "0.51": true
+      },
+      "predictions": {
+        "P1_managed_proportional": false,
+        "P2_tou_less_than_proportional": false,
+        "P3_ordering_holds_at_anchors": true
+      }
+    },
+    "what": "Pre-registered predictions P1 to P3 (PREREGISTRATION.md addendum 3), the responder share managed charging needs to beat a fully obeyed randomized start, and the share of feeders with a positive gain at full response that keep one at the mean realisation."
+  },
+  "firm_gain_by_responder_share": {
+    "blocker": "",
+    "inputs": {
+      "anchors": {
+        "high": 0.51,
+        "high_year": 2022,
+        "low": 0.343,
+        "low_year": 2016,
+        "mean": 0.429
+      },
+      "bootstrap": 2000,
+      "costs": {
+        "managed_charging": 60.0,
+        "tou_randomized_start": 5.0
+      },
+      "n_feeders": 300,
+      "phantomload_commit": "81dee9f2fca2086605f0f3a29781e75f5ce3939b",
+      "scenario": {
+        "ev_pen": 10.0,
+        "hp_pen": 10.0
+      },
+      "shares": [
+        0.0,
+        0.1,
+        0.2,
+        0.3,
+        0.343,
+        0.4,
+        0.429,
+        0.5,
+        0.51,
+        0.6,
+        0.7,
+        0.8,
+        0.9,
+        1.0
+      ]
+    },
+    "name": "firm_gain_by_responder_share",
+    "provenance": "modeled",
+    "scope": "Scenario: {'ev_pen': 10.0, 'hp_pen': 10.0}. Non-responders charge on arrival.",
+    "track": "5.6",
+    "units": "kW (population mean)",
+    "value": {
+      "managed_charging": {
+        "0.0": 0.0,
+        "0.1": 5.5908203125,
+        "0.2": 25.52490234375,
+        "0.3": 60.14404296875,
+        "0.343": 82.763671875,
+        "0.4": 117.22412109375,
+        "0.429": 120.44677734375,
+        "0.5": 183.4716796875,
+        "0.51": 184.47265625,
+        "0.6": 210.02197265625,
+        "0.7": 287.939453125,
+        "0.8": 338.29345703125,
+        "0.9": 356.62841796875,
+        "1.0": 394.86083984375
+      },
+      "tou_randomized_start": {
+        "0.0": 0.0,
+        "0.1": 23.2177734375,
+        "0.2": 43.65234375,
+        "0.3": 73.1201171875,
+        "0.343": 62.98828125,
+        "0.4": 111.7919921875,
+        "0.429": 111.21826171875,
+        "0.5": 176.23291015625,
+        "0.51": 192.59033203125,
+        "0.6": 182.275390625,
+        "0.7": 216.7724609375,
+        "0.8": 236.6943359375,
+        "0.9": 235.888671875,
+        "1.0": 256.25
+      }
+    },
+    "what": "Mean firm headroom released per feeder by each program as the share of enrolled vehicles that respond falls from 1.0 to 0.0."
+  },
   "firm_headroom_gain_kw": {
     "blocker": "",
     "inputs": {
@@ -125,5 +345,74 @@
       "tou_costs_10x": "managed_charging"
     },
     "what": "Which intervention is cheapest per kW-firm-year under each program-cost assumption. A ranking that survives a 2x cost swing in either direction is a ranking; one that does not is a restatement of the cost assumption."
+  },
+  "retained_gain_at_measured_realisation": {
+    "blocker": "",
+    "inputs": {
+      "anchors": {
+        "high": 0.51,
+        "high_year": 2022,
+        "low": 0.343,
+        "low_year": 2016,
+        "mean": 0.429
+      },
+      "bootstrap": 2000,
+      "costs": {
+        "managed_charging": 60.0,
+        "tou_randomized_start": 5.0
+      },
+      "n_feeders": 300,
+      "phantomload_commit": "81dee9f2fca2086605f0f3a29781e75f5ce3939b",
+      "scenario": {
+        "ev_pen": 10.0,
+        "hp_pen": 10.0
+      },
+      "shares": [
+        0.0,
+        0.1,
+        0.2,
+        0.3,
+        0.343,
+        0.4,
+        0.429,
+        0.5,
+        0.51,
+        0.6,
+        0.7,
+        0.8,
+        0.9,
+        1.0
+      ]
+    },
+    "name": "retained_gain_at_measured_realisation",
+    "provenance": "modeled",
+    "scope": "Residential DR realisation (EIA-861 actual over potential peak savings, via phantomload) is read as the share of enrolled vehicles that follow the signal. It is measured on mostly air-conditioner and water heater programs, not EV programs.",
+    "track": "5.6",
+    "units": "fraction of full-response gain",
+    "value": {
+      "ci95_at_mean": {
+        "managed_charging": [
+          0.1360742714798314,
+          0.4884223906202768
+        ],
+        "tou_randomized_start": [
+          0.17314633835981927,
+          0.6992241258856027
+        ]
+      },
+      "retained": {
+        "managed_charging": {
+          "0.343": 0.20960212693603736,
+          "0.429": 0.3050360157047021,
+          "0.51": 0.46718397378427673
+        },
+        "tou_randomized_start": {
+          "0.343": 0.2458079268292683,
+          "0.429": 0.43402248475609756,
+          "0.51": 0.7515720274390244
+        }
+      }
+    },
+    "what": "Share of each program's full-response firm headroom gain that survives at phantomload's lowest, mean and highest residential realisation, with a feeder bootstrap interval at the mean."
   }
 }

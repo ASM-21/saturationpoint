@@ -84,3 +84,18 @@ def paired_scatter(x, y, title: str, xlabel: str, ylabel: str, name: str):
     import textwrap
     ax.set_title(textwrap.fill(title, 45), fontsize=9)
     return save(fig, name)
+
+
+def curves(x, series_map: dict, title: str, xlabel: str, ylabel: str, name: str,
+           band: tuple | None = None, band_label: str = ""):
+    """Lines over a shared x, with an optional shaded x-range (a measured interval)."""
+    fig, ax = plt.subplots(figsize=(6, 3.4))
+    if band is not None:
+        ax.axvspan(band[0], band[1], color="0.85", label=band_label or None, zorder=0)
+    for label, y in series_map.items():
+        ax.plot(x, y, marker="o", markersize=3, label=label)
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel(ylabel)
+    ax.set_title(title)
+    ax.legend(fontsize=7)
+    return save(fig, name)

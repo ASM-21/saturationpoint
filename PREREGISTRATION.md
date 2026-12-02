@@ -134,3 +134,65 @@ Under the reading rule above, claim 6's mechanism is not supported and claim 6 i
 corrected: FINDINGS.md now says the heat pump null is mostly about coordinating at the
 feeder head instead of at the service transformer, with the coordinator's blindness to
 heat pump load accounting for part of it. H1's pre-registered result is unchanged.
+
+## Addendum 3, 1 December 2026 (written before track 5.6's code existed)
+
+Nothing above has been edited. Chapter 5 prices managed charging and a randomized-start
+TOU rate with every enrolled vehicle obeying. The author's phantomload repository
+(https://github.com/ASM-21/phantomload) measures how much enrolled retail demand response
+shows up in the hour of the utility's annual peak, from EIA-861. Track 5.6 uses that
+measurement to discount chapter 5, and the test is fixed here, in its own commit, before
+the code for it was written.
+
+Design. The same 300 feeders, the same 10% EV and 10% heat pump scenario, vehicles,
+adoption order and program costs as tracks 5.1 and 5.2. A responder share s is swept over
+0.0 to 1.0 in steps of 0.1, plus three anchors from phantomload's residential sector
+(EIA-861 actual over potential peak savings, 2013 to 2024): the mean of the annual ratios
+(0.429), the lowest year (0.343, 2016) and the highest (0.510, 2022). A vehicle is a
+responder or not for both design days. Non-responders charge on arrival. Responders follow
+the program: for the randomized start, exactly as `tou_random` with `responder_share = s`;
+for managed charging, responders valley-fill around the existing load plus the
+non-responders' charging, so the coordinator is assumed to see the vehicles it does not
+control. Program costs are paid per enrolled vehicle whether or not it responds. At
+s = 1.0 both programs reproduce track 5.1 exactly, and a test pins that.
+
+Assumption, stated wherever the result is. Residential realisation in phantomload is a
+system-peak-hour ratio across all residential programs, mostly air-conditioner and water
+heater control, not EV programs. Track 5.6 reads it as the share of enrolled vehicles that
+follow the signal on the design day. That mapping is the claim's main limitation.
+
+Primary outcome. The retained fraction of each program's mean firm headroom gain,
+gain(s) / gain(1.0), at s = 0.429, with a 2,000-resample bootstrap 95% interval over
+feeders.
+
+Predictions.
+- P1. Managed charging derates proportionally: its retained fraction at s = 0.429 lies
+  within 0.10 of 0.429.
+- P2. The randomized start derates less than proportionally, because partial response
+  also thins the rebound it creates: the lower end of its 95% interval at s = 0.429 is
+  above 0.429.
+- P3. The 5.2 cost ordering (randomized start cheaper per kW-firm-year than managed
+  charging) holds at all three anchors.
+
+How each outcome will be read. A failed P1 or P2 is reported with its direction, and
+FINDINGS.md claim 11 says which program the measured realisation discounts more. A failed
+P3 means claim 11's ordering is conditional on full response and claim 11 says so.
+
+Reported without a prediction: the lowest s at which managed charging releases more firm
+headroom than the randomized start at full response, and the share of feeders whose gain
+is positive at s = 1.0 and still positive at s = 0.429.
+
+## Outcome of addendum 3, 1 December 2026 (written after track 5.6 ran)
+
+Nothing above has been edited. Track 5.6 ran on all 300 feeders with the code committed
+after addendum 3, and each prediction was scored by the rule written there
+(`results/ch5.json`, result delivered_flexibility_predictions).
+
+- P1 failed. Managed charging keeps 30.5% of its full-response gain at s = 0.429, 12.4
+  points below proportional, so it derates faster than its response share.
+- P2 failed. The randomized start keeps 43.4%, about proportional; its 95% interval runs
+  from 17.3% to 69.9%, so its lower end is not above 0.429.
+- P3 held. The randomized start is cheaper per kW-firm-year at all three anchors.
+
+Under the reading rule above, FINDINGS.md claim 11 now says that the measured realisation
+discounts managed charging more than the randomized start, and that its ordering holds.
