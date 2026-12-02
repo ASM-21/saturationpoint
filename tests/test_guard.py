@@ -36,9 +36,9 @@ def test_guard_passes_on_real_docs(tmp_path):
 
 
 def test_fails_when_employer_disclaimer_deleted(tmp_path):
-    broken = drop(README, "PPL Electric Utilities", "an unnamed company")
+    broken = drop(README, "not connected to my employer", "connected to nothing")
     errs = run(tmp_path, readme=broken)
-    assert any("PPL Electric Utilities" in e for e in errs)
+    assert any("not connected to my employer" in e for e in errs)
 
 
 def test_fails_when_independence_statement_deleted(tmp_path):
@@ -164,8 +164,21 @@ def _ship_repo(tmp_path, email):
     run("git", "init", "-q")
     run("git", "-c", f"user.email={email}", "-c", "user.name=x", "add", "-A")
     run("git", "-c", f"user.email={email}", "-c", "user.name=x", "commit", "-q", "-m", "x")
+    import hashlib
+    import os
+    # a stand-in employer, so these tests never write the real one
+    env = {**os.environ,
+           "CHECK_SHIPS_EMPLOYER_SHA256": hashlib.sha256(b"ACME").hexdigest()}
     return lambda *flags: subprocess.run(["python3", "tools/check_ships.py", *flags],
-                                         cwd=tmp_path, capture_output=True, text=True).returncode
+                                         cwd=tmp_path, capture_output=True, text=True,
+                                         env=env).returncode
+
+
+def test_ship_check_flags_the_employer_anywhere_in_the_tree(tmp_path):
+    ship = _ship_repo(tmp_path, "77601626+ASM-21@users.noreply.github.com")
+    assert ship() == 0
+    (tmp_path / "README.md").write_text("Not affiliated with ACME.\n")
+    assert ship() == 1                    # the README disclaimer is not exempt any more
 
 
 def test_ship_check_ignores_contributor_identity_by_default(tmp_path):
@@ -287,7 +300,7 @@ def test_ship_check_history_mode_reads_commit_messages(tmp_path):
     ident = ["-c", "user.email=77601626+ASM-21@users.noreply.github.com", "-c", "user.name=x"]
     (tmp_path / "a.md").write_text("fine\n")
     run("git", *ident, "add", "-A")
-    run("git", *ident, "commit", "-q", "-m", "numbers from the PPL planning study")
+    run("git", *ident, "commit", "-q", "-m", "numbers from the ACME planning study")
     assert ship() == 0
     assert ship("--history") == 1
 

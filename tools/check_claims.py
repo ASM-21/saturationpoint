@@ -815,8 +815,9 @@ REQUIRED = {
     ],
     "README.md": [
         "independent personal project",
-        "not affiliated with, sponsored by, endorsed by, or produced on behalf of "
-        "PPL Electric Utilities",
+        "independent personal work, done on my own time",
+        "not connected to my employer",
+        "uses no employer data, information or resources",
         "uses only public data",
         "Edmunds et al. (2021)", "Damianakis et al. (2023)",
         "Gillingham & Palmer (2014)", "Synapse",

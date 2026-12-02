@@ -12,6 +12,8 @@ reachable from HEAD, because a push publishes the whole history, not just the la
 from __future__ import annotations
 
 import argparse
+import hashlib
+import os
 import re
 import subprocess
 import sys
@@ -30,11 +32,23 @@ PLACEHOLDER = [r"\bTODO\b", r"\bFIXME\b", r"\bXXX\b", r"example\.invalid", r"<yo
                r"\bYOUR_NAME\b", r"\bLorem ipsum\b"]
 INTERNAL = [r"internal use only", r"\bconfidential\b", r"do not distribute"]
 EMAIL = r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"
-EMPLOYER = r"\bPPL\b"
+# The author's employer is never written in this repository, not even here. It is
+# recognised by the SHA-256 of its upper-cased short name, so this check works without
+# naming anyone. Tests point it at a stand-in name through the environment.
+EMPLOYER_SHA256 = os.environ.get(
+    "CHECK_SHIPS_EMPLOYER_SHA256",
+    "cd23052ed4265b148e1d8c14f842d150d348fcd3a52ee838872651cc8ad8520c")
 
-# files allowed to mention the employer: the disclaimer and the checks that enforce it
-EMPLOYER_OK = {"README.md", "tools/check_claims.py", "tools/check_ships.py",
-               "tests/test_guard.py"}
+# Older commits named the employer in the README disclaimer and in the checks that
+# enforced it. History cannot be rewritten, so the history scan tolerates those files;
+# the current tree tolerates none.
+LEGACY_EMPLOYER_OK = {"README.md", "tools/check_claims.py", "tools/check_ships.py",
+                      "tests/test_guard.py"}
+
+
+def names_employer(text: str) -> bool:
+    return any(hashlib.sha256(w.upper().encode()).hexdigest() == EMPLOYER_SHA256
+               for w in set(re.findall(r"\b[A-Za-z]{2,6}\b", text)))
 # the checks and their tests necessarily contain the patterns they look for
 SELF = {"tools/check_ships.py", "tests/test_guard.py"}
 # addresses a commit message may carry: the maintainer's and the co-author trailer's
@@ -70,8 +84,8 @@ def scan_text(rel: str, text: str, where: str = "") -> list[str]:
     for m in re.findall(EMAIL, text):
         if m != AUTHOR_EMAIL and not m.endswith("@users.noreply.github.com"):
             errs.append(f"[email] {tag}: {m}")
-    if rel not in EMPLOYER_OK and re.search(EMPLOYER, text):
-        errs.append(f"[employer] {tag}: names the author's employer outside the disclaimer")
+    if not (where and rel in LEGACY_EMPLOYER_OK) and names_employer(text):
+        errs.append(f"[employer] {tag}: names the author's employer")
     return errs
 
 
@@ -119,7 +133,7 @@ def scan_history(release: bool = False) -> list[str]:
         for m in re.findall(EMAIL, msg) if release else []:
             if m not in MESSAGE_EMAIL_OK and not m.endswith("@users.noreply.github.com"):
                 errs.append(f"[message] {tag}: {m}")
-        if re.search(EMPLOYER, msg):
+        if names_employer(msg):
             errs.append(f"[message] {tag}: names the author's employer")
     return errs
 
@@ -165,7 +179,7 @@ def main() -> int:
             print("  " + e)
         return 1
     print("check_ships: OK (no secrets, local paths, placeholders, stray emails, internal "
-          "markers or employer references outside the disclaimer"
+          "markers or employer references"
           + ("; whole history scanned" if args.history else "")
           + ("; commit identity correct)" if release else ")"))
     return 0

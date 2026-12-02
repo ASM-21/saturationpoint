@@ -29,10 +29,9 @@ Under distribution-factor cost allocation a load draws 0.43 log points more upgr
 per MW than a same-size generator at the same bus (95% CI 0.27 to 0.60), under every
 balancing convention tried, though not for the reason the pre-registration gave.
 
-> This is an independent personal project. It is not affiliated with, sponsored by,
-> endorsed by, or produced on behalf of PPL Electric Utilities or any other employer,
-> was not produced on employer time or systems, and uses only public data plus clearly
-> labeled models. It contains no non-public, proprietary, customer or utility-internal
+> This is an independent personal project. This is independent personal work, done on
+> my own time. It is not connected to my employer and uses no employer data, information
+> or resources. It uses only public data plus clearly labeled models. It contains no non-public, proprietary, customer or utility-internal
 > data.
 
 ## Findings
