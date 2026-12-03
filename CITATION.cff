@@ -6,6 +6,17 @@ version: 1.2.0
 date-released: 2026-10-15
 license: Apache-2.0
 repository-code: "https://github.com/ASM-21/saturationpoint"
+url: "https://github.com/ASM-21/saturationpoint"
+abstract: >-
+  How much new electrified load can a distribution feeder take, which load
+  breaks it first, and who pays when it does? SaturationPoint puts EV
+  charging, heat pumps and a data-center-scale point load on the same
+  synthetic feeder population of 300 feeders, at the same time, and measures
+  one thing consistently for all three: the adoption level at which the
+  feeder first hits a steady-state limit. Then it asks what flexibility is
+  worth in that one currency, how network-upgrade cost allocation treats a
+  load differently from a generator, and how much of the answer survives on
+  public feeder models.
 authors:
   - family-names: Morrissey
     given-names: Andrew
