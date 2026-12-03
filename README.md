@@ -1,5 +1,7 @@
 # SaturationPoint
 
+**Rule tested:** Time-of-use timers ease EV load on a feeder. **Verdict: Fails.**
+
 **How much new electrified load can a distribution feeder take, which load breaks it
 first, and who pays when it does?** SaturationPoint puts EV charging, heat pumps and a
 data-center-scale point load on the same synthetic feeder population of 300 feeders, at
