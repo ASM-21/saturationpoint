@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use SaturationPoint, please cite it as below."
 title: "SaturationPoint: grid-stress economics of EV charging, heat pumps and data-center-scale load on a shared distribution feeder population"
 type: software
-version: 1.2.0
-date-released: 2026-10-15
+version: 1.3.0
+date-released: "2026-12-04"
 license: Apache-2.0
 repository-code: "https://github.com/ASM-21/saturationpoint"
 url: "https://github.com/ASM-21/saturationpoint"

@@ -5,6 +5,8 @@ FALSIFICATION.md; this file only says what changed and where to look.
 
 ## Unreleased
 
+## 1.3.0 (4 December 2026)
+
 New track 5.6 (pre-registered, PREREGISTRATION.md addendum 3): chapter 5's two EV
 programs re-run with only part of the enrolled fleet responding, anchored on measured
 residential demand response realisation from the phantomload repository
