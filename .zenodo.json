@@ -1,0 +1,36 @@
+{
+  "title": "SaturationPoint: grid-stress economics of EV charging, heat pumps and data-center-scale load on a shared distribution feeder population",
+  "upload_type": "software",
+  "description": "How much new electrified load can a distribution feeder take, which load breaks it first, and who pays when it does? SaturationPoint puts EV charging, heat pumps and a data-center-scale point load on the same synthetic feeder population of 300 feeders, at the same time, and measures one thing consistently for all three: the adoption level at which the feeder first hits a steady-state limit. Then it asks what flexibility is worth in that one currency, how network-upgrade cost allocation treats a load differently from a generator, and how much of the answer survives on public feeder models.",
+  "creators": [
+    {
+      "name": "Morrissey, Andrew",
+      "orcid": "0009-0004-8758-2687"
+    }
+  ],
+  "license": "apache-2.0",
+  "access_right": "open",
+  "keywords": [
+    "distribution grid",
+    "hosting capacity",
+    "EV charging",
+    "heat pumps",
+    "data centers",
+    "load flexibility",
+    "time-of-use rates",
+    "interconnection cost allocation",
+    "grid capacity planning",
+    "electrification",
+    "power systems",
+    "reproducible research",
+    "model validation"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/ASM-21/saturationpoint",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ],
+  "notes": "This is independent personal work, done on my own time. It is not connected to my employer and uses no employer data, information or resources."
+}
