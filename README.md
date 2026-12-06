@@ -1,5 +1,7 @@
 # SaturationPoint
 
+[![DOI](https://zenodo.org/badge/1422625432.svg)](https://zenodo.org/badge/latest-doi/1422625432)
+
 **Rule tested:** Time-of-use timers ease EV load on a feeder. **Verdict: Fails.**
 
 **How much new electrified load can a distribution feeder take, which load breaks it
