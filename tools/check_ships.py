@@ -4,8 +4,9 @@ oversized files, and (when run inside a git checkout) the commit author identity
 
 Exit 0 when clean. CI runs it without --release (contributors' commits are not authored
 by the maintainer, and pull-request merge commits are authored by GitHub); verify_all.sh
-runs it with --release, which also requires every commit to carry the maintainer identity,
-and with --history, which applies the same rules to every file version and commit message
+runs it with --release, which also requires every commit to carry the maintainer identity
+(as author, and as committer unless GitHub committed it when a pull request was merged on
+the website, which records GitHub's own noreply address as committer), and with --history, which applies the same rules to every file version and commit message
 reachable from HEAD, because a push publishes the whole history, not just the last tree.
 """
 
@@ -21,6 +22,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 AUTHOR_EMAIL = "77601626+ASM-21@users.noreply.github.com"
+# GitHub's own identity on commits it creates when a pull request is merged on the website.
+GITHUB_WEB_COMMITTER = "noreply@github.com"
 TEXT_EXT = {".py", ".md", ".toml", ".cff", ".yml", ".yaml", ".txt", ".sh", ".json", ".cfg",
             ".csv", ".dss"}
 SKIP_DIRS = {".git", "__pycache__", ".pytest_cache", "raw", ".venv", "venv"}
@@ -167,7 +170,7 @@ def main() -> int:
                                  capture_output=True, text=True, check=True).stdout
             for line in filter(None, out.splitlines()):
                 a, c = line.split("|")
-                if a != AUTHOR_EMAIL or c != AUTHOR_EMAIL:
+                if a != AUTHOR_EMAIL or c not in (AUTHOR_EMAIL, GITHUB_WEB_COMMITTER):
                     errs.append(f"[git] commit authored/committed as {a} / {c}")
                     break
         except (subprocess.CalledProcessError, FileNotFoundError) as exc:
