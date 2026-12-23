@@ -154,18 +154,19 @@ def test_fails_when_a_robustness_span_drifts(tmp_path):
     assert any("rb_ev_span" in e for e in cc.check(r, g, falsification=f))
 
 
-def _ship_repo(tmp_path, email):
+def _ship_repo(tmp_path, email, committer=None):
+    import hashlib
+    import os
     import shutil
     import subprocess
     (tmp_path / "tools").mkdir()
     shutil.copy(ROOT / "tools" / "check_ships.py", tmp_path / "tools" / "check_ships.py")
     (tmp_path / "README.md").write_text("clean\n")
-    run = lambda *a: subprocess.run(a, cwd=tmp_path, capture_output=True, text=True)
+    git_env = {**os.environ, "GIT_COMMITTER_EMAIL": committer} if committer else None
+    run = lambda *a: subprocess.run(a, cwd=tmp_path, capture_output=True, text=True, env=git_env)
     run("git", "init", "-q")
     run("git", "-c", f"user.email={email}", "-c", "user.name=x", "add", "-A")
     run("git", "-c", f"user.email={email}", "-c", "user.name=x", "commit", "-q", "-m", "x")
-    import hashlib
-    import os
     # a stand-in employer, so these tests never write the real one
     env = {**os.environ,
            "CHECK_SHIPS_EMPLOYER_SHA256": hashlib.sha256(b"ACME").hexdigest()}
@@ -189,6 +190,18 @@ def test_ship_check_ignores_contributor_identity_by_default(tmp_path):
 def test_ship_check_release_mode_rejects_wrong_author(tmp_path):
     ship = _ship_repo(tmp_path, "someone@users.noreply.github.com")
     assert ship("--release") == 1         # a release must carry the maintainer identity
+
+
+def test_ship_check_release_mode_accepts_a_pull_request_merged_on_github(tmp_path):
+    # Merging on github.com records the maintainer as author and GitHub as committer;
+    # every commit on main since pull request 3 looks like this.
+    ship = _ship_repo(tmp_path, "77601626+ASM-21@users.noreply.github.com", committer="noreply@github.com")
+    assert ship("--release") == 0
+
+
+def test_ship_check_release_mode_rejects_another_committer(tmp_path):
+    ship = _ship_repo(tmp_path, "77601626+ASM-21@users.noreply.github.com", committer="someone@example.com")
+    assert ship("--release") == 1
 
 
 
